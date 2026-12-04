@@ -974,7 +974,7 @@ const lv=x=>Math.floor(Math.sqrt((x||0)/100))+1;
 let P=null,host=false,hc=null,R=null,mic=null,calls={},myId='',code='';
 const el=(t,txt,c)=>{const e=document.createElement(t);e.textContent=txt||'';if(c)e.className=c;return e};
 const DAY3=2592e5;
-const log=(t,ts)=>{const e=el('div',t);if(ts)e.dataset.ts=ts;else e.dataset.ts=Date.now();$('rlog').append(e);$('rlog').scrollTop=1e9};
+const log=(t,ts)=>{const e=el('div',t);if(ts)e.dataset.ts=ts;else e.dataset.ts=Date.now();const L=$('rlog'),nb=L.scrollHeight-L.scrollTop-L.clientHeight<80;L.append(e);while(L.children.length>200)L.firstChild.remove();if(nb)L.scrollTop=L.scrollHeight};
 const oldChat=()=>get('ak_rlog_'+code,[]).filter(o=>Date.now()-o.ts<DAY3);
 const keepChat=x=>setLS('ak_rlog_'+code,[...oldChat(),{x,ts:Date.now()}].slice(-200));
 const admL=()=>get('ak_radm_'+code,[]);
@@ -1030,13 +1030,19 @@ const act=o=>{if(!R)return;if(!host){if(hc&&hc.open)hc.send(o);return}if(o.t==='
 let micP=null,micTry=false;
 function takeMic(){if(mic)return Promise.resolve(true);if(micP)return micP;const p=P;micP=(async()=>{try{const s=await navigator.mediaDevices.getUserMedia(MICC);if(P!==p){s.getTracks().forEach(t=>t.stop());return false}mic=s;watch(myId,s);mesh();return true}catch(e){alert('Mic ਦੀ permission ਦਿਓ');return false}finally{micP=null}})();return micP}
 // music from the phone gallery, mixed with the mic
-let mix=null,mctx=null,song=null;
+let mix=null,mctx=null,song=null,pl=[],pi=0;
 const swap=tr=>Object.values(calls).forEach(c=>{try{const x=c.peerConnection&&c.peerConnection.getSenders().find(z=>z.track&&z.track.kind==='audio'||!z.track);if(x)x.replaceTrack(tr).catch(()=>{})}catch(e){}});
-function stopMusic(){if(!mix)return;song.pause();URL.revokeObjectURL(song.src);song=null;mix=null;if(mic)swap(mic.getAudioTracks()[0]);mctx=null}
-function playMusic(f){stopMusic();if(!R||!mic||R.m[myId].seat<0)return toast('Take a seat first');if(R.mu&&R.mu[myId])return toast('You are muted');
+function stopMusic(keep){if(!keep){pl=[];pi=0}if(mix){try{song.pause()}catch(e){}URL.revokeObjectURL(song.src);song=null;mix=null;if(mic)swap(mic.getAudioTracks()[0]);mctx=null}musicUI()}
+function musicUI(){let b=$('rmus');if(!b){b=el('div','','');b.id='rmus';b.innerHTML='<span id="rmn"></span><button id="rmp">\u23F8</button><button id="rmnx">\u23ED</button><button id="rms">\u23F9</button><div id="rmb"><i></i></div>';$('rlog').before(b);
+ $('rmp').onclick=()=>{if(!song)return;if(song.paused)song.play().catch(()=>{});else song.pause();musicUI()};
+ $('rmnx').onclick=()=>{if(pi+1<pl.length){pi++;playMusic(pl[pi])}};
+ $('rms').onclick=()=>stopMusic()}
+ const on=!!(mix&&song);b.style.display=on?'flex':'none';if(on){$('rmn').textContent='\uD83C\uDFB5 '+(pl[pi]?pl[pi].name:'')+(pl.length>1?' ('+(pi+1)+'/'+pl.length+')':'');$('rmp').textContent=song.paused?'\u25B6\uFE0F':'\u23F8';$('rmnx').style.display=pi+1<pl.length?'':'none'}}
+setInterval(()=>{const i=document.querySelector('#rmb i');if(i&&song&&song.duration)i.style.width=(song.currentTime/song.duration*100)+'%'},500);
+function playMusic(f){stopMusic(1);if(!R||!mic||R.m[myId].seat<0)return toast('Take a seat first');if(R.mu&&R.mu[myId])return toast('You are muted');
  mctx=actx();if(!mctx)return toast('Audio not supported');mctx.resume();const out=mctx.createMediaStreamDestination();mctx.createMediaStreamSource(mic).connect(out);
  song=new Audio(URL.createObjectURL(f));const src=mctx.createMediaElementSource(song),g=mctx.createGain();g.gain.value=.7;src.connect(g);g.connect(out);g.connect(mctx.destination);
- mix=out.stream;swap(mix.getAudioTracks()[0]);const mine=song;song.onended=()=>{if(song===mine)stopMusic()};song.play().then(()=>toast('🎵 '+f.name),()=>{toast('Could not play this file');stopMusic()})}
+ mix=out.stream;swap(mix.getAudioTracks()[0]);const mine=song;song.onended=()=>{if(song===mine){if(pi+1<pl.length){pi++;playMusic(pl[pi])}else stopMusic()}};song.play().then(()=>{toast('🎵 '+f.name);musicUI()},()=>{toast('Could not play this file');stopMusic()})}
 // every seated member calls every other member with their mic
 function mesh(){if(!P||!R||!R.m[myId])return;if(R.m[myId].seat<0)micTry=false;else if(!mic&&!micTry){micTry=true;takeMic()}const on=mic&&R.m[myId].seat>=0;
  if(mix&&(!on||(R.mu&&R.mu[myId])))stopMusic();
@@ -1139,7 +1145,7 @@ function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').te
   c.textContent=(v.seat===0?'👑 ':R.co===k?'\u2B50 ':(R.ad||[]).includes(k)?'🛡 ':'')+v.name+(k===myId?' (You)':'')+(v.seat>=0?' 🎤':'');
   c.onclick=()=>{if(k===myId)profileSheet();else memberMenu(k)};ol.append(c)})}
 // chat box + stickers + admin button
-const ROW=el('div','','ln');ROW.innerHTML='<input id="rtx" placeholder="Message\u2026" maxlength="200" style="flex:1"><button class="rb" id="rstk">😀</button><button class="rb" id="rsm">\u27A4</button>';
+const ROW=el('div','','ln');ROW.id='rtxrow';ROW.innerHTML='<button class="rb" id="rmic">🎤</button><button class="rb" id="rmsc">🎵</button><input id="rtx" placeholder="Message\u2026" maxlength="200" style="flex:1"><button class="rb" id="rstk">😀</button><button class="rb" id="rsm">\u27A4</button>';
 $('rlog').after(ROW);const SP=el('div','','');SP.id='rstp';ROW.after(SP);
 const STK=['👍','👏','🔥','\u2764\uFE0F','😍','😂','😮','😢','😡','🎉','🙏','💯','😎','🤘','🌟','🌹','🍻','👑','🤝','💥'];
 STK.forEach(x=>{const b=el('button',x);b.onclick=()=>{msg(x);SP.classList.remove('on')};SP.append(b)});
@@ -1147,15 +1153,19 @@ $('rstk').onclick=()=>SP.classList.toggle('on');
 const sendT=()=>{msg($('rtx').value);$('rtx').value=''};$('rsm').onclick=sendT;$('rtx').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendT()}};
 const ab=el('button','\u2699\uFE0F Admin','rb');ab.id='radm';ab.style.display='none';$('rcopy').after(ab);ab.onclick=adminMenu;
 $('rsend').parentElement.style.display='none';$('rcopy').parentElement.style.display='none';$('rstk').style.display='none';
-const mf=el('input');mf.type='file';mf.accept='audio/*';mf.id='rmf';mf.hidden=true;$('rin').append(mf);mf.onchange=()=>{const f=mf.files[0];mf.value='';if(f)playMusic(f)};
+const mf=el('input');mf.type='file';mf.accept='audio/*';mf.multiple=true;mf.id='rmf';mf.hidden=true;$('rin').append(mf);mf.onchange=()=>{const fs=[...mf.files];mf.value='';if(fs.length){pl=fs;pi=0;playMusic(fs[0])}};
 function giftMenu(){const o=Object.entries(R.m).filter(([k])=>k!==myId);if(!o.length)return toast('No other user yet');
  sheet(null,o.map(([k,v])=>['👤',v.name,()=>sheet(null,GIFTS.map((g,i)=>[g[0],g[0]+'  '+g[1]+' coins',()=>{if(W.c<g[1])return alert('Not enough coins');act({t:'gift',to:k,g:i,bal:W.c})}]))]))}
 function allMenu(){if(!R)return;const it=[];if(isAdm(myId))it.push(['⚙️','Admin power',adminMenu]);
- it.push(['🎵','Music from gallery',()=>{if(!mic||R.m[myId].seat<0)return toast('Take a seat first');mf.click()}]);if(mix)it.push(['⏹','Stop music',stopMusic]);
+ it.push(['🎵','Music from gallery',()=>{if(!mic||R.m[myId].seat<0)return toast('Take a seat first');mf.click()}]);if(mix)it.push(['⏹','Stop music',()=>stopMusic()]);
  it.push(['🎁','Send gift',giftMenu],['😀','Stickers',()=>$('rstp').classList.add('on')],['🎮','Games and sounds',actMenu],
  [mic&&!mic.getAudioTracks()[0].enabled?'🔊':'🎤','Mute / Unmute mic',()=>$('rmute').click()],['🚪','Leave seat',()=>act({t:'seat',n:-1})],['📋','Copy room code',()=>$('rcopy').click()],['⋮','More room options',roomMenu]);
  sheet(null,it)}
 const om=el('button','☰','rb');om.id='rall';om.setAttribute('aria-label','Room menu');$('rsm').after(om);om.onclick=allMenu;
+$('rmic').onclick=()=>{if(!R||!R.m[myId]||R.m[myId].seat<0)return toast('Take a seat first');if(!mic)return takeMic();$('rmute').click()};
+$('rmsc').onclick=()=>{if(!mic||!R||!R.m[myId]||R.m[myId].seat<0)return toast('Take a seat first');mf.click()};
+setInterval(()=>{const b=$('rmic');if(!b)return;const seated=!!(R&&R.m[myId]&&R.m[myId].seat>=0);b.style.opacity=seated?1:.45;$('rmsc').style.opacity=seated?1:.45;const off=!mic||!mic.getAudioTracks()[0].enabled||!!(R&&R.mu&&R.mu[myId]);b.textContent=off?'🔇':'🎤'},400);
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{$('rm').style.height=visualViewport.height+'px';window.scrollTo(0,0)});
 
 const TRUTHS=['What is your biggest fear?','Who was your first crush?','What is your funniest memory?','What is a secret talent you have?','What was your last lie?','Which song do you sing in the bathroom?'];
 const DARES=['Sing a song for 20 seconds','Say a Punjabi tongue twister','Speak only in rhymes for 1 minute','Do your best animal sound','Tell a joke','Say your name backwards'];
@@ -1459,5 +1469,25 @@ const all=[];['rules','login'].forEach(id=>{const s=document.createElement('sele
  s.onchange=()=>{S.lang=s.value;saveS();applyLang();all.forEach(x=>x.value=S.lang)};
  const box=document.querySelector('#'+id+' .box');box.insertBefore(box.children[0]&&s,box.children[1])})})();
 </script>
+<style>
+/* room layout: header/seats/input fixed, only chat scrolls */
+#rm{overflow:hidden;bottom:auto;height:100dvh;padding:10px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+#rm>.ln{flex:none}
+#rlobby{flex:1;min-height:0;overflow-y:auto}
+#rin{min-height:0;overflow:hidden}
+#rin>*{flex:none}
+#rin>#rlog{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;word-break:break-word}
+#rseats{gap:6px 4px;margin:6px 0}
+#rm .seat i{width:50px;height:50px;font-size:20px}
+#ronl{max-height:54px;overflow-y:auto}
+#rtxrow{flex-wrap:nowrap;margin:6px 0 0}
+#rtxrow button.rb{padding:8px 10px;font-size:17px;flex:none}
+#rtxrow #rtx{min-width:0}
+#rmus{display:none;align-items:center;gap:4px;flex-wrap:wrap;background:#0006;border-radius:10px;padding:2px 8px 6px;margin:0 0 6px}
+#rmus #rmn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+#rmus button{font-size:20px;padding:4px 8px}
+#rmus #rmb{width:100%;height:3px;background:#fff3;border-radius:2px;overflow:hidden}
+#rmus #rmb i{display:block;height:100%;width:0;background:#ffd54f}
+</style>
 </body>
 </html>

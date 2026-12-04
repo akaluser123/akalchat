@@ -723,7 +723,7 @@ $('addok').onclick=()=>{
  sv();$('aid').value=$('anm').value='';$('sheet').classList.remove('on');rInbox();getConn(id).then(sendHi).catch(()=>{});
 };
 function callCode(k){
- const id=toId($('ccode').value);if(!id||id===me.id)return alert('ਠੀਕ code ਪਾਓ');
+ const id=toId($('ccode').value);if(id===me.id)return alert('ਇਹ ਤੁਹਾਡਾ ਆਪਣਾ code ਹੈ। ਦੋਸਤ ਦਾ code ਪਾਓ');if(!id)return alert('ਠੀਕ code ਪਾਓ');
  $('sheet').classList.remove('on');
  if(!contacts[id]){contacts[id]={id,name:'Friend',un:0};sv();rInbox()}
  startCall(k,id);
@@ -984,7 +984,7 @@ function create(){
  p.on('connection',c=>{
   c.on('data',d=>{if(P===p&&d)hostGot(c,d)});
   c.on('close',()=>{if(P===p&&R&&R.m[c.peer]){delete R.m[c.peer];push()}})});
- wireCalls(p);p.on('error',e=>{if(P===p&&e.type!=='peer-unavailable')fail('Room error: '+e.type)});
+ wireCalls(p);p.on('error',e=>{if(P!==p||e.type==='peer-unavailable')return;if(R)toast('Network: '+e.type);else fail('Room error: '+e.type)});keepOn(p);
 }
 function join(){
  const c=$('rcode').value.trim().toUpperCase();if(!c)return;if(!window.Peer)return alert('Internet ਚਾਹੀਦਾ ਹੈ');
@@ -993,7 +993,7 @@ function join(){
   hc.on('open',()=>hc.send({t:'join',...who()}));let saved=false;
   hc.on('data',d=>{if(P!==p||!d)return;if(d.t==='state'){R=d.r;if(!saved){saved=true;setLS('ak_joined',[{code:c,name:clean(R.name)},...get('ak_joined',[]).filter(r=>r.code!==c)].slice(0,20))}draw();mesh()}else if(d.t==='locked'){const x=prompt('🔒 Room password');if(x===null)leave();else hc.send({t:'join',...who(),pass:x})}else if(d.t==='log')log(String(d.x),+d.ts||0);else if(d.t==='clr')$('rlog').replaceChildren();else if(d.t==='chest'){W.c+=(+d.c||0);saveW();toast('🎁 Box opened! +'+d.c+' coins')}else if(d.t==='rcv'){W.recv=(W.recv||0)+(+d.n||0);saveW()}else if(d.t==='sfx')sfx(d.k);else if(d.t==='banned')fail('Tuhanu is room ton block kita gaya hai');else if(d.t==='kick')fail('Host ne tuhanu room ton kadh ditta');else if(d.t==='paid'){hist('Gift ਭੇਜਿਆ · -'+d.n+' coins');W.c-=d.n;W.xp+=d.n;W.sent=(W.sent||0)+d.n;saveW();hc.send({t:'me',...who()})}else if(d.t==='full')fail('Room ਭਰਿਆ ਹੋਇਆ ਹੈ')});
   hc.on('close',()=>{if(P===p)fail('Room ਬੰਦ ਹੋ ਗਿਆ')})});
- wireCalls(p);p.on('error',e=>{if(P===p)fail(e.type==='peer-unavailable'?'Room ਨਹੀਂ ਮਿਲਿਆ (host online ਹੋਣਾ ਚਾਹੀਦਾ)':'Error: '+e.type)});
+ wireCalls(p);keepOn(p);p.on('error',e=>{if(P!==p)return;if(R){if(e.type!=='peer-unavailable')toast('Network: '+e.type);return}fail(e.type==='peer-unavailable'?'Room ਨਹੀਂ ਮਿਲਿਆ (host online ਹੋਣਾ ਚਾਹੀਦਾ)':'Error: '+e.type)});
 }
 function hostGot(c,d){
  if(!R)return;const id=c.peer;let m=R.m[id];
@@ -1032,8 +1032,12 @@ function mesh(){if(!P||!R||!R.m[myId])return;if(R.m[myId].seat<0)micTry=false;el
  if(mix&&(!on||(R.mu&&R.mu[myId])))stopMusic();
  if(mic&&!on){mic.getTracks().forEach(t=>t.stop());mic=null}
  Object.keys(calls).forEach(k=>{if(!on||!R.m[k]){calls[k].close();delete calls[k]}});
- if(on)Object.keys(R.m).forEach(k=>{if(k!==myId&&!calls[k])calls[k]=P.call(k,mix||mic)})}
-function wireCalls(p){p.on('call',c=>{let a;c.answer();c.on('stream',s=>{if(a)return;a=new Audio();a.autoplay=true;a.srcObject=s;$('raud').append(a);a.play().catch(()=>{})});c.on('close',()=>{if(a)a.remove()})})}
+ if(on)Object.keys(R.m).forEach(k=>{if(k!==myId&&!calls[k])dial(k)})}
+function dial(k){const c=P.call(k,mix||mic);if(!c)return;calls[k]=c;const drop=()=>{if(calls[k]===c)delete calls[k]};c.on('close',drop);c.on('error',drop)}
+function keepOn(p){p.on('disconnected',()=>setTimeout(()=>{if(P===p&&!p.destroyed&&p.disconnected)p.reconnect()},2000))}
+setInterval(()=>{if(!P||!R)return;Object.keys(calls).forEach(k=>{const c=calls[k],x=c.peerConnection;if(!x||x.connectionState==='failed'||x.connectionState==='closed'){delete calls[k];c.close()}});mesh()},5000);
+document.addEventListener('click',()=>$('raud').querySelectorAll('audio').forEach(a=>{if(a.paused)a.play().catch(()=>{})}),true);
+function wireCalls(p){p.on('call',c=>{let a;c.answer();c.on('stream',s=>{if(a)return;a=new Audio();a.autoplay=true;a.srcObject=s;$('raud').append(a);a.play().catch(()=>toast('🔊 ਆਵਾਜ਼ ਲਈ screen ਤੇ tap ਕਰੋ'))});c.on('close',()=>{if(a)a.remove()})})}
 function draw(){
  if(!R)return;const mine=R.m[myId];if(!mine)return;
  $('rtitle').textContent='🎙️ '+R.name+' · Room Lv '+lv(R.xp);

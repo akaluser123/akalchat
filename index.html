@@ -973,7 +973,7 @@ const clean=v=>String(v||'').slice(0,30);
 const rkey=()=>{let k=get('ak_rkey',null);if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);setLS('ak_rkey',k)}return k};
 const who=()=>({k:rkey(),name:clean(me.name)||'User',xp:W.xp,h:clean(me.handle),s:W.sent||0,r:W.recv||0});
 function lobby(){daily();const r=mineL()[0];if(r&&!$('rname').value)$('rname').value=r.name;$('rmine').textContent='🪙 '+W.c+' coins · User Lv '+lv(W.xp)+' · ਰੋਜ਼ 1000 ਮੁਫ਼ਤ coins'}
-function leave(){stopMusic();const p=P;P=null;if(p)p.destroy();if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;calls={};R=null;hc=null;$('raud').replaceChildren();$('rlog').replaceChildren();$('rin').style.display='none';$('rlobby').style.display='';$('rtitle').textContent='🎙️ Voice Room';lobby()}
+function leave(){stopMusic();const p=P;P=null;if(p)p.destroy();if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;micTry=false;calls={};R=null;hc=null;$('raud').replaceChildren();$('rlog').replaceChildren();$('rin').style.display='none';$('rlobby').style.display='';$('rtitle').textContent='🎙️ Voice Room';lobby()}
 function enter(){$('rlobby').style.display='none';$('rin').style.display='flex';setTimeout(()=>{const p=P;setTimeout(()=>{if(p&&P===p&&!R)fail('Connect ਨਹੀਂ ਹੋਇਆ। File ਨੂੰ preview ਵਿੱਚ ਨਹੀਂ, https link ਤੋਂ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ ਅਤੇ internet check ਕਰੋ।')},15000)},0)}
 function fail(m){alert(m);leave()}
 function create(){
@@ -997,7 +997,7 @@ function join(){
 }
 function hostGot(c,d){
  if(!R)return;const id=c.peer;let m=R.m[id];
- if(d.t==='join'){if((R.ban||[]).includes(clean(d.name))){try{c.send({t:'banned'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},300);return}if(pw&&d.pass!==pw){c.send({t:'locked'});return}if(Object.keys(R.m).length>=30){c.send({t:'full'});return}R.m[id]={k:String(d.k||'').slice(0,40),name:clean(d.name),xp:+d.xp||0,h:clean(d.h),s:+d.s||0,r:+d.r||0,seat:-1,got:0,conn:c};if(R.m[id].k&&admL().includes(R.m[id].k))R.ad.push(id);oldChat().forEach(o=>c.send({t:'log',x:o.x,ts:o.ts}));say(R.m[id].name+' ਆਇਆ 👋')}
+ if(d.t==='join'){if((R.ban||[]).includes(clean(d.name))){try{c.send({t:'banned'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},300);return}if(pw&&d.pass!==pw){c.send({t:'locked'});return}if(Object.keys(R.m).length>=30){c.send({t:'full'});return}R.m[id]={k:String(d.k||'').slice(0,40),name:clean(d.name),xp:+d.xp||0,h:clean(d.h),s:+d.s||0,r:+d.r||0,seat:freeSeat(),got:0,conn:c};if(R.m[id].k&&admL().includes(R.m[id].k))R.ad.push(id);oldChat().forEach(o=>c.send({t:'log',x:o.x,ts:o.ts}));say(R.m[id].name+' ਆਇਆ 👋')}
  else if(!m)return;
  else if(d.t==='me'){m.name=clean(d.name);m.xp=+d.xp||0;m.h=clean(d.h);m.s=+d.s||0;m.r=+d.r||0}
  else if(d.t==='seat')sit(id,d.n)
@@ -1007,6 +1007,7 @@ function hostGot(c,d){
  else if(d.t==='adm')adminDo(id,d)
  push();
 }
+function freeSeat(){for(let i=2;i<SEATS;i++){if(!(R.lk||[]).includes(i)&&!Object.values(R.m).some(x=>x.seat===i))return i}return -1}
 function sit(id,n){if(n>=0&&!seatOk(id,n))return;if(n!==-1&&(!Number.isInteger(n)||n<0||n>=SEATS||Object.values(R.m).some(x=>x.seat===n)))return;R.m[id].seat=n}
 function gift(from,to,g,bal){const a=R.m[from],b=R.m[to],G=GIFTS[g];if(!a||!b||!G||from===to||!(bal>=G[1]))return;
  b.got+=G[1];R.xp+=G[1];editR(code,{xp:R.xp});R.sup=R.sup||{};const sp=R.sup[to]=R.sup[to]||{};sp[a.name]=(sp[a.name]||0)+G[1];if(b.conn&&b.conn.open)b.conn.send({t:'rcv',n:G[1]});else{W.recv=(W.recv||0)+G[1];saveW()}chestAdd(G[1]);
@@ -1016,7 +1017,8 @@ function say(x){log(x);Object.values(R.m).forEach(m=>{if(m.conn&&m.conn.open)m.c
 function view(){return{name:R.name,xp:R.xp,th:R.th||0,cb:R.cb||0,cc:R.cc||0,tag:R.tag||'',sup:R.sup||{},ev:R.ev||'',bt:R.bt?{end:R.bt.end}:null,co:R.co||'',ad:R.ad||[],lk:R.lk||[],mu:R.mu||{},m:Object.fromEntries(Object.entries(R.m).map(([k,v])=>[k,{name:v.name,xp:v.xp,seat:v.seat,got:v.got,h:v.h,s:v.s,r:v.r}]))}}
 function push(){const r=view();Object.values(R.m).forEach(m=>{if(m.conn&&m.conn.open)m.conn.send({t:'state',r})});draw();mesh()}
 const act=o=>{if(!R)return;if(!host){if(hc&&hc.open)hc.send(o);return}if(o.t==='seat')sit(myId,o.n);else gift(myId,o.to,o.g,o.bal);push()};
-async function takeMic(){if(mic)return true;const p=P;try{const s=await navigator.mediaDevices.getUserMedia({audio:true});if(P!==p){s.getTracks().forEach(t=>t.stop());return false}mic=s;mesh();return true}catch(e){alert('Mic ਦੀ permission ਦਿਓ');return false}}
+let micP=null,micTry=false;
+function takeMic(){if(mic)return Promise.resolve(true);if(micP)return micP;const p=P;micP=(async()=>{try{const s=await navigator.mediaDevices.getUserMedia({audio:true});if(P!==p){s.getTracks().forEach(t=>t.stop());return false}mic=s;mesh();return true}catch(e){alert('Mic ਦੀ permission ਦਿਓ');return false}finally{micP=null}})();return micP}
 // music from the phone gallery, mixed with the mic
 let mix=null,mctx=null,song=null;
 const swap=tr=>Object.values(calls).forEach(c=>{const x=c.peerConnection&&c.peerConnection.getSenders()[0];if(x)x.replaceTrack(tr).catch(()=>{})});
@@ -1026,7 +1028,7 @@ function playMusic(f){stopMusic();if(!R||!mic||R.m[myId].seat<0)return toast('Ta
  song=new Audio(URL.createObjectURL(f));const src=mctx.createMediaElementSource(song),g=mctx.createGain();g.gain.value=.7;src.connect(g);g.connect(out);g.connect(mctx.destination);
  mix=out.stream;swap(mix.getAudioTracks()[0]);const mine=song;song.onended=()=>{if(song===mine)stopMusic()};song.play().then(()=>toast('🎵 '+f.name),()=>{toast('Could not play this file');stopMusic()})}
 // every seated member calls every other member with their mic
-function mesh(){if(!P||!R||!R.m[myId])return;const on=mic&&R.m[myId].seat>=0;
+function mesh(){if(!P||!R||!R.m[myId])return;if(R.m[myId].seat<0)micTry=false;else if(!mic&&!micTry){micTry=true;takeMic()}const on=mic&&R.m[myId].seat>=0;
  if(mix&&(!on||(R.mu&&R.mu[myId])))stopMusic();
  if(mic&&!on){mic.getTracks().forEach(t=>t.stop());mic=null}
  Object.keys(calls).forEach(k=>{if(!on||!R.m[k]){calls[k].close();delete calls[k]}});
@@ -1053,10 +1055,11 @@ function adminDo(from,d){if(!R)return;R.ad=R.ad||[];const fh=from===myId&&host,o
  if(d.a==='mute'&&m&&!prot){R.mu[t]=!R.mu[t];if(!R.mu[t])delete R.mu[t];say(m.name+(R.mu[t]?' muted':' unmuted'))}
  else if(d.a==='muteall'){Object.keys(R.m).forEach(k=>{if(k!==myId&&k!==R.co&&!R.ad.includes(k)){if(d.v)R.mu[k]=true;else delete R.mu[k]}});say(d.v?'All muted':'All unmuted')}
  else if(d.a==='down'&&m&&!prot)sit(t,-1)
+ else if(d.a==='seat'&&m&&!prot&&Number.isInteger(d.n)&&d.n>=1&&d.n<SEATS&&!Object.values(R.m).some(x=>x.seat===d.n)&&(d.n>1||t===R.co))m.seat=d.n
  else if(d.a==='kick'&&m&&!prot&&(fh||t!==R.co)){if(m.conn){try{m.conn.send({t:'kick'})}catch(e){}setTimeout(()=>{try{m.conn.close()}catch(e){}},300)}delete R.m[t];if(R.co===t)R.co='';say(m.name+' removed')}
  else if(d.a==='lock'&&Number.isInteger(d.n)&&d.n>1&&d.n<SEATS){const i=R.lk.indexOf(d.n);if(i<0){R.lk.push(d.n);const o=Object.values(R.m).find(x=>x.seat===d.n&&!(x===R.m[myId]||x===R.m[R.co]));if(o)o.seat=-1}else R.lk.splice(i,1)}
  else if(d.a==='admin'&&fh&&m&&!prot){const has=R.ad.includes(t);R.ad=R.ad.filter(k=>R.m[k]&&k!==t);let L=admL().filter(k=>k!==m.k);if(!has){if(L.length>=10||R.ad.length>=10){toast('Maximum 10 admins');if(has)return;return}R.ad.push(t);if(m.k)L.push(m.k)}setLS('ak_radm_'+code,L);say(m.name+(has?' is no longer Admin':' is now Admin'))}
- else if(d.a==='co'&&fh&&m&&!prot){R.co=R.co===t?'':t;const o=Object.values(R.m).find(x=>x.seat===1);if(o&&!(R.co&&R.m[R.co]===o)&&o!==R.m[myId])o.seat=-1;say(m.name+(R.co===t?' is now Co-host':' is no longer Co-host'))}
+ else if(d.a==='co'&&fh&&m&&!prot){R.co=R.co===t?'':t;const o=Object.values(R.m).find(x=>x.seat===1);if(o&&!(R.co&&R.m[R.co]===o)&&o!==R.m[myId])o.seat=freeSeat();if(R.co===t&&!Object.values(R.m).some(x=>x.seat===1))m.seat=1;say(m.name+(R.co===t?' is now Co-host':' is no longer Co-host'))}
  else if(d.a==='theme'&&d.n>=0&&d.n<TH.length){R.th=+d.n;if(host)editR(code,{th:R.th})}
  else if(d.a==='clr'){setLS('ak_rlog_'+code,[]);$('rlog').replaceChildren();Object.values(R.m).forEach(x=>{if(x.conn&&x.conn.open)x.conn.send({t:'clr'})})}
  else if(d.a==='pass'&&fh){pw=String(d.p||'').trim().slice(0,20);editR(code,{pass:pw});say(pw?'Room locked with password':'Room password removed')}
@@ -1082,7 +1085,7 @@ function memberMenu(id){const m=R.m[id];if(!m||id===myId)return;
  if(host)it.push(['🛡',(R.ad||[]).includes(id)?'Remove Admin':'Make Admin ('+(R.ad||[]).length+'/10)',()=>adm({a:'admin',to:id})]);
  if(!isAdm(myId)||(!host&&isAdm(id))){sheet(h,it);return}
  it.push([(R.mu&&R.mu[id])?'🔊':'🔇',(R.mu&&R.mu[id])?'Unmute':'Mute',()=>adm({a:'mute',to:id})]);
- if(m.seat>=0)it.push(['🚪','Remove from Audio Seat',()=>adm({a:'down',to:id})]);
+ if(m.seat<0)it.push(['🪑','Add to Audio Seat',()=>{const n=freeSeat();if(n<0)return toast('No free seat');adm({a:'seat',to:id,n})}]);if(m.seat>=0)it.push(['🚪','Remove from Audio Seat',()=>adm({a:'down',to:id})]);
  if(host||!isAdm(id)){it.push(['⛔','Kick out',async()=>{if(await ask('Kick '+m.name+'?'))adm({a:'kick',to:id})}]);it.push(['🚫','Block from Chatroom',async()=>{if(await ask('Block '+m.name+' from this room?'))adm({a:'block',to:id})},'','red'])}
  sheet(h,it)}
 function blockedMenu(){const b=R.ban||[];if(!host)return;sheet(null,b.length?b.map(n=>['🚫','Unblock '+n,()=>{adm({a:'unblock',v:n});R.ban=R.ban.filter(x=>x!==n)}]):[['✔','No blocked users',null]])}
@@ -1098,12 +1101,18 @@ function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').te
  const amA=isAdm(myId);
  for(let i=0;i<SEATS;i++){const ent=Object.entries(R.m).find(([k,x])=>x.seat===i),e=ent&&ent[1],id=ent&&ent[0],lk=(R.lk||[]).includes(i);
   const b=el('button','','seat'+(e?' full':'')),tag=i===0?'👑 Host':i===1?'\u2B50 Co-host':'';
-  b.append(el('i',e?(e.name[0]||'?'):lk?'🔒':'+'),el('span',e?e.name+((R.mu&&R.mu[id])?' 🔇':''):(tag||String(i+1))),el('span',e?(tag?tag+' \u00B7 ':'')+'Lv '+lv(e.xp)+' \u00B7 \u20B9'+e.got:tag));
+  b.append(el('i',e?(e.name[0]||'?'):lk?'🔒':'+'),el('span',e?e.name+((R.mu&&R.mu[id])?' 🔇':''):(tag||String(i+1))),el('span',e?(tag?tag+' \u00B7 ':'')+'Lv '+lv(e.xp)+' \u00B7 \u20B9'+e.got:''));
   b.onclick=async()=>{
    if(e){if(id===myId)profileSheet();else memberMenu(id);return}
    const sitHere=async()=>{if(!seatOk(myId,i))return toast(i===0?'Host seat':i===1?'Only Co-host':'Seat locked');if(await takeMic())act({t:'seat',n:i})};
-   if(amA&&i>1)pop([['🪑 Sit here',sitHere],[lk?'🔓 Unlock seat':'🔒 Lock seat',()=>adm({a:'lock',n:i})]]);else sitHere()};
-  g.append(b)}}
+   const addHere=()=>{const w=Object.entries(R.m).filter(([k,v])=>k!==myId&&v.seat<0);if(!w.length)return toast('Nobody is waiting for a seat');setTimeout(()=>pop(w.map(([k,v])=>[v.name,()=>adm({a:'seat',to:k,n:i})])),50)};
+   if(amA&&i>1)pop([['🪑 Sit here',sitHere],['👤 Add member here',addHere],[lk?'🔓 Unlock seat':'🔒 Lock seat',()=>adm({a:'lock',n:i})]]);else sitHere()};
+  g.append(b)}
+ let ol=$('ronl');if(!ol){ol=el('div','','');ol.id='ronl';ol.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;align-items:center';g.after(ol)}
+ ol.replaceChildren();const ent=Object.entries(R.m),hd=el('b','🟢 Online ('+ent.length+')');hd.style.cssText='width:100%;font-size:13px';ol.append(hd);
+ ent.forEach(([k,v])=>{const c=el('button','','');c.style.cssText='border:0;border-radius:14px;padding:4px 10px;font-size:12px;background:#0004;color:#fff;cursor:pointer';
+  c.textContent=(v.seat===0?'👑 ':R.co===k?'\u2B50 ':(R.ad||[]).includes(k)?'🛡 ':'')+v.name+(k===myId?' (You)':'')+(v.seat>=0?' 🎤':'');
+  c.onclick=()=>{if(k===myId)profileSheet();else memberMenu(k)};ol.append(c)})}
 // chat box + stickers + admin button
 const ROW=el('div','','ln');ROW.innerHTML='<input id="rtx" placeholder="Message\u2026" maxlength="200" style="flex:1"><button class="rb" id="rstk">😀</button><button class="rb" id="rsm">\u27A4</button>';
 $('rlog').after(ROW);const SP=el('div','','');SP.id='rstp';ROW.after(SP);

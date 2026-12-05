@@ -531,7 +531,7 @@ $('pcmp').onclick=async()=>{
  catch(err){fail('Post ਨਹੀਂ ਬਣੀ: '+(err&&err.message||err))}
 };
 
-function openChat(id){cur=id;contacts[id].un=0;sv();go('chat');rChat();getConn(id).then(stat).catch(()=>{})}
+function openChat(id){cur=id;contacts[id].un=0;sv();go('chat');rChat();getConn(id).then(c=>{stat();sendSeen(id)}).catch(()=>{});sendSeen(id)}
 function stat(){if(!cur||!contacts[cur])return;const k=contacts[cur];$('cname').textContent=k.name;setAv($('cav'),k.name,k.pic);$('csub').textContent=(conns[cur]&&conns[cur].open&&k.act!==false?'Active now':'Offline')+(k.fol?(k.pv&&!k.acc?' · Requested':' · Following'):'')+(k.fby?' · Follows you':'')}
 const urls={};
 async function getUrl(k){if(urls[k])return urls[k];const r=await dbGet('media',k);return r?(urls[k]=BLOBOK===false&&r.blob.size<=25e6?await toData(r.blob):URL.createObjectURL(r.blob)):null}
@@ -562,10 +562,17 @@ function rChat(){
   const bw=document.createElement('div');bw.className='bw';const b=document.createElement('div');b.className='bub';body(b,x);bw.append(b);
   if(x.q){const r=document.createElement('span');r.className='rx q';r.textContent='⏳ ਦੋਸਤ online ਹੋਣ ਤੇ ਜਾਵੇਗਾ';bw.append(r)}
   else if(x.r){const r=document.createElement('span');r.className='rx';r.textContent=x.r;bw.append(r)}
+  if(x.m==='me'&&!x.q&&x.id){const t=document.createElement('span');t.className='tk'+(x.sn?' g':'');t.textContent=x.dl||x.sn?'✓✓':'✓';t.style.cssText='display:block;text-align:right;font-size:12px;line-height:1;margin-top:2px;font-weight:700;color:'+(x.sn?'#2ecc71':'#9aa0a6');bw.append(t)}
   row.append(bw);tapBind(b,x);m.append(row);
  });
  m.scrollTop=m.scrollHeight;stat();
 }
+function sendSeen(id){
+ if(!(cur===id&&on('chat'))||document.hidden||!contacts[id])return;
+ const l=chat(id).filter(x=>x.m==='them'&&x.id&&!x.sn);if(!l.length)return;
+ const c=conns[id];if(!c||!c.open)return;
+ try{c.send({t:'seen',ids:l.map(x=>x.id)});l.forEach(x=>x.sn=1);svc(id)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur)sendSeen(cur)});
 function add(id,x){
  chat(id).push(x);svc(id);
  if(cur===id&&on('chat'))rChat();else if(x.m==='them'&&x.t!=='call'){contacts[id].un=(contacts[id].un||0)+1;sv()}
@@ -653,17 +660,20 @@ function onData(id,d,n){
   const c=contacts[id]||(contacts[id]={id,name:'Friend',un:0});
   if(d.name&&!c.custom)c.name=String(d.name).slice(0,30);c.handle=String(d.handle||'').slice(0,30);c.bio=String(d.bio||'').slice(0,80);c.pic=typeof d.pic==='string'&&d.pic.startsWith('data:image/')?d.pic:'';c.act=d.act!==false;c.fby=d.fol===true;c.pv=d.pv===true;c.cov=typeof d.cov==='string'&&d.cov.startsWith('data:image/')?d.cov:'';c.acc=d.ap===true;
   if(d.fol===true&&S.priv&&!c.ok&&!c.dec){if(!c.req)alertUser(c.name,'Follow request',id);c.req=true}else if(d.fol!==true){c.req=false;c.dec=false}sv();
-  if(on('inbox'))rInbox();if(cur===id)rChat();return;
+  if(on('inbox'))rInbox();if(cur===id)rChat();if(on('prof')&&profOwner===id)rProf();return;
  }
  if(!contacts[id]){contacts[id]={id,name:'Friend',un:0};sv()}
  const nm=contacts[id].name;
+ if((d.t==='msg'||d.t==='img'||d.t==='aud')&&typeof d.id==='string'){try{n.send({t:'dlv',id:d.id})}catch(e){}}
  if(d.t==='msg'&&typeof d.x==='string'){
   if(d.id&&chat(id).some(y=>y.id===d.id))return;
-  add(id,{id:d.id||uid(),m:'them',t:'text',x:d.x.slice(0,4000),ts:Date.now()});alertUser(nm,d.x,id)}
+  add(id,{id:d.id||uid(),m:'them',t:'text',x:d.x.slice(0,4000),ts:Date.now()});alertUser(nm,d.x,id);setTimeout(()=>sendSeen(id),150)}
  else if((d.t==='img'||d.t==='aud')&&d.data&&(d.data.byteLength||0)<2e7){
   const mk=String(d.id||uid());if(chat(id).some(y=>y.id===mk))return;
-  dbPut('media',{id:mk,blob:new Blob([d.data],{type:d.mime||''})}).then(()=>{add(id,{id:mk,m:'them',t:d.t,mk,once:!!d.once,ts:Date.now()});alertUser(nm,d.t==='aud'?'🎙️ Voice message':'📷 Photo',id)});
+  dbPut('media',{id:mk,blob:new Blob([d.data],{type:d.mime||''})}).then(()=>{add(id,{id:mk,m:'them',t:d.t,mk,once:!!d.once,ts:Date.now()});alertUser(nm,d.t==='aud'?'🎙️ Voice message':'📷 Photo',id);setTimeout(()=>sendSeen(id),150)});
  }
+ else if(d.t==='dlv'&&typeof d.id==='string'){const x=chat(id).find(y=>y.id===d.id&&y.m==='me');if(x&&!x.dl){x.dl=1;svc(id);if(cur===id&&on('chat'))rChat()}}
+ else if(d.t==='seen'&&Array.isArray(d.ids)){let ch=0;d.ids.slice(0,200).forEach(i=>{const x=chat(id).find(y=>y.id===i&&y.m==='me');if(x&&!x.sn){x.dl=1;x.sn=1;ch=1}});if(ch){svc(id);if(cur===id&&on('chat'))rChat()}}
  else if(d.t==='react'){const x=chat(id).find(y=>y.id===d.id);if(x){x.r=String(d.e||'').slice(0,4);svc(id);if(cur===id)rChat()}}
  else if(d.t==='del'){const x=chat(id).find(y=>y.id===d.id);if(x)delLocal(x,id)}
  else if(d.t==='posts')wantPosts(n,d.list||[]);
@@ -1184,7 +1194,7 @@ function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').te
    if(amA&&i>1)pop([['🪑 Sit here',sitHere],['👤 Add member here',addHere],[lk?'🔓 Unlock seat':'🔒 Lock seat',()=>adm({a:'lock',n:i})]]);else sitHere()};
   g.append(b)}
  let ol=$('ronl');if(!ol){ol=el('div','','');ol.id='ronl';ol.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;align-items:center';g.after(ol)}
- ol.replaceChildren();const ent=Object.entries(R.m),hd=el('b','🟢 Online ('+ent.length+')');hd.style.cssText='width:100%;font-size:13px';ol.append(hd);
+ ol.replaceChildren();const ent=Object.entries(R.m),hd=el('b','🟢 Online ('+ent.length+')');hd.style.cssText='width:100%;font-size:13px';ol.append(hd);{const ib=el('button','📨 Invite by ID','');ib.style.cssText='border:0;border-radius:14px;padding:4px 10px;font-size:12px;background:#a21fe0;color:#fff';ib.onclick=()=>roomById(1);const mb=el('button','👤 Profile / Message by ID','');mb.style.cssText=ib.style.cssText;mb.onclick=()=>roomById(0);ol.append(ib,mb)}
  ent.forEach(([k,v])=>{const c=el('button','','');c.style.cssText='border:0;border-radius:14px;padding:4px 10px;font-size:12px;background:#0004;color:#fff;cursor:pointer';
   c.textContent=(v.seat===0?'👑 ':R.co===k?'\u2B50 ':(R.ad||[]).includes(k)?'🛡 ':'')+v.name+(k===myId?' (You)':'')+(v.seat>=0?' 🎤':'');
   c.onclick=()=>{if(k===myId)profileSheet();else memberMenu(k)};ol.append(c)})}
@@ -1200,10 +1210,21 @@ $('rsend').parentElement.style.display='none';$('rcopy').parentElement.style.dis
 const mf=el('input');mf.type='file';mf.accept='audio/*';mf.multiple=true;mf.id='rmf';mf.hidden=true;$('rin').append(mf);mf.onchange=()=>{const fs=[...mf.files];mf.value='';if(fs.length){pl=fs;pi=0;playMusic(fs[0])}};
 function giftMenu(){const o=Object.entries(R.m).filter(([k])=>k!==myId);if(!o.length)return toast('No other user yet');
  sheet(null,o.map(([k,v])=>['👤',v.name,()=>sheet(null,GIFTS.map((g,i)=>[g[0],g[0]+'  '+g[1]+' coins',()=>{if(W.c<g[1])return alert('Not enough coins');act({t:'gift',to:k,g:i,bal:W.c})}]))]))}
+function roomById(inv){
+ const raw=prompt(inv?'Dost di ID (Online Code) paao — ohnu room da invite bhejiya jauga':'Dost di ID (Online Code) paao — ohda profile khulega, othon Message kar sakde ho');if(raw===null)return;
+ const to=toId(raw);if(!to||to.length<8)return alert('Theek ID paao');if(to===me.id)return alert('Ih tuhadi apni ID hai');
+ if(!contacts[to]){contacts[to]={id:to,name:'Friend',un:0,custom:false,bio:'',pic:'',blocked:false,fol:false,fby:false}}
+ else if(contacts[to].blocked)return alert('Tusi is bande nu block kita hoya hai');
+ sv();
+ if(inv){if(!code)return;const t='🎙️ Mera room join karo: "'+(R?R.name:'')+'"\nCode: '+code+'\n'+location.href.split('#')[0]+'#join='+code,id=uid(),c=conns[to];let sent=false;
+  if(c&&c.open){try{c.send({t:'msg',id,x:t});sent=true}catch(x){}}
+  add(to,{id,m:'me',t:'text',x:t,ts:Date.now(),q:sent?0:1});if(!sent)getConn(to).catch(()=>{});
+  toast(sent?'Invite bhej ditta ✓':'Dost offline hai — online hunde hi invite chala jauga')}
+ else{popClose();$('rm').classList.remove('on');getConn(to).then(sendHi).catch(()=>{});openProf(to)}}
 function allMenu(){if(!R)return;const it=[];if(isAdm(myId))it.push(['⚙️','Admin power',adminMenu]);
  it.push(['🎵','Music from gallery',()=>{if(!mic||R.m[myId].seat<0)return toast('Take a seat first');mf.click()}]);if(mix)it.push(['⏹','Stop music',()=>stopMusic()]);
  it.push(['🎁','Send gift',giftMenu],['😀','Stickers',()=>$('rstp').classList.add('on')],['🎮','Games and sounds',actMenu],
- [mic&&!mic.getAudioTracks()[0].enabled?'🔊':'🎤','Mute / Unmute mic',()=>$('rmute').click()],['🚪','Leave seat',()=>act({t:'seat',n:-1})],['📋','Copy room code',()=>$('rcopy').click()],['⋮','More room options',roomMenu]);
+ [mic&&!mic.getAudioTracks()[0].enabled?'🔊':'🎤','Mute / Unmute mic',()=>$('rmute').click()],['🚪','Leave seat',()=>act({t:'seat',n:-1})],['📋','Copy room code',()=>$('rcopy').click()],['📨','Invite friend by ID',()=>roomById(1)],['👤','Profile / Message by ID',()=>roomById(0)],['⋮','More room options',roomMenu]);
  sheet(null,it)}
 const om=el('button','☰','rb');om.id='rall';om.setAttribute('aria-label','Room menu');$('rsm').after(om);om.onclick=allMenu;
 $('rmic').onclick=()=>{if(!R||!R.m[myId]||R.m[myId].seat<0)return toast('Take a seat first');if(!mic)return takeMic();$('rmute').click()};

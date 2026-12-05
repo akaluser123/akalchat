@@ -1245,7 +1245,7 @@ const TH=[['Sky Lake','linear-gradient(#1e88e5,#80deea 60%,#ffcc80)'],['Sunset',
 ];
 const isAdm=id=>!!R&&(id===myId&&host||(R.co&&id===R.co)||(R.ad||[]).includes(id));
 const hostId=()=>host?myId:'';
-function seatOk(id,n){const adm=isAdm(id);if(n>=0){if(id===myId&&host&&n!==0)return false;if(R.co&&id===R.co&&n!==1)return false;const c=R.m[id]&&R.m[id].seat;if(c>=0&&c!==n)return false}if(n===0)return id===myId&&host;if(n===1)return id===myId&&host||id===R.co;if((R.lk||[]).includes(n)&&!adm)return false;return true}
+function seatOk(id,n){const adm=isAdm(id);if(n>=0){if(id===myId&&host&&n!==0)return false;if(R.co&&id===R.co&&n!==1)return false;const c=R.m[id]&&R.m[id].seat;if(c>=0&&c!==n&&!(id===myId&&host&&n===0)&&!(R.co&&id===R.co&&n===1))return false}if(n===0)return id===myId&&host;if(n===1)return id===myId&&host||id===R.co;if((R.lk||[]).includes(n)&&!adm)return false;return true}
 function chatIn(id,d){const m=R.m[id];if(!m||(R.mu&&R.mu[id]))return;const x=String(d.x||'').slice(0,200).trim();if(x){const o={u:m.name,l:lv(m.xp),x,c:m.cid||''};keepChat(o);say(o)}}
 function adminDo(from,d){if(!R)return;R.ad=R.ad||[];const fh=from===myId&&host,hl=fh||!!(R.co&&from===R.co),ok=fh||(R.co&&from===R.co)||R.ad.includes(from);if(!ok)return;
  R.lk=R.lk||[];R.mu=R.mu||{};const t=d.to,m=R.m[t],prot=t===myId||(!hl&&(t===R.co||R.ad.includes(t))&&['mute','down','kick','block'].includes(d.a));

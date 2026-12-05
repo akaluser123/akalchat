@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0b3fc4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-05g";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-05h";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -803,7 +803,7 @@ document.querySelectorAll('[data-k]').forEach(e=>e.onchange=async()=>{
  if(k==='notify'&&e.checked&&!window.Notification){S.notify=false;e.checked=false;alert('ਇਸ browser ਵਿੱਚ notifications ਨਹੀਂ ਚੱਲਦੇ')}else if(k==='notify'&&e.checked&&window.Notification&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){S.notify=false;e.checked=false;alert('Notification permission ਨਹੀਂ ਮਿਲੀ')}}
  saveS();applyTheme();if(k==='lang')applyLang();swToast(k);if(k==='sound'&&S.sound)beep(880,.12);if(k==='vibrate'&&S.vibrate&&navigator.vibrate)navigator.vibrate(80);if(k.startsWith('turn')&&!call){retries=0;initPeer();setTimeout(rSet,1500)}if(k==='priv'){Object.values(contacts).forEach(c=>{if(S.priv){if(!c.req)c.ok=true}else{c.req=false;c.ok=true}});sv();Object.values(conns).forEach(n=>{sendHi(n);announce(n)})}if(k==='showActive')Object.values(conns).forEach(sendHi);
 });
-$('psave').onclick=()=>{const n=$('pname').value.trim();if(!n)return alert('ਨਾਮ ਪਾਓ');me.name=n;me.handle=cleanH($('phdl').value);me.bio=$('pbio').value.trim();setLS('ak_me',me);if(sess){sess.name=n;setLS('ak_sess',sess)}Object.values(conns).forEach(sendHi);alert('Saved ✓');rSet()};
+$('psave').onclick=()=>{const n=$('pname').value.trim();if(!n)return alert('ਨਾਮ ਪਾਓ');me.name=n;me.handle=cleanH($('phdl').value);me.bio=$('pbio').value.trim();setLS('ak_me',me);if(sess){sess.name=n;setLS('ak_sess',sess)}startHandlePeer(1);Object.values(conns).forEach(sendHi);alert('Saved ✓');rSet()};
 $('pchg').onclick=()=>$('ppic').click();$('pav').onclick=()=>$('ppic').click();
 $('ppic').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const b=await shrink(f,256,.7);me.pic=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});setLS('ak_me',me);Object.values(conns).forEach(sendHi);rSet()}catch(x){alert('Photo ਨਹੀਂ ਲੱਗੀ')}};
@@ -902,7 +902,7 @@ function openEdit(){$('pedh').value=me.handle||'';$('pedt').textContent='✏️ 
 $('pedph').onclick=$('pedav').onclick=$('pfav').onclick=()=>{if(profOwner===me.id)$('ppic').click()};
 $('pedcv').onclick=()=>$('fcov').click();
 $('pedx').onclick=()=>$('ped').classList.remove('on');
-$('peds').onclick=()=>{const n=$('pedn').value.trim();if(!n)return alert('ਨਾਮ ਪਾਓ');me.name=n;me.handle=cleanH($('pedh').value);me.bio=$('pedb').value.trim();setLS('ak_me',me);if(sess){sess.name=n;setLS('ak_sess',sess)}Object.values(conns).forEach(sendHi);$('ped').classList.remove('on');rProf();toast('✓')};
+$('peds').onclick=()=>{const n=$('pedn').value.trim();if(!n)return alert('ਨਾਮ ਪਾਓ');me.name=n;me.handle=cleanH($('pedh').value);me.bio=$('pedb').value.trim();setLS('ak_me',me);if(sess){sess.name=n;setLS('ak_sess',sess)}startHandlePeer(1);Object.values(conns).forEach(sendHi);$('ped').classList.remove('on');rProf();toast('✓')};
 $('ppic').addEventListener('change',()=>setTimeout(()=>{if(on('prof')){rProf();if(on('ped'))setAv($('pedav'),me.name,me.pic)}},500));
 function rProf(){
  const id=profOwner,own=id===me.id,k=own?me:contacts[id];if(!k)return go('inbox');
@@ -967,11 +967,35 @@ document.addEventListener('click',actx,true);document.addEventListener('touchend
 const MICC={audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}};
 
 const setSt=v=>{st=v;$('dot').className=v==='online'?'on':''};
+/* ===== handle directory: find a person by @handle (works while their app is open) ===== */
+const hKey=h=>String(h||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20);
+let hp=null,hpTry=0;
+function startHandlePeer(force){
+ const h=hKey(me.handle);
+ if(!force&&hp&&!hp.destroyed&&hp.id==='akh-'+h)return;
+ try{if(hp){const o=hp;hp=null;o.destroy()}}catch(e){}
+ if(h.length<3||!window.Peer)return;
+ const p=hp=new Peer('akh-'+h,{config:iceCfg()});
+ p.on('open',()=>{if(hp===p)hpTry=0});
+ p.on('connection',c=>{c.on('open',()=>{try{
+  if(contacts[c.peer]&&contacts[c.peer].blocked){c.close();return}
+  c.send({t:'who',id:me.id,name:me.name,handle:me.handle||''});setTimeout(()=>{try{c.close()}catch(e){}},4000)}catch(e){}})});
+ p.on('error',e=>{if(hp!==p)return;
+  if(e.type==='unavailable-id'){if(hpTry++<5)setTimeout(()=>{if(hp===p)startHandlePeer(1)},6000);else{hp=null;toast('Eh @handle kise hor ne lai hoya hai — search vich nahi labhega')}}
+  else if(hpTry++<10)setTimeout(()=>{if(hp===p)startHandlePeer(1)},8000)});
+ p.on('disconnected',()=>{setTimeout(()=>{try{if(hp===p&&!p.destroyed)p.reconnect()}catch(x){}},3000)})}
+function lookupHandle(h){return new Promise(res=>{h=hKey(h);if(h.length<3||!peer||!peer.open)return res(null);
+ let done=0,c=null;const fin=v=>{if(done)return;done=1;try{c&&c.close()}catch(e){}res(v)};
+ try{c=peer.connect('akh-'+h,{reliable:true})}catch(e){return fin(null)}
+ c.on('data',d=>{if(d&&d.t==='who'&&/^akal-[a-z0-9]{3,20}$/.test(d.id||''))fin({id:d.id,name:String(d.name||'').slice(0,40),handle:String(d.handle||'').slice(0,30)})});
+ c.on('error',()=>fin(null));c.on('close',()=>fin(null));setTimeout(()=>fin(null),9000)})}
+window.akLookup=lookupHandle;
+window.akFound=r=>{if(!contacts[r.id]){contacts[r.id]={id:r.id,name:r.name||'Friend',un:0,custom:false,bio:'',pic:'',handle:r.handle||'',blocked:false,fol:false,fby:false};sv()}else if(r.handle&&!contacts[r.id].handle){contacts[r.id].handle=r.handle;sv()}getConn(r.id).then(sendHi).catch(()=>{})};
 function initPeer(){
  if(!window.Peer)return setSt('PeerJS load ਨਹੀਂ ਹੋਇਆ (internet?)');
  try{if(peer)peer.destroy()}catch(e){}
  setSt('connecting…');const P=peer=new Peer(me.id,{config:iceCfg()});
- P.on('open',()=>{retries=0;setSt('online');Object.keys(contacts).forEach(id=>{if(!contacts[id].blocked)getConn(id).catch(()=>{})})});
+ P.on('open',()=>{retries=0;setSt('online');startHandlePeer();Object.keys(contacts).forEach(id=>{if(!contacts[id].blocked)getConn(id).catch(()=>{})})});
  P.on('connection',setup);
  P.on('call',c=>{
   if(call||incoming||(contacts[c.peer]&&contacts[c.peer].blocked)){c.close();return}
@@ -1546,10 +1570,13 @@ async function rExp(){
  const text=p=>((p.cap||'')+' '+(p.cat||'')+' '+((p.owner===me.id?me:contacts[p.owner]).name||'')).toLowerCase();
  const people=()=>Object.entries(contacts).filter(([i,k])=>!k.blocked&&(k.name+' '+(k.handle||'')).toLowerCase().includes(q)).forEach(([i,k])=>box.append(row('👤',k.name,k.handle?'@'+k.handle:'',()=>{show('');openProf(i)})));
  const rooms=()=>[...AKR.mine(),...J('ak_joined',[])].filter(r=>r.name.toLowerCase().includes(q)).forEach(r=>box.append(row('🎙️',r.name,'Code '+r.code,()=>{openRoom();AKR.mine().some(m=>m.code===r.code)?AKR.open(r.code):AKR.join(r.code)})));
+ const seenRows=()=>{const out=new Map();try{for(let i=0;i<LS.length;i++){const k=LS.key(i);if(k&&k.startsWith('ak_rseen_')){const S=J(k,{});Object.values(S).forEach(o=>{if(o&&o.cid&&o.cid!==me.id&&!(contacts[o.cid]&&contacts[o.cid].blocked)&&(o.name+' '+(o.h||'')).toLowerCase().includes(q)&&!(contacts[o.cid]&&(contacts[o.cid].name+' '+(contacts[o.cid].handle||'')).toLowerCase().includes(q)))out.set(o.cid,o)})}}}catch(e){}
+  out.forEach(o=>box.append(row('👥',o.name,(o.h?'@'+o.h+' · ':'')+'Room member',()=>{window.akFound({id:o.cid,name:o.name,handle:o.h||''});show('');openProf(o.cid)})))};
+ const hRow=()=>{const h=q.replace(/^@/,'');if(!/^[a-z0-9_]{3,20}$/.test(h))return;box.append(row('🔎','@'+h,'Internet te labho (oh online hona chahida)',async()=>{toast('Labh reha…');const r=await window.akLookup(h);if(!r)return toast('@'+h+' nahi labhea — oh hun online nahi hovega');if(r.id===me.id)return toast('Eh tera apna handle hai');window.akFound(r);show('');openProf(r.id)}))};
  const posts=f=>all.filter(p=>f(p)&&text(p).includes(q)).forEach(p=>box.append(postRow(p)));
  if(pcat)posts(p=>p.cat===pcat);
- else if(q){posts(()=>true);people();rooms()}
- else if(cat==='people')people();else if(cat==='rooms')rooms();else posts(p=>(p.type==='video')===(cat==='video'));
+ else if(q){posts(()=>true);people();seenRows();rooms();hRow()}
+ else if(cat==='people'){people();if(q){seenRows();hRow()}}else if(cat==='rooms')rooms();else posts(p=>(p.type==='video')===(cat==='video'));
  if(!box.children.length)box.append(el('p','ਕੁਝ ਨਹੀਂ ਲੱਭਿਆ','mut'));
 }
 $('eq').oninput=rExp;

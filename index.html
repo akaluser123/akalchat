@@ -1017,7 +1017,7 @@ const log=(t,ts)=>{const L=$('rlog'),nb=L.scrollHeight-L.scrollTop-L.clientHeigh
 setInterval(()=>{if(!R)return;$('rlog').querySelectorAll('.cr').forEach(r=>{if(r._pp||!r._x)return;const p=picOf(clean(r._x.u));if(p){picApply(r.firstChild,p);r._pp=1}})},1500);
 $('rlog').addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.cr');if(!r||!r._x||!R)return;if(!e.target.closest('.cav,.cn,.lvb'))return;
  const nm=clean(r._x.u),en=Object.entries(R.m).find(([k,v])=>clean(v.name)===nm&&k!==myId);
- if(en)memberMenu(en[0]);else if(nm===clean((R.m[myId]||{}).name))profileSheet();else toast('Ih member hun room vich nahi hai')});
+ if(en)memberMenu(en[0]);else if(nm===clean((R.m[myId]||{}).name))profileSheet();else{const sn=seenGet(nm);if(sn&&sn.cid)roomProf(sn,0,null);else toast('Ih member da ID nahi mil reha')}});
 
 const oldChat=()=>get('ak_rlog_'+code,[]).filter(o=>Date.now()-o.ts<DAY3);
 const keepChat=x=>setLS('ak_rlog_'+code,[...oldChat(),{x,ts:Date.now()}].slice(-200));
@@ -1108,7 +1108,11 @@ function wireCalls(p){p.on('call',c=>{c.answer();const id=c.peer;
  c.on('stream',s=>{if(auds[id]){try{auds[id].remove()}catch(e){}}const a=new Audio();a.autoplay=true;a.playsInline=true;a.setAttribute('playsinline','');a.srcObject=s;$('raud').append(a);auds[id]=a;watch(id,s);a.play().catch(()=>toast('🔊 ਆਵਾਜ਼ ਲਈ screen ਤੇ tap ਕਰੋ'))});
  c.on('close',()=>{if(auds[id]){try{auds[id].remove()}catch(e){}delete auds[id];delete meters[id]}});
  c.on('error',()=>{})})}
-function draw(){
+// remember every member seen in this room (so profile / ID / DM still work after they leave)
+function seenAll(){return get('ak_rseen_'+code,{})}
+function seenGet(nm){return seenAll()[clean(nm)]||null}
+function seenSave(){try{if(!R||!R.m)return;const S=seenAll();let ch=0;Object.values(R.m).forEach(m=>{const n=clean(m.name);if(!n||!m.cid)return;const o=S[n];if(!o||o.cid!==m.cid||o.pic!==m.pic||o.h!==m.h||o.xp!==m.xp){S[n]={name:n,cid:m.cid,pic:m.pic||'',h:m.h||'',xp:m.xp||0,s:m.s||0,r:m.r||0};ch=1}});const ks=Object.keys(S);if(ks.length>150){ks.slice(0,ks.length-150).forEach(k=>delete S[k]);ch=1}if(ch)setLS('ak_rseen_'+code,S)}catch(e){}}
+function draw(){seenSave();
  if(!R)return;const mine=R.m[myId];if(!mine)return;
  $('rtitle').textContent='🎙️ '+R.name+' · Room Lv '+lv(R.xp);
  $('rinfo').textContent='Code: '+code+' · '+Object.keys(R.m).length+' online · 🪙 '+W.c+' · ਤੁਹਾਡਾ Lv '+lv(W.xp);
@@ -1212,7 +1216,11 @@ function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').te
  ol.replaceChildren();const ent=Object.entries(R.m),hd=el('b','🟢 Online ('+ent.length+')');hd.style.cssText='width:100%;font-size:13px';ol.append(hd);
  ent.forEach(([k,v])=>{const c=el('button','','');c.style.cssText='border:0;border-radius:14px;padding:4px 10px;font-size:12px;background:#0004;color:#fff;cursor:pointer';
   c.textContent=(v.seat===0?'👑 ':R.co===k?'\u2B50 ':(R.ad||[]).includes(k)?'🛡 ':'')+v.name+(k===myId?' (You)':'')+(v.seat>=0?' 🎤':'');
-  c.onclick=()=>{if(k===myId)profileSheet();else memberMenu(k)};ol.append(c)})}
+  c.onclick=()=>{if(k===myId)profileSheet();else memberMenu(k)};ol.append(c)});
+ // recently left: people seen in this room who are not online now -> tap to open profile / ID / message
+ try{const on=new Set(ent.map(([k,v])=>clean(v.name))),myN=clean((R.m[myId]||{}).name),S=seenAll(),lf=Object.values(S).filter(o=>o&&o.cid&&o.cid!==me.id&&!on.has(o.name)&&o.name!==myN).reverse().slice(0,15);
+  if(lf.length){const h2=el('b','⚪ Recently left ('+lf.length+')');h2.style.cssText='width:100%;font-size:13px;margin-top:6px;opacity:.85';ol.append(h2);
+   lf.forEach(o=>{const c=el('button','','');c.style.cssText='border:0;border-radius:14px;padding:4px 10px;font-size:12px;background:#0003;color:#fff;cursor:pointer;opacity:.8';c.textContent=o.name;c.onclick=()=>roomProf(o,0,null);ol.append(c)})}}catch(e){}}
 // chat box + stickers + admin button
 const ROW=el('div','','ln');ROW.id='rtxrow';ROW.innerHTML='<button class="rb" id="rmic">🎤</button><button class="rb" id="rmsc">🎵</button><input id="rtx" placeholder="Message\u2026" maxlength="200" style="flex:1"><button class="rb" id="rstk">😀</button><button class="rb" id="rsm">\u27A4</button>';
 $('rlog').after(ROW);const SP=el('div','','');SP.id='rstp';ROW.after(SP);

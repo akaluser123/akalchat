@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#0b3fc4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<script>(function(){var B="2026-12-05c";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if(!window.Peer)document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
@@ -1010,13 +1011,13 @@ function mkRow(o,ts){
 const log=(t,ts)=>{const L=$('rlog'),nb=L.scrollHeight-L.scrollTop-L.clientHeight<80,tv=ts||Date.now();let e;
  if(t&&typeof t==='object'){const k=t.g?clean(t.u)+'|'+clean(t.to)+'|'+t.g:'',last=L.lastElementChild;
   if(k&&last&&last._k===k&&Date.now()-(+last.dataset.ts)<8000){last._c=(last._c||1)+1;last.querySelector('.gc').textContent='x'+last._c;last.dataset.ts=Date.now();if(nb)L.scrollTop=L.scrollHeight;return}
-  e=mkRow(t,tv);e._k=k;e._c=1;e._x=t}
+  e=mkRow(t,tv);linkIds(e);e._k=k;e._c=1;e._x=t}
  else{e=el('div',String(t),'cs');e._x=String(t)}
  e.dataset.ts=tv;L.append(e);while(L.children.length>200)L.firstChild.remove();if(nb)L.scrollTop=L.scrollHeight};
 setInterval(()=>{if(!R)return;$('rlog').querySelectorAll('.cr').forEach(r=>{if(r._pp||!r._x)return;const p=picOf(clean(r._x.u));if(p){picApply(r.firstChild,p);r._pp=1}})},1500);
 $('rlog').addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.cr');if(!r||!r._x||!R)return;if(!e.target.closest('.cav,.cn,.lvb'))return;
  const nm=clean(r._x.u),en=Object.entries(R.m).find(([k,v])=>clean(v.name)===nm&&k!==myId);
- if(en)memberMenu(en[0]);else if(nm===clean((R.m[myId]||{}).name))profileSheet();else toast('Ih member hun room vich nahi hai')});
+ if(en)roomProf(R.m[en[0]],0,en[0]);else if(nm===clean((R.m[myId]||{}).name))profileSheet();else toast('Ih member hun room vich nahi hai')});
 
 const oldChat=()=>get('ak_rlog_'+code,[]).filter(o=>Date.now()-o.ts<DAY3);
 const keepChat=x=>setLS('ak_rlog_'+code,[...oldChat(),{x,ts:Date.now()}].slice(-200));
@@ -1149,7 +1150,7 @@ function adminDo(from,d){if(!R)return;R.ad=R.ad||[];const fh=from===myId&&host,h
 }
 const adm=o=>{if(!R)return;if(host){adminDo(myId,o);push()}else if(hc&&hc.open)hc.send({t:'adm',...o})};
 const msg=x=>{x=String(x||'').trim();if(!R||!x)return;if(host)chatIn(myId,{x});else if(hc&&hc.open)hc.send({t:'msg',x})};
-function roomProf(m,dm){
+function roomProf(m,dm,mid){
  const cid=m&&m.cid;
  if(cid&&cid===me.id)return;
  if(cid){if(!contacts[cid]){contacts[cid]={id:cid,name:m.name||'Friend',un:0,custom:false,bio:'',pic:m.pic||'',handle:m.h||'',blocked:false,fol:false,fby:false};sv()}
@@ -1165,6 +1166,7 @@ function roomProf(m,dm){
  if(cid)idl.onclick=async()=>{try{await navigator.clipboard.writeText(codeOf(cid));toast('Copied ✓')}catch(e){prompt('ID:',codeOf(cid))}};
  const bx=el('div','','rpb');
  if(cid){const mb=el('button','💬 Message');mb.onclick=goChat;const k=contacts[cid],fb=el('button',k.fol?'Following':'➕ Follow');fb.onclick=()=>{k.fol=!k.fol;sv();fb.textContent=k.fol?'Following':'➕ Follow';getConn(cid).then(sendHi).catch(()=>{})};bx.append(mb,fb)}
+ if(mid&&mid!==myId&&isAdm(myId)){const mg=el('button','⚙ Manage');mg.onclick=()=>{o.remove();memberMenu(mid)};bx.append(mg)}
  const xb=el('button','Close');xb.onclick=()=>o.remove();bx.append(xb);
  cd.append(cv,av,nm,sub,gf,idl,bx);o.append(cd);$('rm').append(o);
  if(cid)[1200,3000].forEach(t=>setTimeout(()=>{if($('rpc')===o)paint()},t))}
@@ -1173,8 +1175,8 @@ function memberMenu(id){const m=R.m[id];if(!m||id===myId)return;
  const st=el('div','','rsst');st.innerHTML='<div><b>'+fmtK(m.s)+'</b><small>Gifts Sent</small></div><div><b>'+fmtK(m.r)+'</b><small>Gifts Received</small></div>';h.append(st);
  const it=[['🎁','Send Gifts',()=>sheet(null,GIFTS.map((g,i)=>[g[0],g[0]+'  '+g[1]+' coins',()=>{if(W.c<g[1])return alert('Not enough coins');act({t:'gift',to:id,g:i,bal:W.c})}])),'','gold']];
  if(hh())it.push(['👑',R.co===id?'Remove Co-host':'Make Co-host',()=>adm({a:'co',to:id})]);
- it.push(['👤','View Profile',()=>roomProf(m,0)]);
- it.push(['💬','Message',()=>roomProf(m,1)]);
+ it.push(['👤','View Profile',()=>roomProf(m,0,id)]);
+ it.push(['💬','Message',()=>roomProf(m,1,id)]);
  if(hh())it.push(['🛡',(R.ad||[]).includes(id)?'Remove Admin':'Make Admin ('+(R.ad||[]).length+'/10)',()=>adm({a:'admin',to:id})]);
  if(!isAdm(myId)||(!hh()&&isAdm(id))){sheet(h,it);return}
  it.push([(R.mu&&R.mu[id])?'🔊':'🔇',(R.mu&&R.mu[id])?'Unmute':'Mute',()=>adm({a:'mute',to:id})]);
@@ -1203,10 +1205,10 @@ function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').te
    if(amA&&i>1)pop([['🪑 Sit here',sitHere],['👤 Add member here',addHere],[lk?'🔓 Unlock seat':'🔒 Lock seat',()=>adm({a:'lock',n:i})]]);else sitHere()};
   g.append(b)}
  let ol=$('ronl');if(!ol){ol=el('div','','');ol.id='ronl';ol.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;align-items:center';g.after(ol)}
- ol.replaceChildren();const ent=Object.entries(R.m),hd=el('b','🟢 Online ('+ent.length+')');hd.style.cssText='width:100%;font-size:13px';ol.append(hd);{const ib=el('button','🔎 Find friend by ID','');ib.style.cssText='border:0;border-radius:14px;padding:4px 10px;font-size:12px;background:#a21fe0;color:#fff';ib.onclick=roomById;ol.append(ib)}
+ ol.replaceChildren();const ent=Object.entries(R.m),hd=el('b','🟢 Online ('+ent.length+')');hd.style.cssText='width:100%;font-size:13px';ol.append(hd);
  ent.forEach(([k,v])=>{const c=el('button','','');c.style.cssText='border:0;border-radius:14px;padding:4px 10px;font-size:12px;background:#0004;color:#fff;cursor:pointer';
   c.textContent=(v.seat===0?'👑 ':R.co===k?'\u2B50 ':(R.ad||[]).includes(k)?'🛡 ':'')+v.name+(k===myId?' (You)':'')+(v.seat>=0?' 🎤':'');
-  c.onclick=()=>{if(k===myId)profileSheet();else memberMenu(k)};ol.append(c)})}
+  c.onclick=()=>{if(k===myId)profileSheet();else roomProf(R.m[k],0,k)};ol.append(c)})}
 // chat box + stickers + admin button
 const ROW=el('div','','ln');ROW.id='rtxrow';ROW.innerHTML='<button class="rb" id="rmic">🎤</button><button class="rb" id="rmsc">🎵</button><input id="rtx" placeholder="Message\u2026" maxlength="200" style="flex:1"><button class="rb" id="rstk">😀</button><button class="rb" id="rsm">\u27A4</button>';
 $('rlog').after(ROW);const SP=el('div','','');SP.id='rstp';ROW.after(SP);
@@ -1219,36 +1221,25 @@ $('rsend').parentElement.style.display='none';$('rcopy').parentElement.style.dis
 const mf=el('input');mf.type='file';mf.accept='audio/*';mf.multiple=true;mf.id='rmf';mf.hidden=true;$('rin').append(mf);mf.onchange=()=>{const fs=[...mf.files];mf.value='';if(fs.length){pl=fs;pi=0;playMusic(fs[0])}};
 function giftMenu(){const o=Object.entries(R.m).filter(([k])=>k!==myId);if(!o.length)return toast('No other user yet');
  sheet(null,o.map(([k,v])=>['👤',v.name,()=>sheet(null,GIFTS.map((g,i)=>[g[0],g[0]+'  '+g[1]+' coins',()=>{if(W.c<g[1])return alert('Not enough coins');act({t:'gift',to:k,g:i,bal:W.c})}]))]))}
-function roomById(){
- let o=$('rpc');if(o)o.remove();o=el('div','','');o.id='rpc';const card=el('div','','');o.append(card);$('rm').append(o);
- let id='',fresh=false;const tm=[];
- const close=()=>{tm.forEach(clearTimeout);if(id&&fresh){const k=contacts[id];if(k&&!chat(id).length&&!k.fol){delete contacts[id];sv()}}o.remove()};
- o.onclick=e=>{if(e.target===o)close()};
- const form=(err)=>{card.replaceChildren();const t=el('b','🔎 Dost di ID ton labho'),inp=document.createElement('input');inp.placeholder='ID / Online Code (jive DAK8G9)';inp.autocapitalize='characters';inp.style.cssText='width:86%;padding:12px;border-radius:12px;border:1px solid #ccc;background:#fff;color:#000;font-size:16px;text-transform:uppercase';
-  const e=el('small',err||'');e.style.color='#d32f2f';const go=el('button','Labho');go.onclick=()=>search(inp.value);const x=el('button','Close');x.onclick=close;
-  const bx=el('div','','rpb');bx.append(go,x);card.append(el('div','','rpcv'),t,inp,e,bx);card.firstChild.style.background='linear-gradient(135deg,#a21fe0,#3797f0)';card.firstChild.style.height='60px';inp.onkeydown=ev=>{if(ev.key==='Enter')go.click()};setTimeout(()=>inp.focus(),100)};
- const search=raw=>{const to=toId(raw);if(!to||to.length<8)return form('Theek ID paao');if(to===me.id)return form('Ih tuhadi apni ID hai');
-  if(contacts[to]&&contacts[to].blocked)return form('Tusi is bande nu block kita hoya hai');
-  if(!contacts[to]){contacts[to]={id:to,name:'Friend',un:0,custom:false,bio:'',pic:'',blocked:false,fol:false,fby:false};sv();fresh=true}
-  id=to;getConn(to).then(sendHi).catch(()=>{});show();[1200,3000,6000].forEach(t=>tm.push(setTimeout(()=>{if($('rpc')===o)show()},t)))};
- const show=()=>{const k=contacts[id];if(!k)return;card.replaceChildren();
-  const cv=el('div','','rpcv');cv.style.background=k.cov?'center/cover url('+k.cov+')':'linear-gradient(135deg,#a21fe0,#3797f0)';
-  const av=el('div','','rsav rpav');setAv(av,k.name,k.pic);
-  const onl=conns[id]&&conns[id].open,h=cleanH(k.handle);
-  const st=el('small',(onl?'🟢 Online':'⚪ Offline')+(k.fby?' · Follows you':''));
-  const bio=el('small',k.bio?'✨ '+k.bio:'');bio.style.cssText='text-align:center;padding:0 14px';
-  const idl=el('div','ID: '+codeOf(id)+'  ⧉','rpid');idl.onclick=async()=>{try{await navigator.clipboard.writeText(codeOf(id));toast('Copied ✓')}catch(e){prompt('ID:',codeOf(id))}};
-  const bx=el('div','','rpb'),mb=el('button','💬 Message');mb.onclick=()=>{tm.forEach(clearTimeout);fresh=false;o.remove();popClose();$('rm').classList.remove('on');openChat(id)};
-  const ib=el('button','📨 Invite');ib.onclick=()=>{if(!code)return;const t='🎙️ Mera room join karo: "'+(R?R.name:'')+'"\nCode: '+code+'\n'+location.href.split('#')[0]+'#join='+code,mid=uid(),c=conns[id];let sent=false;
-   if(c&&c.open){try{c.send({t:'msg',id:mid,x:t});sent=true}catch(x){}}add(id,{id:mid,m:'me',t:'text',x:t,ts:Date.now(),q:sent?0:1});if(!sent)getConn(id).catch(()=>{});fresh=false;toast(sent?'Invite bhej ditta ✓':'Dost offline hai — online hunde hi chala jauga')};
-  const fb=el('button',k.fol?'Following':'➕ Follow');fb.onclick=()=>{k.fol=!k.fol;fresh=false;sv();fb.textContent=k.fol?'Following':'➕ Follow';getConn(id).then(sendHi).catch(()=>{})};
-  const xb=el('button','Close');xb.onclick=close;bx.append(mb,ib,fb,xb);
-  card.append(cv,av,el('b',k.name||'Friend'),el('small',h?'@'+h:''),st,bio,idl,bx)};
- form()}
+function roomDM(id){
+ if(!id||id===me.id)return;
+ if(contacts[id]&&contacts[id].blocked)return alert('Tusi is bande nu block kita hoya hai');
+ if(!contacts[id]){contacts[id]={id,name:'Friend',un:0,custom:false,bio:'',pic:'',blocked:false,fol:false,fby:false};sv()}
+ popClose();const sh=$('rsh');if(sh)sh.classList.remove('on');const o=$('rpc');if(o)o.remove();
+ $('rm').classList.remove('on');getConn(id).then(sendHi).catch(()=>{});openChat(id)}
+function linkIds(e){
+ const cx=e&&e.querySelector&&e.querySelector('.cx:not(.st)');if(!cx||cx.children.length)return;
+ const txt=cx.textContent,re=/\b(akal-)?([a-z0-9]{6})\b/gi,parts=[];let last=0,m,hit=0;
+ while((m=re.exec(txt))){const tok=(m[1]||'')+m[2];
+  const ok=m[1]||(/\d/.test(m[2])&&/[a-z]/i.test(m[2]))||(txt.trim()===tok&&tok===tok.toUpperCase());
+  if(!ok||tok.toUpperCase()===String(code||'').toUpperCase()||toId(tok)===me.id)continue;
+  parts.push(document.createTextNode(txt.slice(last,m.index)));const sp=el('span',tok,'idl');sp.dataset.id=toId(tok);parts.push(sp);last=m.index+tok.length;hit=1}
+ if(!hit)return;parts.push(document.createTextNode(txt.slice(last)));cx.replaceChildren(...parts)}
+$('rlog').addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.idl');if(t)roomDM(t.dataset.id)});
 function allMenu(){if(!R)return;const it=[];if(isAdm(myId))it.push(['⚙️','Admin power',adminMenu]);
  it.push(['🎵','Music from gallery',()=>{if(!mic||R.m[myId].seat<0)return toast('Take a seat first');mf.click()}]);if(mix)it.push(['⏹','Stop music',()=>stopMusic()]);
  it.push(['🎁','Send gift',giftMenu],['😀','Stickers',()=>$('rstp').classList.add('on')],['🎮','Games and sounds',actMenu],
- [mic&&!mic.getAudioTracks()[0].enabled?'🔊':'🎤','Mute / Unmute mic',()=>$('rmute').click()],['🚪','Leave seat',()=>act({t:'seat',n:-1})],['📋','Copy room code',()=>$('rcopy').click()],['🔎','Find friend by ID',roomById],['⋮','More room options',roomMenu]);
+ [mic&&!mic.getAudioTracks()[0].enabled?'🔊':'🎤','Mute / Unmute mic',()=>$('rmute').click()],['🚪','Leave seat',()=>act({t:'seat',n:-1})],['📋','Copy room code',()=>$('rcopy').click()],['⋮','More room options',roomMenu]);
  sheet(null,it)}
 const om=el('button','☰','rb');om.id='rall';om.setAttribute('aria-label','Room menu');$('rsm').after(om);om.onclick=allMenu;
 $('rmic').onclick=()=>{if(!R||!R.m[myId]||R.m[myId].seat<0)return toast('Take a seat first');if(!mic)return takeMic();$('rmute').click()};
@@ -1287,7 +1278,7 @@ const st2=document.createElement('style');st2.textContent=`
 #rlog .cav{flex:none;width:42px;height:42px;border-radius:50%;background:#a21fe0 center/cover no-repeat;display:grid;place-items:center;font-weight:700;font-size:18px;border:2px solid #fff4}
 #rlog .cb{min-width:0;flex:1}
 #rlog .ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#rlog .cn{font-size:13px;font-weight:700;text-decoration:underline dotted;cursor:pointer}#rlog .cav{cursor:pointer}
+#rlog .cn{font-size:13px;font-weight:700;text-decoration:underline dotted;cursor:pointer}#rlog .cav{cursor:pointer}#rlog .idl{color:#ffd54f;text-decoration:underline;font-weight:700;cursor:pointer}
 #rlog .lvb{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(90deg,#7a5420,#3b2a12);border:1px solid #c9923f;border-radius:10px;padding:0 7px;font-size:10px;font-weight:700;color:#ffd98a;line-height:16px}
 #rlog .lvb em{font-style:normal;font-size:10px}
 #rlog .ct{font-size:11px;opacity:.65}

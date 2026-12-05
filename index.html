@@ -1005,7 +1005,7 @@ const admL=()=>get('ak_radm_'+code,[]);
 setInterval(()=>{$('rlog').querySelectorAll('[data-ts]').forEach(e=>{if(Date.now()-e.dataset.ts>=DAY3)e.remove()});if(host&&R)setLS('ak_rlog_'+code,oldChat())},60000);
 const clean=v=>String(v||'').slice(0,30);
 const rkey=()=>{let k=get('ak_rkey',null);if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);setLS('ak_rkey',k)}return k};
-const who=()=>({k:rkey(),name:clean(me.name)||'User',xp:W.xp,h:clean(me.handle),s:W.sent||0,r:W.recv||0,pic:me.rt||''});
+const who=()=>({k:rkey(),cid:me.id,name:clean(me.name)||'User',xp:W.xp,h:clean(me.handle),s:W.sent||0,r:W.recv||0,pic:me.rt||''});
 function lobby(){daily();const r=mineL()[0];if(r&&!$('rname').value)$('rname').value=r.name;$('rmine').textContent='🪙 '+W.c+' coins · User Lv '+lv(W.xp)+' · ਰੋਜ਼ 1000 ਮੁਫ਼ਤ coins'}
 function leave(){rec=null;noHand=false;recWin=0;keepAlive(false);stopMusic();const p=P;P=null;if(p)p.destroy();if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;micTry=false;calls={};meters={};Object.keys(auds).forEach(k=>delete auds[k]);R=null;hc=null;$('raud').replaceChildren();$('rlog').replaceChildren();$('rin').style.display='none';$('rlobby').style.display='';$('rtitle').textContent='🎙️ Voice Room';lobby()}
 function enter(){keepAlive(true);$('rlobby').style.display='none';$('rin').style.display='flex';setTimeout(()=>{const p=P;setTimeout(()=>{if(p&&P===p&&!R)fail('Connect ਨਹੀਂ ਹੋਇਆ। File ਨੂੰ preview ਵਿੱਚ ਨਹੀਂ, https link ਤੋਂ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ ਅਤੇ internet check ਕਰੋ।')},15000)},0)}
@@ -1031,7 +1031,7 @@ function join(rj){
 }
 function hostGot(c,d){
  if(!R)return;const id=c.peer;let m=R.m[id];
- if(d.t==='join'){if((R.ban||[]).includes(clean(d.name))){try{c.send({t:'banned'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},300);return}if(pw&&d.pass!==pw){c.send({t:'locked'});return}if(Object.keys(R.m).length>=30){c.send({t:'full'});return}const po=typeof d.po==='string'?d.po:'',gh=po&&Date.now()<recWin&&R.m[po]&&!(R.m[po].conn&&R.m[po].conn.open)&&R.m[po].name===clean(d.name)?R.m[po]:null;if(gh){delete R.m[po];R.ad=(R.ad||[]).map(k=>k===po?id:k);if(R.co===po)R.co=id;if(R.mu&&R.mu[po]){R.mu[id]=true;delete R.mu[po]}}R.m[id]={k:String(d.k||'').slice(0,40),name:clean(d.name),xp:+d.xp||0,h:clean(d.h),s:+d.s||0,r:+d.r||0,pic:okPic(d.pic),seat:gh?gh.seat:freeSeat(),got:gh?gh.got:0,conn:c};if(R.m[id].k&&admL().includes(R.m[id].k)&&!R.ad.includes(id))R.ad.push(id);if(gh){push();return}oldChat().forEach(o=>c.send({t:'log',x:o.x,ts:o.ts}));say(R.m[id].name+' ਆਇਆ 👋')}
+ if(d.t==='join'){if((R.ban||[]).includes(clean(d.name))){try{c.send({t:'banned'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},300);return}if(pw&&d.pass!==pw){c.send({t:'locked'});return}if(Object.keys(R.m).length>=30){c.send({t:'full'});return}const po=typeof d.po==='string'?d.po:'',gh=po&&Date.now()<recWin&&R.m[po]&&!(R.m[po].conn&&R.m[po].conn.open)&&R.m[po].name===clean(d.name)?R.m[po]:null;if(gh){delete R.m[po];R.ad=(R.ad||[]).map(k=>k===po?id:k);if(R.co===po)R.co=id;if(R.mu&&R.mu[po]){R.mu[id]=true;delete R.mu[po]}}R.m[id]={k:String(d.k||'').slice(0,40),name:clean(d.name),xp:+d.xp||0,h:clean(d.h),s:+d.s||0,r:+d.r||0,pic:okPic(d.pic),cid:/^akal-[a-z0-9]{3,20}$/.test(d.cid)?d.cid:'',seat:gh?gh.seat:freeSeat(),got:gh?gh.got:0,conn:c};if(R.m[id].k&&admL().includes(R.m[id].k)&&!R.ad.includes(id))R.ad.push(id);if(gh){push();return}oldChat().forEach(o=>c.send({t:'log',x:o.x,ts:o.ts}));say(R.m[id].name+' ਆਇਆ 👋')}
  else if(!m)return;
  else if(d.t==='me'){m.name=clean(d.name);m.xp=+d.xp||0;m.h=clean(d.h);m.s=+d.s||0;m.r=+d.r||0;m.pic=okPic(d.pic)}
  else if(d.t==='seat')sit(id,d.n)
@@ -1048,7 +1048,7 @@ function gift(from,to,g,bal){const a=R.m[from],b=R.m[to],G=GIFTS[g];if(!a||!b||!
  if(a.conn)a.conn.send({t:'paid',n:G[1]});else{hist(G[0]+' '+b.name+' ਨੂੰ · -'+G[1]+' coins');W.c-=G[1];W.xp+=G[1];W.sent=(W.sent||0)+G[1];saveW();a.xp=W.xp}
  say({u:a.name,l:lv(a.conn?a.xp+G[1]:a.xp),g:G[0],to:b.name})}
 function say(x){log(x);Object.values(R.m).forEach(m=>{if(m.conn&&m.conn.open)m.conn.send({t:'log',x})})}
-function view(){return{name:R.name,xp:R.xp,th:R.th||0,cb:R.cb||0,cc:R.cc||0,tag:R.tag||'',sup:R.sup||{},ev:R.ev||'',bt:R.bt?{end:R.bt.end}:null,co:R.co||'',ad:R.ad||[],lk:R.lk||[],mu:R.mu||{},ban:R.ban||[],m:Object.fromEntries(Object.entries(R.m).map(([k,v])=>[k,{name:v.name,xp:v.xp,seat:v.seat,got:v.got,h:v.h,s:v.s,r:v.r,pic:v.pic||''}]))}}
+function view(){return{name:R.name,xp:R.xp,th:R.th||0,cb:R.cb||0,cc:R.cc||0,tag:R.tag||'',sup:R.sup||{},ev:R.ev||'',bt:R.bt?{end:R.bt.end}:null,co:R.co||'',ad:R.ad||[],lk:R.lk||[],mu:R.mu||{},ban:R.ban||[],m:Object.fromEntries(Object.entries(R.m).map(([k,v])=>[k,{name:v.name,xp:v.xp,seat:v.seat,got:v.got,h:v.h,s:v.s,r:v.r,pic:v.pic||'',cid:v.cid||''}]))}}
 function push(){const r=view();Object.values(R.m).forEach(m=>{if(m.conn&&m.conn.open)m.conn.send({t:'state',r})});draw();mesh()}
 const act=o=>{if(!R)return;if(!host){if(hc&&hc.open)hc.send(o);return}if(o.t==='seat')sit(myId,o.n);else gift(myId,o.to,o.g,o.bal);push()};
 let micP=null,micTry=false;
@@ -1130,12 +1130,21 @@ function adminDo(from,d){if(!R)return;R.ad=R.ad||[];const fh=from===myId&&host,h
 }
 const adm=o=>{if(!R)return;if(host){adminDo(myId,o);push()}else if(hc&&hc.open)hc.send({t:'adm',...o})};
 const msg=x=>{x=String(x||'').trim();if(!R||!x)return;if(host)chatIn(myId,{x});else if(hc&&hc.open)hc.send({t:'msg',x})};
+function roomProf(m,dm){
+ const cid=m&&m.cid;
+ if(!cid||cid===me.id)return alert(m.name+'\n'+(m.h?'@'+m.h+'\n':'')+'Level '+lv(m.xp)+'\nGifts sent: '+(m.s||0)+'\nGifts received: '+(m.r||0)+'\n\n(Is member ne app update nahi kiti — ohda ID nahi mil reha)');
+ if(!contacts[cid]){contacts[cid]={id:cid,name:m.name||'Friend',un:0,custom:false,bio:'',pic:m.pic||'',handle:m.h||'',blocked:false,fol:false,fby:false};sv()}
+ else if(contacts[cid].blocked)return alert('Tusi is bande nu block kita hoya hai');
+ popClose();const sh=$('rsh');if(sh)sh.classList.remove('on');$('rm').classList.remove('on');
+ getConn(cid).then(sendHi).catch(()=>{});
+ if(dm)openChat(cid);else openProf(cid)}
 function memberMenu(id){const m=R.m[id];if(!m||id===myId)return;
  const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);h.append(av,el('b',m.name+(R.co===id?' ⭐':(R.ad||[]).includes(id)?' 🛡':'')),el('small',(m.h?'@'+m.h+' · ':'')+'Lv '+lv(m.xp)));
  const st=el('div','','rsst');st.innerHTML='<div><b>'+fmtK(m.s)+'</b><small>Gifts Sent</small></div><div><b>'+fmtK(m.r)+'</b><small>Gifts Received</small></div>';h.append(st);
  const it=[['🎁','Send Gifts',()=>sheet(null,GIFTS.map((g,i)=>[g[0],g[0]+'  '+g[1]+' coins',()=>{if(W.c<g[1])return alert('Not enough coins');act({t:'gift',to:id,g:i,bal:W.c})}])),'','gold']];
  if(hh())it.push(['👑',R.co===id?'Remove Co-host':'Make Co-host',()=>adm({a:'co',to:id})]);
- it.push(['👤','View Profile',()=>alert(m.name+'\n'+(m.h?'@'+m.h+'\n':'')+'Level '+lv(m.xp)+'\nGifts sent: '+(m.s||0)+'\nGifts received: '+(m.r||0)+'\nReceived in this room: '+(m.got||0))]);
+ it.push(['👤','View Profile',()=>roomProf(m,0)]);
+ it.push(['💬','Message',()=>roomProf(m,1)]);
  if(hh())it.push(['🛡',(R.ad||[]).includes(id)?'Remove Admin':'Make Admin ('+(R.ad||[]).length+'/10)',()=>adm({a:'admin',to:id})]);
  if(!isAdm(myId)||(!hh()&&isAdm(id))){sheet(h,it);return}
  it.push([(R.mu&&R.mu[id])?'🔊':'🔇',(R.mu&&R.mu[id])?'Unmute':'Mute',()=>adm({a:'mute',to:id})]);
@@ -1301,7 +1310,7 @@ const mb=el('button','⋮','rb');mb.id='rmore';mb.style.cssText='display:none;ma
 
 
 const needF=n=>700+150*n,COL=[['#ffd54f','#ff8f00'],['#ce93d8','#7b1fa2'],['#ef5350','#b71c1c'],['#4fc3f7','#0277bd'],['#69f0ae','#00897b']];
-const CH=el('div','','');CH.id='rchest';CH.innerHTML='<div class="cbx"></div><div class="cbar"><i></i></div><small></small>';$('rseats').before(CH);
+const CH=el('div','','');CH.id='rchest';CH.innerHTML='<div class="cbx">🎁</div><div class="cbar"><i></i></div><small></small>';$('rm').append(CH);CH.onclick=()=>toast(CH.querySelector('small').textContent);
 function chestDraw(){const n=R.cb||0,c=COL[Math.min(4,Math.floor(n/10))],nd=needF(n);CH.querySelector('.cbx').style.background='linear-gradient(135deg,'+c[0]+','+c[1]+')';const i=CH.querySelector('i');i.style.width=Math.min(100,(R.cc||0)/nd*100)+'%';i.style.background=c[0];CH.querySelector('small').textContent='Box '+(n+1)+' · '+(R.cc||0)+'/'+nd}
 function chestAdd(n){R.cc=(R.cc||0)+n;while(R.cc>=needF(R.cb||0)){R.cc-=needF(R.cb||0);R.cb=(R.cb||0)+1;const rw=Math.min(300,25+5*R.cb);Object.values(R.m).forEach(m=>{if(m.conn&&m.conn.open)m.conn.send({t:'chest',c:rw})});W.c+=rw;saveW();say('🎁 Box '+R.cb+' opened! Everyone gets '+rw+' coins'+(R.cb%10===0?' — new box colour next!':''))}editR(code,{cb:R.cb,cc:R.cc})}
 function shareRoom(){if(!code)return;const u=location.href.split('#')[0]+'#join='+code,t='Join my Akal Chat room "'+(R?R.name:'')+'" — code '+code;if(navigator.share)navigator.share({text:t,url:u}).catch(()=>{});else navigator.clipboard.writeText(t+'\n'+u).then(()=>toast('Link copied ✓'),()=>prompt('',u))}
@@ -1561,7 +1570,7 @@ walk(document.body);
 .rshh{text-align:center;color:#111}.rshh b{display:block;font-size:20px}.rshh small{color:#777}.rsst{display:flex;justify-content:space-around;margin:12px 0 6px}.rsst b{font-size:24px}
 </style>
 <style>.rsav{width:84px;height:84px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:34px;color:#fff;background:linear-gradient(135deg,#7e57c2,#3b6cf6);font-weight:700}.rshb.gold{background:#fff3d6}.rshb.red,.rshb.red span{color:#e53935!important}</style>
-<style>#rchest{display:flex;align-items:center;gap:10px;margin:4px 2px}#rchest .cbx{width:38px;height:30px;border-radius:6px 6px 4px 4px;border:2px solid #fff8;box-shadow:inset 0 -9px 0 #0003;flex:none}#rchest .cbar{flex:1;height:8px;background:#0006;border-radius:4px;overflow:hidden}#rchest .cbar i{display:block;height:100%;width:0;transition:width .4s}#rchest small{font-size:12px;color:#fff}</style>
+<style>#rchest{position:fixed;right:10px;top:42%;z-index:65;display:flex;flex-direction:column;align-items:center;gap:3px;width:46px;margin:0;cursor:pointer}#rchest .cbx{width:44px;height:44px;border-radius:50%;border:2px solid #fff8;box-shadow:0 2px 8px #0006;display:grid;place-items:center;font-size:24px;flex:none}#rchest .cbar{width:40px;height:5px;background:#0006;border-radius:3px;overflow:hidden}#rchest .cbar i{display:block;height:100%;width:0;transition:width .4s}#rchest small{display:none}</style>
 <script>
 // language picker on the Privacy Policy and Login screens
 (()=>{const L=[['en','English'],['pa','ਪੰਜਾਬੀ'],['hi','हिन्दी'],['ur','اردو']].concat(['bn','mr','gu','ta','te','kn','ml','or','as','ne','ks','kok'].map(c=>[c,LN[c]]));

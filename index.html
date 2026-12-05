@@ -1017,7 +1017,7 @@ const log=(t,ts)=>{const L=$('rlog'),nb=L.scrollHeight-L.scrollTop-L.clientHeigh
 setInterval(()=>{if(!R)return;$('rlog').querySelectorAll('.cr').forEach(r=>{if(r._pp||!r._x)return;const p=picOf(clean(r._x.u));if(p){picApply(r.firstChild,p);r._pp=1}})},1500);
 $('rlog').addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.cr');if(!r||!r._x||!R)return;if(!e.target.closest('.cav,.cn,.lvb'))return;
  const nm=clean(r._x.u),en=Object.entries(R.m).find(([k,v])=>clean(v.name)===nm&&k!==myId);
- if(en)roomProf(R.m[en[0]],0,en[0]);else if(nm===clean((R.m[myId]||{}).name))profileSheet();else toast('Ih member hun room vich nahi hai')});
+ if(en)memberMenu(en[0]);else if(nm===clean((R.m[myId]||{}).name))profileSheet();else toast('Ih member hun room vich nahi hai')});
 
 const oldChat=()=>get('ak_rlog_'+code,[]).filter(o=>Date.now()-o.ts<DAY3);
 const keepChat=x=>setLS('ak_rlog_'+code,[...oldChat(),{x,ts:Date.now()}].slice(-200));
@@ -1157,6 +1157,7 @@ function roomProf(m,dm,mid){
   else if(contacts[cid].blocked)return alert('Tusi is bande nu block kita hoya hai');
   getConn(cid).then(sendHi).catch(()=>{})}
  const goChat=()=>{if(!cid)return;const o=$('rpc');if(o)o.remove();popClose();const sh=$('rsh');if(sh)sh.classList.remove('on');$('rm').classList.remove('on');openChat(cid)};
+ if(dm===2){if(!cid)return alert('Is member ne app update nahi kiti — ohda ID nahi mil reha');const o0=$('rpc');if(o0)o0.remove();popClose();const sh0=$('rsh');if(sh0)sh0.classList.remove('on');$('rm').classList.remove('on');return openProf(cid)}
  if(dm){if(!cid)return alert('Is member ne app update nahi kiti — ohda ID nahi mil reha');return goChat()}
  let o=$('rpc');if(o)o.remove();o=el('div','','');o.id='rpc';o.onclick=e=>{if(e.target===o)o.remove()};
  const cd=el('div','',''),cv=el('div','','rpcv'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('rpav');
@@ -1171,11 +1172,14 @@ function roomProf(m,dm,mid){
  cd.append(cv,av,nm,sub,gf,idl,bx);o.append(cd);$('rm').append(o);
  if(cid)[1200,3000].forEach(t=>setTimeout(()=>{if($('rpc')===o)paint()},t))}
 function memberMenu(id){const m=R.m[id];if(!m||id===myId)return;
- const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);h.append(av,el('b',m.name+(R.co===id?' ⭐':(R.ad||[]).includes(id)?' 🛡':'')),el('small',(m.h?'@'+m.h+' · ':'')+'Lv '+lv(m.xp)));
+ const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);
+ const kc=m.cid&&contacts[m.cid],cv=el('div','','rshc');if(kc&&kc.cov)cv.style.background='center/cover url('+kc.cov+')';
+ const row=el('div','','rshr'),nb=el('div','','nb');nb.append(el('b',m.name+(R.co===id?' ⭐':(R.ad||[]).includes(id)?' 🛡':'')),el('small',(m.h?'@'+m.h:(m.cid?'@'+codeOf(m.cid):''))+' · Lv '+lv(m.xp)));row.append(av,nb);h.append(cv,row);
  const st=el('div','','rsst');st.innerHTML='<div><b>'+fmtK(m.s)+'</b><small>Gifts Sent</small></div><div><b>'+fmtK(m.r)+'</b><small>Gifts Received</small></div>';h.append(st);
  const it=[['🎁','Send Gifts',()=>sheet(null,GIFTS.map((g,i)=>[g[0],g[0]+'  '+g[1]+' coins',()=>{if(W.c<g[1])return alert('Not enough coins');act({t:'gift',to:id,g:i,bal:W.c})}])),'','gold']];
  if(hh())it.push(['👑',R.co===id?'Remove Co-host':'Make Co-host',()=>adm({a:'co',to:id})]);
- it.push(['👤','View Profile',()=>roomProf(m,0,id)]);
+ it.push(['👤','View Profile',()=>roomProf(m,2,id)]);
+ if(m.cid&&m.cid!==me.id){const kk=contacts[m.cid];it.push(['➕',kk&&kk.fol?'Following':'Follow',()=>{let k=contacts[m.cid];if(!k){k=contacts[m.cid]={id:m.cid,name:m.name||'Friend',un:0,custom:false,bio:'',pic:m.pic||'',handle:m.h||'',blocked:false,fol:false,fby:false}}k.fol=!k.fol;sv();getConn(m.cid).then(sendHi).catch(()=>{});toast(k.fol?'Followed ✓':'Unfollowed')}])}
  it.push(['💬','Message',()=>roomProf(m,1,id)]);
  if(hh())it.push(['🛡',(R.ad||[]).includes(id)?'Remove Admin':'Make Admin ('+(R.ad||[]).length+'/10)',()=>adm({a:'admin',to:id})]);
  if(!isAdm(myId)||(!hh()&&isAdm(id))){sheet(h,it);return}
@@ -1208,7 +1212,7 @@ function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').te
  ol.replaceChildren();const ent=Object.entries(R.m),hd=el('b','🟢 Online ('+ent.length+')');hd.style.cssText='width:100%;font-size:13px';ol.append(hd);
  ent.forEach(([k,v])=>{const c=el('button','','');c.style.cssText='border:0;border-radius:14px;padding:4px 10px;font-size:12px;background:#0004;color:#fff;cursor:pointer';
   c.textContent=(v.seat===0?'👑 ':R.co===k?'\u2B50 ':(R.ad||[]).includes(k)?'🛡 ':'')+v.name+(k===myId?' (You)':'')+(v.seat>=0?' 🎤':'');
-  c.onclick=()=>{if(k===myId)profileSheet();else roomProf(R.m[k],0,k)};ol.append(c)})}
+  c.onclick=()=>{if(k===myId)profileSheet();else memberMenu(k)};ol.append(c)})}
 // chat box + stickers + admin button
 const ROW=el('div','','ln');ROW.id='rtxrow';ROW.innerHTML='<button class="rb" id="rmic">🎤</button><button class="rb" id="rmsc">🎵</button><input id="rtx" placeholder="Message\u2026" maxlength="200" style="flex:1"><button class="rb" id="rstk">😀</button><button class="rb" id="rsm">\u27A4</button>';
 $('rlog').after(ROW);const SP=el('div','','');SP.id='rstp';ROW.after(SP);
@@ -1624,7 +1628,7 @@ walk(document.body);
 #pbtn{display:flex;gap:8px;margin:12px 0}#pbtn .btn{flex:1;margin:0}#pbtn .btn.dd{flex:none;width:56px;font-size:22px;padding:0}
 #prof .chips{gap:0;padding:0;margin-top:14px;border-bottom:1px solid #8883;display:flex}#prof .chip{flex:1;background:none!important;border:0;border-radius:0;font-size:20px;padding:10px;color:inherit;opacity:.55}#prof .chip.on{opacity:1;color:var(--ac);border-bottom:3px solid var(--ac)}
 #pposts .pe{padding:34px 20px;text-align:center}#pposts .pe i{font-size:64px;font-style:normal;display:block;margin-bottom:10px}#pposts .pe b{font-size:22px;display:block}#pposts .pe small{opacity:.65;font-size:15px}
-#rpc{position:fixed;inset:0;z-index:80;background:#000a;display:grid;place-items:center}#rpc>div{width:min(92vw,360px);background:#fff;color:#111;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:14px}#rpc .rpcv{width:100%;height:110px}#rpc .rpav{width:76px;height:76px;border-radius:50%;margin-top:-38px;border:3px solid #fff;font-size:30px;display:grid;place-items:center}#rpc small{color:#555}#rpc .rpid{font-size:13px;color:#a21fe0;cursor:pointer;text-align:center;padding:0 12px}#rpc .rpb{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center;padding:0 10px}#rpc .rpb button{background:#eee;color:#111!important;border:0;border-radius:10px;padding:9px 13px;font-size:14px}#rpc .rpb button:first-child{background:#a21fe0;color:#fff!important}#rchest{position:fixed;right:10px;top:42%;z-index:65;display:flex;flex-direction:column;align-items:center;gap:3px;width:46px;margin:0;cursor:pointer}#rchest .cbx{width:44px;height:44px;border-radius:50%;border:2px solid #fff8;box-shadow:0 2px 8px #0006;display:grid;place-items:center;font-size:24px;flex:none}#rchest .cbar{width:40px;height:5px;background:#0006;border-radius:3px;overflow:hidden}#rchest .cbar i{display:block;height:100%;width:0;transition:width .4s}#rchest small{display:none}</style>
+#rshp .rshc{height:96px;margin:-16px -14px 0;background:linear-gradient(135deg,#a21fe0,#3797f0)}#rshp .rshr{display:flex;gap:12px;align-items:flex-end;text-align:left;margin-top:-42px;padding:0 4px}#rshp .rshr .rsav{margin:0;flex:none;border:4px solid #fff}#rshp .rshr .nb{min-width:0;flex:1;padding-bottom:6px}#rshp .rshr .nb b{font-size:22px;word-break:break-word}#rpc{position:fixed;inset:0;z-index:80;background:#000a;display:grid;place-items:center}#rpc>div{width:min(92vw,360px);background:#fff;color:#111;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:14px}#rpc .rpcv{width:100%;height:110px}#rpc .rpav{width:76px;height:76px;border-radius:50%;margin-top:-38px;border:3px solid #fff;font-size:30px;display:grid;place-items:center}#rpc small{color:#555}#rpc .rpid{font-size:13px;color:#a21fe0;cursor:pointer;text-align:center;padding:0 12px}#rpc .rpb{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center;padding:0 10px}#rpc .rpb button{background:#eee;color:#111!important;border:0;border-radius:10px;padding:9px 13px;font-size:14px}#rpc .rpb button:first-child{background:#a21fe0;color:#fff!important}#rchest{position:fixed;right:10px;top:42%;z-index:65;display:flex;flex-direction:column;align-items:center;gap:3px;width:46px;margin:0;cursor:pointer}#rchest .cbx{width:44px;height:44px;border-radius:50%;border:2px solid #fff8;box-shadow:0 2px 8px #0006;display:grid;place-items:center;font-size:24px;flex:none}#rchest .cbar{width:40px;height:5px;background:#0006;border-radius:3px;overflow:hidden}#rchest .cbar i{display:block;height:100%;width:0;transition:width .4s}#rchest small{display:none}</style>
 <script>
 // language picker on the Privacy Policy and Login screens
 (()=>{const L=[['en','English'],['pa','ਪੰਜਾਬੀ'],['hi','हिन्दी'],['ur','اردو']].concat(['bn','mr','gu','ta','te','kn','ml','or','as','ne','ks','kok'].map(c=>[c,LN[c]]));

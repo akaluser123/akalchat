@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0b3fc4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-05e";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-05f";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -1067,8 +1067,8 @@ setInterval(()=>{if(!R)return;$('rlog').querySelectorAll('.cr').forEach(r=>{if(r
 $('rlog').addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.cr');if(!r||!r._x||!R)return;if(!e.target.closest('.cav,.cn,.lvb'))return;
  const nm=clean(r._x.u),en=Object.entries(R.m).find(([k,v])=>clean(v.name)===nm&&k!==myId);
  if(en)memberMenu(en[0]);else if(nm===clean((R.m[myId]||{}).name))profileSheet();else{let sn=seenGet(nm);if(!(sn&&sn.cid)&&/^akal-[a-z0-9]{3,20}$/.test(r._x.c||''))sn={name:nm,cid:r._x.c,pic:picOf(nm)||'',h:'',xp:0};
-  if(!(sn&&sn.cid)){const kc=Object.values(contacts).find(k=>k&&k.id&&clean(k.name)===nm);if(kc)sn={name:kc.name,cid:kc.id,pic:kc.pic||'',h:kc.handle||'',xp:0}}
-  if(sn&&sn.cid)roomProf(sn,0,null);else toast('Is bande da ID nahi mil reha (hun room vich aave taan mil jayega)')}});
+  if(!(sn&&sn.cid)){const kc=contactByName(nm);if(kc)sn={name:kc.name,cid:kc.id,pic:kc.pic||'',h:kc.handle||'',xp:0}}
+  roomProf(sn&&sn.cid?sn:{name:nm,cid:'',pic:picOf(nm)||'',h:'',xp:0},0,null)}});
 
 const oldChat=()=>get('ak_rlog_'+code,[]).filter(o=>Date.now()-o.ts<DAY3);
 const keepChat=x=>setLS('ak_rlog_'+code,[...oldChat(),{x,ts:Date.now()}].slice(-200));
@@ -1162,6 +1162,14 @@ function wireCalls(p){p.on('call',c=>{c.answer();const id=c.peer;
 // remember every member seen in this room (so profile / ID / DM still work after they leave)
 function seenAll(){return get('ak_rseen_'+code,{})}
 function seenGet(nm){return seenAll()[clean(nm)]||null}
+function contactByName(nm){const n=clean(nm).toLowerCase();if(!n)return null;const L=Object.values(contacts).filter(k=>k&&k.id);
+ const h=L.find(k=>clean(k.name).toLowerCase()===n);if(h)return h;if(n.length<3)return null;
+ const p=L.filter(k=>{const c=clean(k.name).toLowerCase();return c.length>=3&&(c.includes(n)||n.includes(c))});return p.length===1?p[0]:null}
+function openById(code){const id=toId(code);if(!/^akal-[a-z0-9]{3,20}$/.test(id))return toast('ID theek nahi hai');if(id===me.id)return toast('Eh tera apna ID hai');
+ if(!contacts[id]){contacts[id]={id,name:'Friend',un:0,custom:false,bio:'',pic:'',handle:'',blocked:false,fol:false,fby:false};sv()}
+ else if(contacts[id].blocked)return alert('Tusi is bande nu block kita hoya hai');
+ getConn(id).then(sendHi).catch(()=>{});
+ const o0=$('rpc');if(o0)o0.remove();popClose();const sh0=$('rsh');if(sh0)sh0.classList.remove('on');$('rm').classList.remove('on');openProf(id)}
 function seenSave(){try{if(!R||!R.m)return;const S=seenAll();let ch=0;Object.values(R.m).forEach(m=>{const n=clean(m.name);if(!n||!m.cid)return;const o=S[n];if(!o||o.cid!==m.cid||o.pic!==m.pic||o.h!==m.h||o.xp!==m.xp){S[n]={name:n,cid:m.cid,pic:m.pic||'',h:m.h||'',xp:m.xp||0,s:m.s||0,r:m.r||0};ch=1}});const ks=Object.keys(S);if(ks.length>150){ks.slice(0,ks.length-150).forEach(k=>delete S[k]);ch=1}if(ch)setLS('ak_rseen_'+code,S)}catch(e){}}
 function draw(){seenSave();
  if(!R)return;const mine=R.m[myId];if(!mine)return;
@@ -1250,16 +1258,17 @@ function roomProf(m,dm,mid){
   else if(contacts[cid].blocked)return alert('Tusi is bande nu block kita hoya hai');
   getConn(cid).then(sendHi).catch(()=>{})}
  const goChat=()=>{if(!cid)return;const o=$('rpc');if(o)o.remove();popClose();const sh=$('rsh');if(sh)sh.classList.remove('on');$('rm').classList.remove('on');openChat(cid)};
- if(dm===2){if(!cid)return alert('Is member ne app update nahi kiti — ohda ID nahi mil reha');const o0=$('rpc');if(o0)o0.remove();popClose();const sh0=$('rsh');if(sh0)sh0.classList.remove('on');$('rm').classList.remove('on');return openProf(cid)}
- if(dm){if(!cid)return alert('Is member ne app update nahi kiti — ohda ID nahi mil reha');return goChat()}
+ if(dm===2&&cid){const o0=$('rpc');if(o0)o0.remove();popClose();const sh0=$('rsh');if(sh0)sh0.classList.remove('on');$('rm').classList.remove('on');return openProf(cid)}
+ if(dm&&dm!==2){if(!cid)return alert('Is member ne app update nahi kiti — ohda ID nahi mil reha');return goChat()}
  let o=$('rpc');if(o)o.remove();o=el('div','','');o.id='rpc';o.onclick=e=>{if(e.target===o)o.remove()};
  const cd=el('div','',''),cv=el('div','','rpcv'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('rpav');
  const paint=()=>{const k=cid&&contacts[cid];cv.style.background=k&&k.cov?'center/cover url('+k.cov+')':'linear-gradient(135deg,#a21fe0,#3797f0)'};paint();
  const nm=el('b',m.name||'User'),sub=el('small',(m.h?'@'+m.h+' · ':'')+'Lv '+lv(m.xp)),gf=el('small','🎁 Sent '+fmtK(m.s||0)+' · Received '+fmtK(m.r||0));
- const idl=el('div',cid?'ID: '+codeOf(cid)+'  ⧉':'ID nahi mil reha (is member ne app update nahi kiti)','rpid');
+ const idl=el('div',cid?'ID: '+codeOf(cid)+'  ⧉':'ID nahi mil reha — ohnu app refresh karan nu keho, ja neeche 🔎 ton ID paao','rpid');
  if(cid)idl.onclick=async()=>{try{await navigator.clipboard.writeText(codeOf(cid));toast('Copied ✓')}catch(e){prompt('ID:',codeOf(cid))}};
  const bx=el('div','','rpb');
  if(cid){const mb=el('button','💬 Message');mb.onclick=goChat;const k=contacts[cid],fb=el('button',k.fol?'Following':'➕ Follow');fb.onclick=()=>{k.fol=!k.fol;sv();fb.textContent=k.fol?'Following':'➕ Follow';getConn(cid).then(sendHi).catch(()=>{})};bx.append(mb,fb)}
+ if(!cid){const ib=el('button','🔎 ID paao');ib.onclick=async()=>{const c=await prompt('Is bande da ID / Code paao');if(c&&c.trim())openById(c)};bx.append(ib)}
  if(mid&&mid!==myId&&isAdm(myId)){const mg=el('button','⚙ Manage');mg.onclick=()=>{o.remove();memberMenu(mid)};bx.append(mg)}
  const xb=el('button','Close');xb.onclick=()=>o.remove();bx.append(xb);
  cd.append(cv,av,nm,sub,gf,idl,bx);o.append(cd);$('rm').append(o);

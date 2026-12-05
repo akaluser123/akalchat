@@ -1132,12 +1132,23 @@ const adm=o=>{if(!R)return;if(host){adminDo(myId,o);push()}else if(hc&&hc.open)h
 const msg=x=>{x=String(x||'').trim();if(!R||!x)return;if(host)chatIn(myId,{x});else if(hc&&hc.open)hc.send({t:'msg',x})};
 function roomProf(m,dm){
  const cid=m&&m.cid;
- if(!cid||cid===me.id)return alert(m.name+'\n'+(m.h?'@'+m.h+'\n':'')+'Level '+lv(m.xp)+'\nGifts sent: '+(m.s||0)+'\nGifts received: '+(m.r||0)+'\n\n(Is member ne app update nahi kiti — ohda ID nahi mil reha)');
- if(!contacts[cid]){contacts[cid]={id:cid,name:m.name||'Friend',un:0,custom:false,bio:'',pic:m.pic||'',handle:m.h||'',blocked:false,fol:false,fby:false};sv()}
- else if(contacts[cid].blocked)return alert('Tusi is bande nu block kita hoya hai');
- popClose();const sh=$('rsh');if(sh)sh.classList.remove('on');$('rm').classList.remove('on');
- getConn(cid).then(sendHi).catch(()=>{});
- if(dm)openChat(cid);else openProf(cid)}
+ if(cid&&cid===me.id)return;
+ if(cid){if(!contacts[cid]){contacts[cid]={id:cid,name:m.name||'Friend',un:0,custom:false,bio:'',pic:m.pic||'',handle:m.h||'',blocked:false,fol:false,fby:false};sv()}
+  else if(contacts[cid].blocked)return alert('Tusi is bande nu block kita hoya hai');
+  getConn(cid).then(sendHi).catch(()=>{})}
+ const goChat=()=>{if(!cid)return;const o=$('rpc');if(o)o.remove();popClose();const sh=$('rsh');if(sh)sh.classList.remove('on');$('rm').classList.remove('on');openChat(cid)};
+ if(dm){if(!cid)return alert('Is member ne app update nahi kiti — ohda ID nahi mil reha');return goChat()}
+ let o=$('rpc');if(o)o.remove();o=el('div','','');o.id='rpc';o.onclick=e=>{if(e.target===o)o.remove()};
+ const cd=el('div','',''),cv=el('div','','rpcv'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('rpav');
+ const paint=()=>{const k=cid&&contacts[cid];cv.style.background=k&&k.cov?'center/cover url('+k.cov+')':'linear-gradient(135deg,#a21fe0,#3797f0)'};paint();
+ const nm=el('b',m.name||'User'),sub=el('small',(m.h?'@'+m.h+' · ':'')+'Lv '+lv(m.xp)),gf=el('small','🎁 Sent '+fmtK(m.s||0)+' · Received '+fmtK(m.r||0));
+ const idl=el('div',cid?'ID: '+codeOf(cid)+'  ⧉':'ID nahi mil reha (is member ne app update nahi kiti)','rpid');
+ if(cid)idl.onclick=async()=>{try{await navigator.clipboard.writeText(codeOf(cid));toast('Copied ✓')}catch(e){prompt('ID:',codeOf(cid))}};
+ const bx=el('div','','rpb');
+ if(cid){const mb=el('button','💬 Message');mb.onclick=goChat;const k=contacts[cid],fb=el('button',k.fol?'Following':'➕ Follow');fb.onclick=()=>{k.fol=!k.fol;sv();fb.textContent=k.fol?'Following':'➕ Follow';getConn(cid).then(sendHi).catch(()=>{})};bx.append(mb,fb)}
+ const xb=el('button','Close');xb.onclick=()=>o.remove();bx.append(xb);
+ cd.append(cv,av,nm,sub,gf,idl,bx);o.append(cd);$('rm').append(o);
+ if(cid)[1200,3000].forEach(t=>setTimeout(()=>{if($('rpc')===o)paint()},t))}
 function memberMenu(id){const m=R.m[id];if(!m||id===myId)return;
  const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);h.append(av,el('b',m.name+(R.co===id?' ⭐':(R.ad||[]).includes(id)?' 🛡':'')),el('small',(m.h?'@'+m.h+' · ':'')+'Lv '+lv(m.xp)));
  const st=el('div','','rsst');st.innerHTML='<div><b>'+fmtK(m.s)+'</b><small>Gifts Sent</small></div><div><b>'+fmtK(m.r)+'</b><small>Gifts Received</small></div>';h.append(st);
@@ -1570,7 +1581,7 @@ walk(document.body);
 .rshh{text-align:center;color:#111}.rshh b{display:block;font-size:20px}.rshh small{color:#777}.rsst{display:flex;justify-content:space-around;margin:12px 0 6px}.rsst b{font-size:24px}
 </style>
 <style>.rsav{width:84px;height:84px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:34px;color:#fff;background:linear-gradient(135deg,#7e57c2,#3b6cf6);font-weight:700}.rshb.gold{background:#fff3d6}.rshb.red,.rshb.red span{color:#e53935!important}</style>
-<style>#rchest{position:fixed;right:10px;top:42%;z-index:65;display:flex;flex-direction:column;align-items:center;gap:3px;width:46px;margin:0;cursor:pointer}#rchest .cbx{width:44px;height:44px;border-radius:50%;border:2px solid #fff8;box-shadow:0 2px 8px #0006;display:grid;place-items:center;font-size:24px;flex:none}#rchest .cbar{width:40px;height:5px;background:#0006;border-radius:3px;overflow:hidden}#rchest .cbar i{display:block;height:100%;width:0;transition:width .4s}#rchest small{display:none}</style>
+<style>#rpc{position:fixed;inset:0;z-index:80;background:#000a;display:grid;place-items:center}#rpc>div{width:min(92vw,360px);background:#fff;color:#111;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:14px}#rpc .rpcv{width:100%;height:110px}#rpc .rpav{width:76px;height:76px;border-radius:50%;margin-top:-38px;border:3px solid #fff;font-size:30px;display:grid;place-items:center}#rpc small{color:#555}#rpc .rpid{font-size:13px;color:#a21fe0;cursor:pointer;text-align:center;padding:0 12px}#rpc .rpb{display:flex;gap:8px;margin-top:8px}#rpc .rpb button{background:#eee;color:#111!important;border:0;border-radius:10px;padding:9px 13px;font-size:14px}#rpc .rpb button:first-child{background:#a21fe0;color:#fff!important}#rchest{position:fixed;right:10px;top:42%;z-index:65;display:flex;flex-direction:column;align-items:center;gap:3px;width:46px;margin:0;cursor:pointer}#rchest .cbx{width:44px;height:44px;border-radius:50%;border:2px solid #fff8;box-shadow:0 2px 8px #0006;display:grid;place-items:center;font-size:24px;flex:none}#rchest .cbar{width:40px;height:5px;background:#0006;border-radius:3px;overflow:hidden}#rchest .cbar i{display:block;height:100%;width:0;transition:width .4s}#rchest small{display:none}</style>
 <script>
 // language picker on the Privacy Policy and Login screens
 (()=>{const L=[['en','English'],['pa','ਪੰਜਾਬੀ'],['hi','हिन्दी'],['ur','اردو']].concat(['bn','mr','gu','ta','te','kn','ml','or','as','ne','ks','kok'].map(c=>[c,LN[c]]));

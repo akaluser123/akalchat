@@ -1048,7 +1048,7 @@ if(!sess){
 </div>
 <script>
 (()=>{
-const GIFTS=[['🌹',10],['☂️',100],['🚀',500],['👑',1000]],SEATS=10;
+const GIFTS=[['🌹',10],['☂️',100],['🚀',500],['👑',1000]],SEATS=8;
 const get=(k,d)=>{try{return JSON.parse(LS.getItem(k))??d}catch(e){return d}};
 let W=get('ak_wallet',{c:1000,xp:0,day:new Date().toDateString()});
 const saveW=()=>setLS('ak_wallet',W);
@@ -1353,7 +1353,12 @@ const sendT=()=>{msg($('rtx').value);$('rtx').value=''};$('rsm').onclick=sendT;$
 const ab=el('button','\u2699\uFE0F Admin','rb');ab.id='radm';ab.style.display='none';$('rcopy').after(ab);ab.onclick=adminMenu;
 $('rsend').parentElement.style.display='none';$('rcopy').parentElement.style.display='none';$('rstk').style.display='none';
 const mf=el('input');mf.type='file';mf.accept='audio/*';mf.multiple=true;mf.id='rmf';mf.hidden=true;$('rin').append(mf);let lib=[];
-mf.onchange=()=>{const fs=[...mf.files];mf.value='';if(!fs.length)return;fs.forEach(f=>{if(!lib.some(x=>x.name===f.name&&x.size===f.size&&x.lastModified===f.lastModified))lib.push(f)});musicList()};
+const mdb=()=>new Promise((ok,no)=>{try{const r=indexedDB.open('akalmusic',1);r.onupgradeneeded=()=>r.result.createObjectStore('s',{keyPath:'k'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no()}catch(e){no()}});
+const mkey=f=>f.name+'|'+f.size+'|'+f.lastModified;
+const msave=f=>mdb().then(d=>{d.transaction('s','readwrite').objectStore('s').put({k:mkey(f),f})}).catch(()=>{});
+const mdel=f=>mdb().then(d=>{d.transaction('s','readwrite').objectStore('s').delete(mkey(f))}).catch(()=>{});
+mdb().then(d=>{const q=d.transaction('s').objectStore('s').getAll();q.onsuccess=()=>{q.result.forEach(o=>{if(!lib.some(x=>mkey(x)===o.k))lib.push(o.f)});const b=$('rmlist');if(b&&b._draw)b._draw()}}).catch(()=>{});
+mf.onchange=()=>{const fs=[...mf.files];mf.value='';if(!fs.length)return;fs.forEach(f=>{if(!lib.some(x=>mkey(x)===mkey(f))){lib.push(f);msave(f)}});musicList()};
 function musicList(){
  if(!isAdm(myId))return toast('Only host / admin can play music');
  let o=$('rmlist');if(o)o.remove();
@@ -1368,17 +1373,17 @@ function musicList(){
  o.append(top,ls);document.body.append(o);
  const fmt=t=>{t=Math.round(t);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
  const draw=()=>{const k=q.value.trim().toLowerCase(),sh=lib.filter(f=>f.name.toLowerCase().includes(k));ls.replaceChildren();
-  if(!sh.length){const e=document.createElement('div');e.textContent=lib.length?'Nothing found':'Tap \uFF0B to add songs';e.style.cssText='text-align:center;color:#888;padding:40px';ls.append(e);return}
+  if(!sh.length){const e=document.createElement('div');e.textContent=lib.length?'Nothing found':'Tap \uFF0B and choose your songs once. They stay in this list.';e.style.cssText='text-align:center;color:#888;padding:40px';ls.append(e);return}
   sh.forEach((f,i)=>{const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:16px;padding:10px 16px;cursor:pointer';
    const th=document.createElement('div');th.textContent='\uD83C\uDFB5';th.style.cssText='width:64px;height:64px;border-radius:14px;background:#ddd;display:grid;place-items:center;font-size:22px;flex:none';
    const tx=document.createElement('div');tx.style.cssText='min-width:0;flex:1';
    const nm=document.createElement('div');nm.textContent=f.name.replace(/\.[^.]+$/,'');nm.style.cssText='font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'+(pl[pi]===f?'color:#a21fe0;font-weight:600':'');
    const du=document.createElement('div');du.textContent='--:--';du.style.cssText='font-size:14px;color:#888;margin-top:4px';
    if(f._d)du.textContent=f._d;else{const a=new Audio(),u=URL.createObjectURL(f);a.preload='metadata';a.onloadedmetadata=()=>{f._d=isFinite(a.duration)?fmt(a.duration):'';du.textContent=f._d;URL.revokeObjectURL(u)};a.onerror=()=>URL.revokeObjectURL(u);a.src=u}
-   tx.append(nm,du);r.append(th,tx);
+   tx.append(nm,du);const rm=document.createElement('button');rm.textContent='\u2715';rm.style.cssText='border:0;background:none;color:#999;font-size:18px;padding:8px;flex:none';rm.onclick=e=>{e.stopPropagation();lib=lib.filter(x=>x!==f);mdel(f);draw()};r.append(th,tx,rm);
    r.onclick=()=>{if(!isAdm(myId))return toast('Only host / admin can play music');if(!mic||R.m[myId].seat<0)return toast('Take a seat first');pl=sh;pi=i;o.remove();playMusic(sh[i])};
    ls.append(r)})};
- q.oninput=draw;draw()}
+ q.oninput=draw;o._draw=draw;draw()}
 function giftMenu(){const o=Object.entries(R.m).filter(([k])=>k!==myId);if(!o.length)return toast('No other user yet');
  sheet(null,o.map(([k,v])=>['👤',v.name,()=>sheet(null,GIFTS.map((g,i)=>[g[0],g[0]+'  '+g[1]+' coins',()=>{if(W.c<g[1])return alert('Not enough coins');act({t:'gift',to:k,g:i,bal:W.c})}]))]))}
 function roomDM(id){
@@ -1397,13 +1402,13 @@ function linkIds(e){
  if(!hit)return;parts.push(document.createTextNode(txt.slice(last)));cx.replaceChildren(...parts)}
 $('rlog').addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.idl');if(t)roomDM(t.dataset.id)});
 function allMenu(){if(!R)return;const it=[];if(isAdm(myId))it.push(['⚙️','Admin power',adminMenu]);
- if(isAdm(myId))it.push(['🎵','Music list',()=>{if(!mic||R.m[myId].seat<0)return toast('Take a seat first');lib.length?musicList():mf.click()}]);if(mix)it.push(['⏹','Stop music',()=>stopMusic()]);
+ if(isAdm(myId))it.push(['🎵','Music list',()=>{if(!mic||R.m[myId].seat<0)return toast('Take a seat first');musicList()}]);if(mix)it.push(['⏹','Stop music',()=>stopMusic()]);
  it.push(['🎁','Send gift',giftMenu],['😀','Stickers',()=>$('rstp').classList.add('on')],['🎮','Games and sounds',actMenu],
  [mic&&!mic.getAudioTracks()[0].enabled?'🔊':'🎤','Mute / Unmute mic',()=>$('rmute').click()],['🚪','Leave seat',()=>act({t:'seat',n:-1})],['📋','Copy room code',()=>$('rcopy').click()],['⋮','More room options',roomMenu]);
  sheet(null,it)}
 const om=el('button','☰','rb');om.id='rall';om.setAttribute('aria-label','Room menu');$('rsm').after(om);om.onclick=allMenu;
 $('rmic').onclick=()=>{if(!R||!R.m[myId]||R.m[myId].seat<0)return toast('Take a seat first');if(!mic)return takeMic();$('rmute').click()};
-$('rmsc').onclick=()=>{if(!R||!isAdm(myId))return toast('Only host / admin can play music');if(!mic||!R.m[myId]||R.m[myId].seat<0)return toast('Take a seat first');lib.length?musicList():mf.click()};
+$('rmsc').onclick=()=>{if(!R||!isAdm(myId))return toast('Only host / admin can play music');if(!mic||!R.m[myId]||R.m[myId].seat<0)return toast('Take a seat first');musicList()};
 setInterval(()=>{const b=$('rmic');if(!b)return;const seated=!!(R&&R.m[myId]&&R.m[myId].seat>=0);b.style.opacity=seated?1:.45;$('rmsc').style.opacity=seated?1:.45;const off=!mic||!mic.getAudioTracks()[0].enabled||!!(R&&R.mu&&R.mu[myId]);b.textContent=off?'🔇':'🎤'},400);
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{$('rm').style.height=visualViewport.height+'px';window.scrollTo(0,0)});
 // ===== v3: profile pics, keep-alive, minimize, host handover =====

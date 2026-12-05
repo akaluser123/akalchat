@@ -10,7 +10,56 @@
 <meta name="theme-color" content="#0b3fc4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-05c";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-05e";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>
+/* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
+(function(){
+ var q=[],busy=0,styled=0;
+ function addCss(){if(styled)return;styled=1;var st=document.createElement('style');st.textContent=
+ '.akd-o{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(20,5,40,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:akdf .18s ease}'+
+ '.akd-c{width:100%;max-width:360px;border-radius:24px;padding:22px 20px 16px;background:linear-gradient(160deg,var(--bg,#fff) 55%,rgba(255,77,141,.12));color:var(--fg,#000);box-shadow:0 18px 50px rgba(120,20,160,.45),0 0 0 1px rgba(255,77,141,.25);text-align:center;font-family:system-ui,Arial,sans-serif;animation:akdp .22s cubic-bezier(.2,1.2,.4,1)}'+
+ '.akd-h{font-size:30px;line-height:1;margin-bottom:8px}'+
+ '.akd-t{font-size:16px;line-height:1.45;white-space:pre-wrap;word-break:break-word}'+
+ '.akd-i{width:100%;box-sizing:border-box;margin-top:14px;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(162,31,224,.45);background:var(--card,#f5f5f5);color:var(--fg,#000);font-size:16px;outline:none}'+
+ '.akd-i:focus{border-color:#ff4d8d;box-shadow:0 0 0 3px rgba(255,77,141,.2)}'+
+ '.akd-r{display:flex;gap:10px;margin-top:18px}'+
+ '.akd-b{flex:1;border:0;border-radius:14px;padding:12px 8px;font-size:15px;font-weight:600;cursor:pointer;background:var(--card,#eee);color:var(--fg,#000)}'+
+ '.akd-b.p{background:linear-gradient(135deg,#a21fe0,#ff4d8d);color:#fff;box-shadow:0 6px 16px rgba(162,31,224,.35)}'+
+ '.akd-b:active{transform:scale(.97)}'+
+ '.akd-b{outline:none;-webkit-tap-highlight-color:transparent}'+
+ '@keyframes akdf{from{opacity:0}to{opacity:1}}@keyframes akdp{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}';
+ (document.head||document.documentElement).appendChild(st)}
+ function next(){
+  if(busy||!q.length)return;
+  if(!document.body){document.addEventListener('DOMContentLoaded',next,{once:true});return}
+  busy=1;addCss();var j=q.shift(),k=j.kind;
+  var o=document.createElement('div');o.className='akd-o';o.setAttribute('role','dialog');
+  var c=document.createElement('div');c.className='akd-c';
+  var h=document.createElement('div');h.className='akd-h';h.textContent=k==='confirm'?'\uD83D\uDC9C':k==='prompt'?'\u270D\uFE0F':'\uD83D\uDCAC';
+  var t=document.createElement('div');t.className='akd-t';t.textContent=String(j.msg==null?'':j.msg);
+  c.appendChild(h);c.appendChild(t);
+  var inp=null;
+  if(k==='prompt'){inp=document.createElement('input');inp.className='akd-i';inp.type=/Room password/i.test(String(j.msg))?'password':'text';inp.value=j.def==null?'':String(j.def);inp.autocomplete='off';c.appendChild(inp)}
+  var r=document.createElement('div');r.className='akd-r';
+  var closed=0;
+  function done(v){if(closed)return;closed=1;document.removeEventListener('keydown',key,true);o.remove();busy=0;j.res(v);setTimeout(next,0)}
+  var cancelV=k==='confirm'?false:(k==='prompt'?null:undefined);
+  function ok(){done(k==='confirm'?true:k==='prompt'?inp.value:undefined)}
+  function key(e){if(e.key==='Escape'){e.preventDefault();done(cancelV)}else if(e.key==='Enter'&&(k!=='prompt'||e.target===inp)){e.preventDefault();ok()}}
+  if(k!=='alert'){var cb=document.createElement('button');cb.className='akd-b';cb.textContent='Cancel';cb.onclick=function(){done(cancelV)};r.appendChild(cb)}
+  var ob=document.createElement('button');ob.className='akd-b p';ob.textContent='OK';ob.onclick=ok;r.appendChild(ob);
+  c.appendChild(r);o.appendChild(c);
+  o.addEventListener('click',function(e){if(e.target===o)done(cancelV)});
+  document.addEventListener('keydown',key,true);
+  document.body.appendChild(o);
+  setTimeout(function(){try{if(inp){inp.focus();inp.select()}else ob.focus()}catch(e){}},30)}
+ function show(kind,msg,def){return new Promise(function(res){q.push({kind:kind,msg:msg,def:def,res:res});next()})}
+ window.alert=function(m){show('alert',m)};            /* returns at once (no blocking) */
+ window.confirm=function(m){return show('confirm',m)}; /* returns a Promise<boolean>: use await */
+ window.prompt=function(m,d){return show('prompt',m,d)}; /* returns a Promise<string|null>: use await */
+})();
+</script>
+
 <script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if(!window.Peer)document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
@@ -399,7 +448,7 @@ function showSt(){
 const nextSt=()=>{stI++;showSt()},prevSt=()=>{stI=Math.max(0,stI-1);showSt()};
 function closeSt(){clearTimeout(stT);$('stv').classList.remove('on');$('stvm').replaceChildren();rStories()}
 $('stvx').onclick=closeSt;$('stvr').onclick=nextSt;$('stvl').onclick=prevSt;
-$('stvd').onclick=async()=>{const p=stL[stI];if(p&&p.owner===me.id&&confirm('ਇਹ story ਮਿਟਾਉਣੀ?')){await dbDel('stories',p.id);stL.splice(stI,1);showSt()}};
+$('stvd').onclick=async()=>{const p=stL[stI];if(p&&p.owner===me.id&&await confirm('ਇਹ story ਮਿਟਾਉਣੀ?')){await dbDel('stories',p.id);stL.splice(stI,1);showSt()}};
 
 
 // ----- feed: photo posts + reels (video up to 1 min) -----
@@ -452,7 +501,7 @@ function reportPost(p){
  const nm=(contacts[p.owner]||{}).name||'Friend';
  pop([['🔞 ਅਸ਼ਲੀਲ / ਨੰਗੇਜ਼'],['🩸 ਹਿੰਸਾ'],['😡 ਨਫ਼ਰਤ / ਗਾਲ੍ਹਾਂ'],['💸 ਠੱਗੀ / ਝੂਠ'],['🚫 ਹੋਰ ਗਲਤ']].map(([t])=>[t,async()=>{
   await dbDel('stories',p.id);delete urls['p'+p.id];const r=J('ak_rm',[]);r.push(p.id);setLS('ak_rm',r.slice(-500));
-  if(confirm(nm+' ਨੂੰ Block ਵੀ ਕਰਨਾ?')){contacts[p.owner].blocked=true;sv();const c=conns[p.owner];if(c)c.close()}
+  if(await confirm(nm+' ਨੂੰ Block ਵੀ ਕਰਨਾ?')){contacts[p.owner].blocked=true;sv();const c=conns[p.owner];if(c)c.close()}
   rFeed();alert('Report ਹੋ ਗਈ, post ਤੁਹਾਡੇ ਫ਼ੋਨ ਤੋਂ ਹਟਾ ਦਿੱਤੀ');
  }]));
 }
@@ -633,10 +682,10 @@ function closeIv(x){clearInterval(vt);$('iv').classList.remove('on');$('ivi').sr
 $('cv').onclick=()=>pop([['📹  Video call',()=>startCall('video')],['📞  Audio call',()=>startCall('voice')]],$('cv'));
 $('cmore').onclick=()=>{const k=contacts[cur];pop([
  [k.fol?'➖  Unfollow':'➕  Follow',()=>{k.fol=!k.fol;sv();const c=conns[cur];if(c)sendHi(c);stat()}],
- ['✏️  Rename',()=>{const n=(prompt('ਨਾਮ',k.name)||'').trim();if(n){k.name=n;k.custom=true;sv();rChat()}}],
+ ['✏️  Rename',async()=>{const n=((await prompt('ਨਾਮ',k.name))||'').trim();if(n){k.name=n;k.custom=true;sv();rChat()}}],
  ['🚫  Block',()=>{k.blocked=true;sv();const c=conns[cur];if(c)c.close();go('inbox')}],
- ['🧹  Clear chat',()=>{if(confirm('ਇਹ chat ਖਾਲੀ ਕਰਨੀ?')){chats[cur]=[];svc(cur);rChat()}}],
- ['❌  Remove friend',()=>{if(confirm('ਦੋਸਤ ਹਟਾਉਣਾ?')){const id=cur;delete contacts[id];delete chats[id];LS.removeItem('ak_chat_'+id);sv();go('inbox')}},true]],$('cmore'))};
+ ['🧹  Clear chat',async()=>{if(await confirm('ਇਹ chat ਖਾਲੀ ਕਰਨੀ?')){chats[cur]=[];svc(cur);rChat()}}],
+ ['❌  Remove friend',async()=>{if(await confirm('ਦੋਸਤ ਹਟਾਉਣਾ?')){const id=cur;delete contacts[id];delete chats[id];LS.removeItem('ak_chat_'+id);sv();go('inbox')}},true]],$('cmore'))};
 
 function getConn(id){
  return new Promise((ok,no)=>{
@@ -759,11 +808,11 @@ $('pchg').onclick=()=>$('ppic').click();$('pav').onclick=()=>$('ppic').click();
 $('ppic').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const b=await shrink(f,256,.7);me.pic=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});setLS('ak_me',me);Object.values(conns).forEach(sendHi);rSet()}catch(x){alert('Photo ਨਹੀਂ ਲੱਗੀ')}};
 $('reconn').onclick=()=>{retries=0;initPeer();setTimeout(rSet,1500)};
-$('clrchats').onclick=async()=>{if(!confirm('ਸਾਰੀਆਂ chats ਮਿਟਾਉਣੀਆਂ?'))return;Object.keys(contacts).forEach(id=>{chats[id]=[];svc(id)});await dbClr('media');alert('Done')};
+$('clrchats').onclick=async()=>{if(!await confirm('ਸਾਰੀਆਂ chats ਮਿਟਾਉਣੀਆਂ?'))return;Object.keys(contacts).forEach(id=>{chats[id]=[];svc(id)});await dbClr('media');alert('Done')};
 $('clrst').onclick=async()=>{(await dbAll('stories')).filter(p=>p.owner===me.id).forEach(p=>dbDel('stories',p.id));alert('Done')};
 async function wipe(){lsKeys().filter(k=>k.startsWith('ak_')).forEach(k=>LS.removeItem(k));await dbClr('media');await dbClr('stories')}
-$('reset').onclick=async()=>{if(!confirm('ਇਸ ਫ਼ੋਨ ਤੋਂ ਸਾਰਾ data ਮਿਟਾਉਣਾ?'))return;await wipe();location.reload()};
-$('logout').onclick=()=>{if(confirm('Logout ਕਰਨਾ ਹੈ?')){LS.removeItem('ak_sess');location.reload()}};
+$('reset').onclick=async()=>{if(!await confirm('ਇਸ ਫ਼ੋਨ ਤੋਂ ਸਾਰਾ data ਮਿਟਾਉਣਾ?'))return;await wipe();location.reload()};
+$('logout').onclick=async()=>{if(await confirm('Logout ਕਰਨਾ ਹੈ?')){LS.removeItem('ak_sess');location.reload()}};
 
 const msg=t=>$('lmsg').textContent=t;
 const RULES_HTML=`
@@ -807,7 +856,7 @@ if(LS.getItem('ak_rules')!=='1')showRules();
 
 async function doLogin(email,name){
  const o=LS.getItem('ak_owner');
- if(o&&o!==email){if(!confirm('ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਪਹਿਲਾਂ ਹੋਰ account ਸੀ। ਉਸਦੀਆਂ chats ਮਿਟ ਜਾਣਗੀਆਂ। ਅੱਗੇ ਵਧੋ?'))return;await wipe()}
+ if(o&&o!==email){if(!await confirm('ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਪਹਿਲਾਂ ਹੋਰ account ਸੀ। ਉਸਦੀਆਂ chats ਮਿਟ ਜਾਣਗੀਆਂ। ਅੱਗੇ ਵਧੋ?'))return;await wipe()}
  setLS('ak_owner',email);setLS('ak_sess',{email,name,t:Date.now()});setTimeout(()=>location.reload(),300);
 }
 function initGoogle(){
@@ -816,7 +865,7 @@ function initGoogle(){
    if(p.email&&p.email_verified!==false)doLogin(p.email.toLowerCase(),p.name||p.email)}catch(e){msg('Google login ਫੇਲ੍ਹ')}}});
  google.accounts.id.renderButton($('gbtn'),{theme:'filled_black',size:'large',text:'continue_with'});
 }
-$('guest').onclick=()=>{let n=($('lname').value||'').trim();if(!n){try{n=(prompt('ਤੁਹਾਡਾ ਨਾਮ')||'').trim()}catch(e){}}if(!n){$('lname').focus();return msg('ਨਾਮ ਪਾਓ')}doLogin('guest@local',n)};
+$('guest').onclick=async()=>{let n=($('lname').value||'').trim();if(!n){try{n=((await prompt('ਤੁਹਾਡਾ ਨਾਮ'))||'').trim()}catch(e){}}if(!n){$('lname').focus();return msg('ਨਾਮ ਪਾਓ')}doLogin('guest@local',n)};
 $('osend').onclick=async()=>{
  const em=$('lem').value.trim().toLowerCase();
  if(!/^\S+@\S+\.\S+$/.test(em))return msg('Email ਠੀਕ ਨਹੀਂ');
@@ -1017,7 +1066,9 @@ const log=(t,ts)=>{const L=$('rlog'),nb=L.scrollHeight-L.scrollTop-L.clientHeigh
 setInterval(()=>{if(!R)return;$('rlog').querySelectorAll('.cr').forEach(r=>{if(r._pp||!r._x)return;const p=picOf(clean(r._x.u));if(p){picApply(r.firstChild,p);r._pp=1}})},1500);
 $('rlog').addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.cr');if(!r||!r._x||!R)return;if(!e.target.closest('.cav,.cn,.lvb'))return;
  const nm=clean(r._x.u),en=Object.entries(R.m).find(([k,v])=>clean(v.name)===nm&&k!==myId);
- if(en)memberMenu(en[0]);else if(nm===clean((R.m[myId]||{}).name))profileSheet();else{const sn=seenGet(nm);if(sn&&sn.cid)roomProf(sn,0,null);else toast('Ih member da ID nahi mil reha')}});
+ if(en)memberMenu(en[0]);else if(nm===clean((R.m[myId]||{}).name))profileSheet();else{let sn=seenGet(nm);if(!(sn&&sn.cid)&&/^akal-[a-z0-9]{3,20}$/.test(r._x.c||''))sn={name:nm,cid:r._x.c,pic:picOf(nm)||'',h:'',xp:0};
+  if(!(sn&&sn.cid)){const kc=Object.values(contacts).find(k=>k&&k.id&&clean(k.name)===nm);if(kc)sn={name:kc.name,cid:kc.id,pic:kc.pic||'',h:kc.handle||'',xp:0}}
+  if(sn&&sn.cid)roomProf(sn,0,null);else toast('Is bande da ID nahi mil reha (hun room vich aave taan mil jayega)')}});
 
 const oldChat=()=>get('ak_rlog_'+code,[]).filter(o=>Date.now()-o.ts<DAY3);
 const keepChat=x=>setLS('ak_rlog_'+code,[...oldChat(),{x,ts:Date.now()}].slice(-200));
@@ -1045,7 +1096,7 @@ function join(rj){
  host=false;code=c;const p=P=new Peer({config:iceCfg()});enter();$('rinfo').textContent='Connecting…';
  p.on('open',id=>{if(P!==p)return;myId=id;hc=p.connect('akroom-'+c,{reliable:true});
   hc.on('open',()=>hc.send({t:'join',...who(),po:rj?rj.po:undefined}));let saved=false;
-  hc.on('data',d=>{if(P!==p||!d)return;if(d.t==='state'){R=d.r;if(rec){rec.done=true;rec=null}if(!saved){saved=true;setLS('ak_joined',[{code:c,name:clean(R.name)},...get('ak_joined',[]).filter(r=>r.code!==c)].slice(0,20))}draw();mesh()}else if(d.t==='locked'){const x=prompt('🔒 Room password');if(x===null)leave();else hc.send({t:'join',...who(),po:rj?rj.po:undefined,pass:x})}else if(d.t==='log')log(d.x,+d.ts||0);else if(d.t==='clr')$('rlog').replaceChildren();else if(d.t==='chest'){W.c+=(+d.c||0);saveW();toast('🎁 Box opened! +'+d.c+' coins')}else if(d.t==='rcv'){W.recv=(W.recv||0)+(+d.n||0);saveW()}else if(d.t==='sfx')sfx(d.k);else if(d.t==='banned')fail('Tuhanu is room ton block kita gaya hai');else if(d.t==='kick')fail('Host ne tuhanu room ton kadh ditta');else if(d.t==='paid'){hist('Gift ਭੇਜਿਆ · -'+d.n+' coins');W.c-=d.n;W.xp+=d.n;W.sent=(W.sent||0)+d.n;saveW();hc.send({t:'me',...who()})}else if(d.t==='bye')noHand=true;else if(d.t==='full')fail('Room ਭਰਿਆ ਹੋਇਆ ਹੈ')});
+  hc.on('data',d=>{if(P!==p||!d)return;if(d.t==='state'){R=d.r;if(rec){rec.done=true;rec=null}if(!saved){saved=true;setLS('ak_joined',[{code:c,name:clean(R.name)},...get('ak_joined',[]).filter(r=>r.code!==c)].slice(0,20))}draw();mesh()}else if(d.t==='locked'){prompt('🔒 Room password').then(x=>{if(x===null)leave();else hc.send({t:'join',...who(),po:rj?rj.po:undefined,pass:x})})}else if(d.t==='log')log(d.x,+d.ts||0);else if(d.t==='clr')$('rlog').replaceChildren();else if(d.t==='chest'){W.c+=(+d.c||0);saveW();toast('🎁 Box opened! +'+d.c+' coins')}else if(d.t==='rcv'){W.recv=(W.recv||0)+(+d.n||0);saveW()}else if(d.t==='sfx')sfx(d.k);else if(d.t==='banned')fail('Tuhanu is room ton block kita gaya hai');else if(d.t==='kick')fail('Host ne tuhanu room ton kadh ditta');else if(d.t==='paid'){hist('Gift ਭੇਜਿਆ · -'+d.n+' coins');W.c-=d.n;W.xp+=d.n;W.sent=(W.sent||0)+d.n;saveW();hc.send({t:'me',...who()})}else if(d.t==='bye')noHand=true;else if(d.t==='full')fail('Room ਭਰਿਆ ਹੋਇਆ ਹੈ')});
   hc.on('close',()=>{if(P===p)handover(p)})});
  wireCalls(p);keepOn(p);p.on('error',e=>{if(P!==p)return;if(rj&&rec&&!rec.done){if(rec.hosting||!String(e.message||'').includes('akroom-'))return;if(Date.now()<rec.until)setTimeout(()=>{if(P===p&&rec&&!rec.done&&!rec.hosting)join(rj)},3000);return}if(R){if(e.type!=='peer-unavailable')netErr(p,e);return}fail(e.type==='peer-unavailable'?'Room ਨਹੀਂ ਮਿਲਿਆ (host online ਹੋਣਾ ਚਾਹੀਦਾ)':'Error: '+e.type)});
 }
@@ -1123,11 +1174,49 @@ function draw(){seenSave();
  $('rmute').textContent=mic&&!mic.getAudioTracks()[0].enabled?'🔇 Unmute':'🎤 Mute';
 }
 
-const TH=[['Sky Lake','linear-gradient(#1e88e5,#80deea 60%,#ffcc80)'],['Sunset','linear-gradient(#4a148c,#e53935 55%,#ffb300)'],['Night Sky','linear-gradient(#0d1b3a,#1a237e 60%,#5c6bc0)'],['Forest','linear-gradient(#1b5e20,#43a047 60%,#c5e1a5)'],['Royal Purple','linear-gradient(#311b92,#7e57c2 60%,#d1c4e9)'],['Rose','linear-gradient(#880e4f,#ec407a 60%,#f8bbd0)'],['Ocean','linear-gradient(#01579b,#0288d1 50%,#4dd0e1)'],['Desert Gold','linear-gradient(#bf360c,#ff8f00 60%,#ffe082)'],['Aurora','linear-gradient(#004d40,#00897b 40%,#7e57c2)'],['Midnight','linear-gradient(#000,#1c1c2e 60%,#37474f)'],['Cherry','linear-gradient(#b71c1c,#e53935 60%,#ff8a80)'],['Mint','linear-gradient(#006064,#26a69a 55%,#b2dfdb)']];
+/* HD theme helpers: SVG tile patterns layered over gradients */
+const thP=(svg,n)=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+n+'" height="'+n+'">'+svg+'</svg>')+'") 0 0/'+n+'px '+n+'px';
+const HRT='M10 17C10 17 2 11 2 6a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5-8 11-8 11z';
+const P_HEART=thP('<g fill="#fff" fill-opacity=".14"><path transform="translate(6 6) scale(1.2)" d="'+HRT+'"/><path transform="translate(40 38) scale(.85)" d="'+HRT+'"/></g>',64);
+const P_STARS=thP('<g fill="#fff"><circle cx="10" cy="12" r="1.2" fill-opacity=".8"/><circle cx="55" cy="30" r=".8" fill-opacity=".6"/><circle cx="78" cy="70" r="1.4" fill-opacity=".85"/><circle cx="30" cy="62" r=".9" fill-opacity=".5"/><path d="M45 6l1.4 3.6 3.6 1.4-3.6 1.4L45 16l-1.4-3.6-3.6-1.4 3.6-1.4z" fill-opacity=".75"/></g>',90);
+const P_SPARK=thP('<g fill="#fff"><path d="M20 4l2.2 6.8L29 13l-6.8 2.2L20 22l-2.2-6.8L11 13l6.8-2.2z" fill-opacity=".30"/><path d="M52 40l1.6 4.8 4.8 1.6-4.8 1.6L52 53l-1.6-5-4.8-1.6 4.8-1.6z" fill-opacity=".24"/><circle cx="50" cy="12" r="1.5" fill-opacity=".5"/><circle cx="12" cy="50" r="1.2" fill-opacity=".5"/></g>',64);
+const P_PHUL=thP('<g fill="none" stroke="#ffd54f" stroke-opacity=".30" stroke-width="1.2"><path d="M24 3L45 24 24 45 3 24z"/><path d="M24 13L35 24 24 35 13 24z"/></g><circle cx="24" cy="24" r="2.2" fill="#ffd54f" fill-opacity=".4"/>',48);
+const P_PETAL=thP('<g fill="#fff"><circle cx="14" cy="16" r="5" fill-opacity=".13"/><circle cx="46" cy="40" r="7" fill-opacity=".10"/><circle cx="30" cy="54" r="3" fill-opacity=".15"/><circle cx="52" cy="10" r="3.5" fill-opacity=".12"/></g>',64);
+const TH=[['Sky Lake','linear-gradient(#1e88e5,#80deea 60%,#ffcc80)'],['Sunset','linear-gradient(#4a148c,#e53935 55%,#ffb300)'],['Night Sky','linear-gradient(#0d1b3a,#1a237e 60%,#5c6bc0)'],['Forest','linear-gradient(#1b5e20,#43a047 60%,#c5e1a5)'],['Royal Purple','linear-gradient(#311b92,#7e57c2 60%,#d1c4e9)'],['Rose','linear-gradient(#880e4f,#ec407a 60%,#f8bbd0)'],['Ocean','linear-gradient(#01579b,#0288d1 50%,#4dd0e1)'],['Desert Gold','linear-gradient(#bf360c,#ff8f00 60%,#ffe082)'],['Aurora','linear-gradient(#004d40,#00897b 40%,#7e57c2)'],['Midnight','linear-gradient(#000,#1c1c2e 60%,#37474f)'],['Cherry','linear-gradient(#b71c1c,#e53935 60%,#ff8a80)'],['Mint','linear-gradient(#006064,#26a69a 55%,#b2dfdb)'],
+ ['💙 Royal Blue','radial-gradient(circle at 20% 8%,rgba(100,181,246,.55),transparent 45%),linear-gradient(#0a2472,#1565c0 55%,#42a5f5)','Boys 👦'],
+ ['🖤 Steel Knight','radial-gradient(circle at 82% 0,rgba(144,164,174,.38),transparent 50%),linear-gradient(#10151c,#263238 55%,#546e7a)','Boys 👦'],
+ ['🏎 Racing','linear-gradient(115deg,transparent 40%,rgba(255,255,255,.08) 40% 42%,transparent 42%),linear-gradient(#0b0b0b,#8b0000 60%,#e53935)','Boys 👦'],
+ ['🎮 Neon Gamer','radial-gradient(circle at 15% 12%,rgba(0,229,255,.5),transparent 42%),radial-gradient(circle at 85% 72%,rgba(213,0,249,.5),transparent 46%),linear-gradient(#05030f,#140b33)','Boys 👦'],
+ ['🌊 Deep Ocean','radial-gradient(circle at 50% 0,rgba(0,229,255,.32),transparent 55%),linear-gradient(#001a33,#00497a 60%,#0097a7)','Boys 👦'],
+ ['🪖 Army','radial-gradient(circle at 50% 0,rgba(205,220,57,.18),transparent 55%),linear-gradient(#1b2410,#3e5226 55%,#7a8f4e)','Boys 👦'],
+ ['🔥 Fire Bike','radial-gradient(circle at 50% 100%,rgba(255,193,7,.6),transparent 55%),linear-gradient(#1a0000,#7f1d00 55%,#ff6d00)','Boys 👦'],
+ ['🎀 Barbie Pink','radial-gradient(circle at 80% 8%,rgba(255,255,255,.38),transparent 42%),linear-gradient(#c2185b,#ff4081 55%,#ff94c2)','Girls 👧'],
+ ['💜 Lavender Dream','radial-gradient(circle at 20% 0,rgba(255,255,255,.32),transparent 46%),linear-gradient(#5e35b1,#9575cd 55%,#e1bee7)','Girls 👧'],
+ ['🍑 Peach Blossom','radial-gradient(circle at 75% 5%,rgba(255,255,255,.3),transparent 42%),linear-gradient(#d84315,#ff8a65 55%,#ffccbc)','Girls 👧'],
+ ['🍬 Cotton Candy','radial-gradient(circle at 18% 10%,rgba(255,255,255,.3),transparent 40%),linear-gradient(#ec4899,#a78bfa 55%,#67e8f9)','Girls 👧'],
+ ['✨ Lilac Sparkle',P_SPARK+',linear-gradient(#4a148c,#8e24aa 55%,#f48fb1)','Girls 👧'],
+ ['🌸 Rose Gold','radial-gradient(circle at 50% 0,rgba(255,224,178,.4),transparent 55%),linear-gradient(#6d2e46,#b76e79 55%,#f4c2c2)','Girls 👧'],
+ ['🌹 Red Roses','radial-gradient(circle at 50% 0,rgba(255,82,82,.42),transparent 55%),linear-gradient(#3b0014,#b0003a 55%,#ff5c8a)','Romantic 💞'],
+ ['💗 Love Hearts',P_HEART+',linear-gradient(#880e4f,#e91e63 60%,#ff80ab)','Romantic 💞'],
+ ['🌙 Moonlight','radial-gradient(circle at 76% 12%,rgba(255,249,196,.95) 0,rgba(255,249,196,.38) 6%,transparent 26%),linear-gradient(#0f0c29,#302b63 55%,#6a3d8f)','Romantic 💞'],
+ ['🕯 Candle Night','radial-gradient(circle at 50% 88%,rgba(255,193,7,.5),transparent 52%),linear-gradient(#1a0510,#5a0f2e 55%,#a4243b)','Romantic 💞'],
+ ['🌅 Sunset Kiss','linear-gradient(#2d1b69,#c2185b 45%,#ff7043 80%,#ffd180)','Romantic 💞'],
+ ['💞 Couple Night',P_STARS+',linear-gradient(#1a0b3d,#6a1b9a 55%,#ec407a)','Romantic 💞'],
+ ['🌼 Sarson Khet','radial-gradient(circle at 50% 100%,rgba(255,235,59,.55),transparent 55%),linear-gradient(#33691e,#7cb342 40%,#fbc02d 78%,#ffb300)','Punjabi 🌾'],
+ ['🧡 Kesari','radial-gradient(circle at 50% 0,rgba(255,255,255,.25),transparent 50%),linear-gradient(#ef6c00,#f57c00 45%,#1a237e)','Punjabi 🌾'],
+ ['🌺 Phulkari',P_PHUL+',linear-gradient(#7f0000,#c62828 55%,#ff8f00)','Punjabi 🌾'],
+ ['🔥 Lohri','radial-gradient(circle at 50% 100%,rgba(255,167,38,.75),transparent 55%),linear-gradient(#120804,#4e1b0a 55%,#bf360c)','Punjabi 🌾'],
+ ['🥁 Dhol Night','radial-gradient(circle at 50% 100%,rgba(212,160,23,.55),transparent 55%),linear-gradient(#0d0221,#3b0a45 55%,#8a3b12)','Punjabi 🌾'],
+ ['🌸 Cherry Blossom',P_PETAL+',linear-gradient(#ad1457,#f06292 55%,#f8bbd0)','Nature 🌿'],
+ ['⭐ Starry Night',P_STARS+',linear-gradient(#020617,#0f172a 50%,#1e3a8a)','Nature 🌿'],
+ ['🌌 Northern Lights','radial-gradient(ellipse at 30% 18%,rgba(0,255,170,.48),transparent 50%),radial-gradient(ellipse at 76% 34%,rgba(138,43,226,.5),transparent 55%),linear-gradient(#020b18,#06283d)','Nature 🌿'],
+ ['🌇 Golden Hour','linear-gradient(#1e3c72,#7b4397 38%,#f7971e 75%,#ffd200)','Nature 🌿'],
+ ['🍃 Rainforest','radial-gradient(circle at 50% 0,rgba(185,246,202,.38),transparent 55%),linear-gradient(#052e16,#166534 55%,#4ade80)','Nature 🌿']
+];
 const isAdm=id=>!!R&&(id===myId&&host||(R.co&&id===R.co)||(R.ad||[]).includes(id));
 const hostId=()=>host?myId:'';
 function seatOk(id,n){const adm=isAdm(id);if(n===0)return id===myId&&host;if(n===1)return id===myId&&host||id===R.co;if((R.lk||[]).includes(n)&&!adm)return false;return true}
-function chatIn(id,d){const m=R.m[id];if(!m||(R.mu&&R.mu[id]))return;const x=String(d.x||'').slice(0,200).trim();if(x){const o={u:m.name,l:lv(m.xp),x};keepChat(o);say(o)}}
+function chatIn(id,d){const m=R.m[id];if(!m||(R.mu&&R.mu[id]))return;const x=String(d.x||'').slice(0,200).trim();if(x){const o={u:m.name,l:lv(m.xp),x,c:m.cid||''};keepChat(o);say(o)}}
 function adminDo(from,d){if(!R)return;R.ad=R.ad||[];const fh=from===myId&&host,hl=fh||!!(R.co&&from===R.co),ok=fh||(R.co&&from===R.co)||R.ad.includes(from);if(!ok)return;
  R.lk=R.lk||[];R.mu=R.mu||{};const t=d.to,m=R.m[t],prot=t===myId||(!hl&&(t===R.co||R.ad.includes(t))&&['mute','down','kick','block'].includes(d.a));
  if(d.a==='mute'&&m&&!prot){R.mu[t]=!R.mu[t];if(!R.mu[t])delete R.mu[t];say(m.name+(R.mu[t]?' muted':' unmuted'))}
@@ -1194,13 +1283,14 @@ function memberMenu(id){const m=R.m[id];if(!m||id===myId)return;
 function blockedMenu(){const b=R.ban||[];if(!hh())return;sheet(null,b.length?b.map(n=>['🚫','Unblock '+n,()=>{adm({a:'unblock',v:n});R.ban=R.ban.filter(x=>x!==n)}]):[['✔','No blocked users',null]])}
 function themeMenu(){let d=$('rth');if(!d){d=el('div','','');d.id='rth';document.body.append(d)}
  d.innerHTML='';const h=el('div','Room theme');h.style.cssText='grid-column:1/-1;font-weight:700;font-size:18px';d.append(h);
- TH.forEach((t,i)=>{const b=el('button',t[0]);b.style.background=t[1];if((R.th||0)===i)b.className='sel';b.onclick=()=>{adm({a:'theme',n:i});d.classList.remove('on')};d.append(b)});
+ const cats=[];TH.forEach((t,i)=>{const c=t[2]||'Classic';let g=cats.find(x=>x[0]===c);if(!g){g=[c,[]];cats.push(g)}g[1].push(i)});
+  cats.forEach(([c,ix])=>{const ch=el('div',c,'thc');d.append(ch);ix.forEach(i=>{const t=TH[i],b=el('button',t[0]);b.style.background=t[1];if((R.th||0)===i)b.className='sel';b.onclick=()=>{adm({a:'theme',n:i});d.classList.remove('on')};d.append(b)})});
  const c=el('button','Close','cl');c.onclick=()=>d.classList.remove('on');c.style.gridColumn='1/-1';d.append(c);d.classList.add('on')}
 function adminMenu(){const it=[['🎨 Theme',themeMenu],['👥 Members',()=>setTimeout(()=>pop(Object.entries(R.m).filter(([k])=>k!==myId).map(([k,v])=>[v.name+(R.co===k?' \u2B50':'')+((R.mu&&R.mu[k])?' 🔇':''),()=>setTimeout(()=>memberMenu(k),50)])),50)],
  ['🔇 Mute all',()=>adm({a:'muteall',v:1})],['🔊 Unmute all',()=>adm({a:'muteall',v:0})],['🧹 Clear chat',()=>adm({a:'clr'})]];
- if(hh()){it.push(['🚫 Blocked users',blockedMenu]);it.push(['🔒 Room password',()=>{const p=prompt('Password (empty = no lock)',pw||'');if(p!==null)adm({a:'pass',p})}]);}if(host){it.push(['🗑 Delete room',async()=>{if(await ask('Delete this room permanently?'))adm({a:'delete'})},1]);it.push(['\u274C Close room',async()=>{if(await ask('Close room for everyone?'))adm({a:'close'})},1])}
+ if(hh()){it.push(['🚫 Blocked users',blockedMenu]);it.push(['🔒 Room password',async()=>{const p=await prompt('Password (empty = no lock)',pw||'');if(p!==null)adm({a:'pass',p})}]);}if(host){it.push(['🗑 Delete room',async()=>{if(await ask('Delete this room permanently?'))adm({a:'delete'})},1]);it.push(['\u274C Close room',async()=>{if(await ask('Close room for everyone?'))adm({a:'close'})},1])}
  pop(it)}
-function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').textContent+=(R.ev?' · 📅 '+R.ev:'')+(R.bt?' · ⚔ Battle till '+new Date(R.bt.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');$('rmore').style.display='';chestDraw();$('rm').style.background=TH[R.th||0][1];if(R.mu&&R.mu[myId]&&mic)mic.getAudioTracks()[0].enabled=false;
+function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').textContent+=(R.ev?' · 📅 '+R.ev:'')+(R.bt?' · ⚔ Battle till '+new Date(R.bt.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');$('rmore').style.display='';chestDraw();$('rm').style.background=(TH[R.th||0]||TH[0])[1];if(R.mu&&R.mu[myId]&&mic)mic.getAudioTracks()[0].enabled=false;
  const amA=isAdm(myId);
  for(let i=0;i<SEATS;i++){const ent=Object.entries(R.m).find(([k,x])=>x.seat===i),e=ent&&ent[1],id=ent&&ent[0],lk=(R.lk||[]).includes(i);
   const b=el('button','','seat'+(e?' full':'')),tag=i===0?'👑 Host':i===1?'\u2B50 Co-host':'';
@@ -1362,8 +1452,8 @@ function roomMenu(){if(!R)return toast('Join a room first');
  if(hh())it.push(['#','Change Tag',()=>sheet(null,TAGS.concat(['(none)']).map(t=>['#',t,()=>adm({a:'tag',v:t==='(none)'?'':t})]))]);
  if(!host)it.push(['🗑','Remove from my list',()=>{setLS('ak_joined',get('ak_joined',[]).filter(x=>x.code!==code));toast('Removed ✓');leave();if(on('inbox'))rInbox()}]);it.push(['❓','Help',()=>alert('Seat 1 = Host, Seat 2 = Co-host. Tap an empty seat to speak. 🎮 = games, sounds and stickers. Host / Co-host: ⚙️ Admin for theme, mute, kick, lock and more.')]);
  sheet(null,it)}
-function actMenu(){if(!R)return;sheet(null,[['🎲','Truth or Dare',adminOnly(()=>adm({a:'tod'}))],['⚔','Battle Mode',adminOnly(()=>{const n=prompt('Battle minutes (1-10)','3');if(n)adm({a:'battle',n})})],
- ['📅','Create Event',adminOnly(()=>{const v=prompt('Event title (empty = remove)',R.ev||'');if(v!==null)adm({a:'event',v:v.trim()})})],['💀','Elimination Mode',adminOnly(()=>adm({a:'elim'}))],
+function actMenu(){if(!R)return;sheet(null,[['🎲','Truth or Dare',adminOnly(()=>adm({a:'tod'}))],['⚔','Battle Mode',adminOnly(async()=>{const n=await prompt('Battle minutes (1-10)','3');if(n)adm({a:'battle',n})})],
+ ['📅','Create Event',adminOnly(async()=>{const v=await prompt('Event title (empty = remove)',R.ev||'');if(v!==null)adm({a:'event',v:v.trim()})})],['💀','Elimination Mode',adminOnly(()=>adm({a:'elim'}))],
  ['🖼','Stickers',()=>$('rstp').classList.add('on')],['🎵','Audio Emoji',()=>sheet(null,[['👏','Clap',()=>sendSfx('clap')],['🥁','Drum',()=>sendSfx('drum')],['🎺','Horn',()=>sendSfx('horn')],['😂','Laugh',()=>sendSfx('laugh')]])]])}
 const mb=el('button','⋮','rb');mb.id='rmore';mb.style.cssText='display:none;margin-left:auto;font-size:20px';mb.hidden=true;$('rtitle').after(mb);mb.onclick=roomMenu;
 
@@ -1417,9 +1507,9 @@ function rTabs(){
  [['rooms','Chatrooms'],['msg','Messages'],['req','Requests'+(nreq?' ('+nreq+')':'')]].forEach(([k,n])=>{const b=el('button',n,k===tab?'sel':'');b.onclick=()=>{tab=k;rInbox()};tabs.append(b)});
 }
 function rRooms(){
- rl.replaceChildren(el('div','Created','lbl'),row('➕','Create New','Make a room — others join with its code or link',()=>{const n=prompt('Room name');if(n&&n.trim()){openRoom();AKR.make(n.trim().slice(0,30))}}));
- AKR.mine().forEach(r=>rl.append(row(r.pass?'🔒':'🎙️',r.name,'Code '+r.code+' · Lv '+AKR.lv(r.xp),()=>pop([['▶️ Start room',()=>{openRoom();AKR.open(r.code)}],['🔒 Password',()=>{const p=prompt('Password (empty = no lock)',r.pass||'');if(p!==null){AKR.edit(r.code,{pass:p.trim().slice(0,20)});rRooms()}}]]))));
- rl.append(el('div','Joined','lbl'),row('🔑','Join with code','',()=>{const c=prompt('Room code');if(c&&c.trim()){openRoom();AKR.join(c.trim().toUpperCase())}}));
+ rl.replaceChildren(el('div','Created','lbl'),row('➕','Create New','Make a room — others join with its code or link',async()=>{const n=await prompt('Room name');if(n&&n.trim()){openRoom();AKR.make(n.trim().slice(0,30))}}));
+ AKR.mine().forEach(r=>rl.append(row(r.pass?'🔒':'🎙️',r.name,'Code '+r.code+' · Lv '+AKR.lv(r.xp),()=>pop([['▶️ Start room',()=>{openRoom();AKR.open(r.code)}],['🔒 Password',async()=>{const p=await prompt('Password (empty = no lock)',r.pass||'');if(p!==null){AKR.edit(r.code,{pass:p.trim().slice(0,20)});rRooms()}}]]))));
+ rl.append(el('div','Joined','lbl'),row('🔑','Join with code','',async()=>{const c=await prompt('Room code');if(c&&c.trim()){openRoom();AKR.join(c.trim().toUpperCase())}}));
  J('ak_joined',[]).forEach(r=>rl.append(row('👥',r.name,'Code '+r.code,()=>{openRoom();AKR.join(r.code)})));
 }
 const withDel=(d,name,fn)=>{const b=el('button','🗑️','rdel');b.setAttribute('aria-label','Delete room');b.onclick=async e=>{e.stopPropagation();if(await ask('"'+name+'" room delete ਕਰਨਾ?')){fn();rRooms();toast('✓ Delete ਹੋ ਗਿਆ')}};d.append(b);return d};
@@ -1595,7 +1685,7 @@ $('acx').onclick=()=>$('acs').classList.remove('on');
 $('acsv').onclick=()=>{const g=+$('acage').value;if($('acage').value&&(g<13||g>120))return alert('Age 13+');
  try{localStorage.setItem('ak_acct',JSON.stringify({zod:zs,age:g||'',loc:$('acloc').value.trim(),ph:$('acph').value.trim()}))}catch(e){}
  toast('Saved ✓');$('acs').classList.remove('on')};
-$('acdel').onclick=async()=>{if(!confirm('Deactivate account? All data on this phone will be erased.'))return;await wipe();location.reload()};
+$('acdel').onclick=async()=>{if(!await confirm('Deactivate account? All data on this phone will be erased.'))return;await wipe();location.reload()};
 })();
 </script>
 <script>
@@ -1620,7 +1710,7 @@ walk(document.body);
 #rm .seat.full i{border-color:#ffd54f;background:#0006}
 #rstp{display:none;flex-wrap:wrap;gap:4px;background:#0006;border-radius:10px;padding:6px}#rstp.on{display:flex}#rstp button{font-size:28px;padding:4px 6px}
 #rth{display:none;position:fixed;inset:0;z-index:75;background:#000c;padding:20px;overflow:auto;grid-template-columns:1fr 1fr 1fr;gap:10px;align-content:start;color:#fff}#rth.on{display:grid}
-#rth button{height:90px;border-radius:12px;color:#fff;font-weight:700;font-size:14px;text-shadow:0 1px 3px #000}#rth button.sel{outline:3px solid #ffd54f}#rth button.cl{height:48px;background:#444}
+#rth button{height:90px;border-radius:12px;color:#fff;font-weight:700;font-size:14px;text-shadow:0 1px 3px #000}#rth button.sel{outline:3px solid #ffd54f}#rth button.cl{height:48px;background:#444} #rth .thc{grid-column:1/-1;font-weight:700;font-size:14px;letter-spacing:.3px;margin-top:8px;opacity:.9;border-bottom:1px solid #fff3;padding-bottom:4px}#rth button{background-size:auto;overflow:hidden;line-height:1.2;padding:4px}
 </style>
 <style>
 #rsh{display:none;position:fixed;inset:0;z-index:80;background:#0008;align-items:flex-end}#rsh.on{display:flex}

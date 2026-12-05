@@ -485,6 +485,7 @@ async function rFeed(){
   const h=document.createElement('div');h.className='fh';const a=document.createElement('div');a.className='av';setAv(a,k.name,k.pic);
   const hn=document.createElement('div');hn.className='hn';const b=document.createElement('b'),s=document.createElement('small');
   b.textContent=own?'You':k.name;s.textContent=ago(p.ts)+(p.type==='video'?' · 🎬 Reel':'');hn.append(b,s);h.append(a,hn);
+  a.style.cursor='pointer';hn.style.cursor='pointer';a.onclick=hn.onclick=()=>openProf(p.owner);
   const mb=document.createElement('button');mb.textContent='⋮';mb.className='pmore';mb.setAttribute('aria-label','Options');mb.onclick=()=>postSheet(p);h.append(mb);
   c.append(h);
   c.dataset.pid=p.id;if(p.cap||p.cat){const t=document.createElement('div');t.className='fcap';t.textContent=[p.cap,p.cat?'📂 '+p.cat:''].filter(Boolean).join(' · ');c.append(t)}

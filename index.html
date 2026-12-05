@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0b3fc4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-05f";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-05g";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -1119,7 +1119,7 @@ function gift(from,to,g,bal){const a=R.m[from],b=R.m[to],G=GIFTS[g];if(!a||!b||!
  if(a.conn)a.conn.send({t:'paid',n:G[1]});else{hist(G[0]+' '+b.name+' ਨੂੰ · -'+G[1]+' coins');W.c-=G[1];W.xp+=G[1];W.sent=(W.sent||0)+G[1];saveW();a.xp=W.xp}
  say({u:a.name,l:lv(a.conn?a.xp+G[1]:a.xp),g:G[0],to:b.name})}
 function say(x){log(x);Object.values(R.m).forEach(m=>{if(m.conn&&m.conn.open)m.conn.send({t:'log',x})})}
-function view(){return{name:R.name,xp:R.xp,th:R.th||0,cb:R.cb||0,cc:R.cc||0,tag:R.tag||'',sup:R.sup||{},ev:R.ev||'',bt:R.bt?{end:R.bt.end}:null,co:R.co||'',ad:R.ad||[],lk:R.lk||[],mu:R.mu||{},ban:R.ban||[],m:Object.fromEntries(Object.entries(R.m).map(([k,v])=>[k,{name:v.name,xp:v.xp,seat:v.seat,got:v.got,h:v.h,s:v.s,r:v.r,pic:v.pic||'',cid:v.cid||''}]))}}
+function view(){return{sn:host?Object.values(seenAll()).slice(-100).map(o=>({name:o.name,cid:o.cid,h:o.h,xp:o.xp})):(R.sn||[]),name:R.name,xp:R.xp,th:R.th||0,cb:R.cb||0,cc:R.cc||0,tag:R.tag||'',sup:R.sup||{},ev:R.ev||'',bt:R.bt?{end:R.bt.end}:null,co:R.co||'',ad:R.ad||[],lk:R.lk||[],mu:R.mu||{},ban:R.ban||[],m:Object.fromEntries(Object.entries(R.m).map(([k,v])=>[k,{name:v.name,xp:v.xp,seat:v.seat,got:v.got,h:v.h,s:v.s,r:v.r,pic:v.pic||'',cid:v.cid||''}]))}}
 function push(){const r=view();Object.values(R.m).forEach(m=>{if(m.conn&&m.conn.open)m.conn.send({t:'state',r})});draw();mesh()}
 const act=o=>{if(!R)return;if(!host){if(hc&&hc.open)hc.send(o);return}if(o.t==='seat')sit(myId,o.n);else gift(myId,o.to,o.g,o.bal);push()};
 let micP=null,micTry=false;
@@ -1165,12 +1165,10 @@ function seenGet(nm){return seenAll()[clean(nm)]||null}
 function contactByName(nm){const n=clean(nm).toLowerCase();if(!n)return null;const L=Object.values(contacts).filter(k=>k&&k.id);
  const h=L.find(k=>clean(k.name).toLowerCase()===n);if(h)return h;if(n.length<3)return null;
  const p=L.filter(k=>{const c=clean(k.name).toLowerCase();return c.length>=3&&(c.includes(n)||n.includes(c))});return p.length===1?p[0]:null}
-function openById(code){const id=toId(code);if(!/^akal-[a-z0-9]{3,20}$/.test(id))return toast('ID theek nahi hai');if(id===me.id)return toast('Eh tera apna ID hai');
- if(!contacts[id]){contacts[id]={id,name:'Friend',un:0,custom:false,bio:'',pic:'',handle:'',blocked:false,fol:false,fby:false};sv()}
- else if(contacts[id].blocked)return alert('Tusi is bande nu block kita hoya hai');
- getConn(id).then(sendHi).catch(()=>{});
- const o0=$('rpc');if(o0)o0.remove();popClose();const sh0=$('rsh');if(sh0)sh0.classList.remove('on');$('rm').classList.remove('on');openProf(id)}
-function seenSave(){try{if(!R||!R.m)return;const S=seenAll();let ch=0;Object.values(R.m).forEach(m=>{const n=clean(m.name);if(!n||!m.cid)return;const o=S[n];if(!o||o.cid!==m.cid||o.pic!==m.pic||o.h!==m.h||o.xp!==m.xp){S[n]={name:n,cid:m.cid,pic:m.pic||'',h:m.h||'',xp:m.xp||0,s:m.s||0,r:m.r||0};ch=1}});const ks=Object.keys(S);if(ks.length>150){ks.slice(0,ks.length-150).forEach(k=>delete S[k]);ch=1}if(ch)setLS('ak_rseen_'+code,S)}catch(e){}}
+function seenSave(){try{if(!R)return;const S=seenAll();let ch=0;
+ const put=(n,o)=>{n=clean(n);if(!n)return;const c=S[n]||{};const nw={name:n,cid:o.cid||c.cid||'',pic:o.pic||c.pic||'',h:o.h||c.h||'',xp:o.xp||c.xp||0,s:o.s||c.s||0,r:o.r||c.r||0};if(!S[n]||c.cid!==nw.cid||c.pic!==nw.pic||c.h!==nw.h||c.xp!==nw.xp){S[n]=nw;ch=1}};
+ Object.values(R.m||{}).forEach(m=>put(m.name,m));(R.sn||[]).forEach(o=>o&&put(o.name,o));
+ const ks=Object.keys(S);if(ks.length>150){ks.slice(0,ks.length-150).forEach(k=>delete S[k]);ch=1}if(ch)setLS('ak_rseen_'+code,S)}catch(e){}}
 function draw(){seenSave();
  if(!R)return;const mine=R.m[myId];if(!mine)return;
  $('rtitle').textContent='🎙️ '+R.name+' · Room Lv '+lv(R.xp);
@@ -1264,14 +1262,14 @@ function roomProf(m,dm,mid){
  const cd=el('div','',''),cv=el('div','','rpcv'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('rpav');
  const paint=()=>{const k=cid&&contacts[cid];cv.style.background=k&&k.cov?'center/cover url('+k.cov+')':'linear-gradient(135deg,#a21fe0,#3797f0)'};paint();
  const nm=el('b',m.name||'User'),sub=el('small',(m.h?'@'+m.h+' · ':'')+'Lv '+lv(m.xp)),gf=el('small','🎁 Sent '+fmtK(m.s||0)+' · Received '+fmtK(m.r||0));
- const idl=el('div',cid?'ID: '+codeOf(cid)+'  ⧉':'ID nahi mil reha — ohnu app refresh karan nu keho, ja neeche 🔎 ton ID paao','rpid');
+ const idl=el('div',cid?'ID: '+codeOf(cid)+'  ⧉':'','rpid');
  if(cid)idl.onclick=async()=>{try{await navigator.clipboard.writeText(codeOf(cid));toast('Copied ✓')}catch(e){prompt('ID:',codeOf(cid))}};
  const bx=el('div','','rpb');
- if(cid){const mb=el('button','💬 Message');mb.onclick=goChat;const k=contacts[cid],fb=el('button',k.fol?'Following':'➕ Follow');fb.onclick=()=>{k.fol=!k.fol;sv();fb.textContent=k.fol?'Following':'➕ Follow';getConn(cid).then(sendHi).catch(()=>{})};bx.append(mb,fb)}
- if(!cid){const ib=el('button','🔎 ID paao');ib.onclick=async()=>{const c=await prompt('Is bande da ID / Code paao');if(c&&c.trim())openById(c)};bx.append(ib)}
+ const mb=el('button','💬 Message');mb.onclick=cid?goChat:()=>toast('Is bande ne app update nahi kiti — ohnu app refresh karan nu keho, phir message khul jayega');bx.append(mb);
+ if(cid){const k=contacts[cid],fb=el('button',k.fol?'Following':'➕ Follow');fb.onclick=()=>{k.fol=!k.fol;sv();fb.textContent=k.fol?'Following':'➕ Follow';getConn(cid).then(sendHi).catch(()=>{})};bx.append(fb)}
  if(mid&&mid!==myId&&isAdm(myId)){const mg=el('button','⚙ Manage');mg.onclick=()=>{o.remove();memberMenu(mid)};bx.append(mg)}
  const xb=el('button','Close');xb.onclick=()=>o.remove();bx.append(xb);
- cd.append(cv,av,nm,sub,gf,idl,bx);o.append(cd);$('rm').append(o);
+ cd.append(cv,av,nm,sub,gf,...(cid?[idl]:[]),bx);o.append(cd);$('rm').append(o);
  if(cid)[1200,3000].forEach(t=>setTimeout(()=>{if($('rpc')===o)paint()},t))}
 function memberMenu(id){const m=R.m[id];if(!m||id===myId)return;
  const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);
@@ -1316,10 +1314,11 @@ function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').te
  ent.forEach(([k,v])=>{const c=el('button','','');c.style.cssText='border:0;border-radius:14px;padding:4px 10px;font-size:12px;background:#0004;color:#fff;cursor:pointer';
   c.textContent=(v.seat===0?'👑 ':R.co===k?'\u2B50 ':(R.ad||[]).includes(k)?'🛡 ':'')+v.name+(k===myId?' (You)':'')+(v.seat>=0?' 🎤':'');
   c.onclick=()=>{if(k===myId)profileSheet();else memberMenu(k)};ol.append(c)});
- // recently left: people seen in this room who are not online now -> tap to open profile / ID / message
- try{const on=new Set(ent.map(([k,v])=>clean(v.name))),myN=clean((R.m[myId]||{}).name),S=seenAll(),lf=Object.values(S).filter(o=>o&&o.cid&&o.cid!==me.id&&!on.has(o.name)&&o.name!==myN).reverse().slice(0,15);
-  if(lf.length){const h2=el('b','⚪ Recently left ('+lf.length+')');h2.style.cssText='width:100%;font-size:13px;margin-top:6px;opacity:.85';ol.append(h2);
-   lf.forEach(o=>{const c=el('button','','');c.style.cssText='border:0;border-radius:14px;padding:4px 10px;font-size:12px;background:#0003;color:#fff;cursor:pointer;opacity:.8';c.textContent=o.name;c.onclick=()=>roomProf(o,0,null);ol.append(c)})}}catch(e){}}
+ // everyone who joined this room once and is not online now -> tap for profile / Message
+ try{const on=new Set(ent.map(([k,v])=>clean(v.name))),myN=clean((R.m[myId]||{}).name),S=seenAll(),lf=Object.values(S).filter(o=>o&&o.name&&o.cid!==me.id&&!on.has(o.name)&&o.name!==myN).reverse().slice(0,40);
+  if(lf.length){const h2=el('b','👥 Joined before ('+lf.length+')');h2.style.cssText='width:100%;font-size:13px;margin-top:6px;opacity:.85';ol.append(h2);
+   lf.forEach(o=>{const c=el('button','','');c.style.cssText='border:0;border-radius:14px;padding:4px 10px;font-size:12px;background:#0003;color:#fff;cursor:pointer;opacity:.8';c.textContent='⚪ '+o.name;
+    c.onclick=()=>{let e=o;if(!e.cid){const kc=contactByName(o.name);if(kc)e={...o,cid:kc.id,pic:kc.pic||o.pic,h:kc.handle||o.h}}roomProf(e,0,null)};ol.append(c)})}}catch(e){}}
 // chat box + stickers + admin button
 const ROW=el('div','','ln');ROW.id='rtxrow';ROW.innerHTML='<button class="rb" id="rmic">🎤</button><button class="rb" id="rmsc">🎵</button><input id="rtx" placeholder="Message\u2026" maxlength="200" style="flex:1"><button class="rb" id="rstk">😀</button><button class="rb" id="rsm">\u27A4</button>';
 $('rlog').after(ROW);const SP=el('div','','');SP.id='rstp';ROW.after(SP);

@@ -23,7 +23,7 @@ if (!admin.apps.length) {
     credential: admin.credential.cert(serviceAccount)
   });
 }
-// Check Firebase login
+
 async function verifyUser(req, res, next) {
   try {
     const header = req.headers.authorization || "";
@@ -42,12 +42,10 @@ async function verifyUser(req, res, next) {
   }
 }
 
-// Server health check
 app.get("/", (req, res) => {
   res.json({ status: "AKAL CHAT server running" });
 });
 
-// Generate secure LiveKit room token
 app.post("/api/livekit/token", verifyUser, async (req, res) => {
   try {
     const { roomName } = req.body;
@@ -62,14 +60,12 @@ app.post("/api/livekit/token", verifyUser, async (req, res) => {
     const apiKey = process.env.LIVEKIT_API_KEY;
     const apiSecret = process.env.LIVEKIT_API_SECRET;
 
-    if (!apiKey || !apiSecret) {
+    if (!apiKey || !apiSecret || !process.env.LIVEKIT_URL) {
       return res.status(500).json({ error: "LiveKit configuration missing" });
     }
 
-    const identity = req.user.uid;
-
     const accessToken = new AccessToken(apiKey, apiSecret, {
-      identity,
+      identity: req.user.uid,
       ttl: "1h"
     });
 
@@ -87,7 +83,7 @@ app.post("/api/livekit/token", verifyUser, async (req, res) => {
       token: jwt,
       serverUrl: process.env.LIVEKIT_URL,
       roomName,
-      identity
+      identity: req.user.uid
     });
   } catch (error) {
     console.error("Token error:", error.message);

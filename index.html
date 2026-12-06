@@ -1588,7 +1588,7 @@ function inviteScreen(){
   const av=document.createElement('div');av.className='av';av.style.cssText='width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700';setAv(av,k.name,k.pic);
   const nb=document.createElement('div');nb.style.cssText='flex:1;min-width:0';
   const nm=document.createElement('div');nm.textContent=k.name;nm.style.cssText='font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
-  const idl=document.createElement('div');idl.textContent=codeOf(k.id);idl.style.cssText='font-size:14px;opacity:.6';nb.append(nm,idl);
+  const idl=document.createElement('div');idl.textContent=codeOf(k.id);idl.style.cssText='font-size:15px;opacity:.9;font-weight:600';nb.append(nm,idl);
   const b=document.createElement('button');b.textContent='👤➕';b.style.cssText='width:72px;height:52px;border:0;border-radius:10px;background:var(--ac,#a21fe0);color:#fff;font-size:18px';
   b.onclick=()=>inviteSend(k.id,b);r.append(av,nb,b);bd.append(r)});
  document.body.append(o)}
@@ -1694,7 +1694,7 @@ function profileSheet(){if(!R)return;const h=el('div','','rshh'),L=lv(W.xp);
  const st=el('div','','rsst');st.innerHTML='<div><b>'+fmtK(W.sent)+'</b><small>Gifts Sent</small></div><div><b>'+fmtK(W.recv)+'</b><small>Gifts Received</small></div>';h.append(st);
  sheet(h,[['📈','Chatroom host hub',adminOnly(adminMenu),'NEW'],['🏅','My level',()=>{const I=lvInfo(W.xp);alert('Level '+L+'\n'+(I.need?I.cur+' / '+I.need+' coins spent for next level':'Max level reached'))}],
   ['👥','My Supporters',()=>{const o=Object.entries((R.sup||{})[myId]||{}).sort((a,b)=>b[1]-a[1]).slice(0,10);alert(o.length?o.map((x,i)=>(i+1)+'. '+x[0]+' — '+x[1]).join('\n'):'No supporters yet')}],
-  [mic&&!mic.getAudioTracks()[0].enabled?'🔊':'🔇','Mute / Unmute',()=>$('rmute').click()],['🚪','Leave Audio',()=>act({t:'seat',n:-1})]])}
+  [mic&&!mic.getAudioTracks()[0].enabled?'🔊':'🔇','Mute / Unmute',()=>$('rmute').click()],['🚪','Leave Audio',()=>act({t:'seat',n:-1})],['🚪','Leave Room',()=>lvb.click(),'','gold']])}
 function refreshRoom(){if(!R)return;if(host){Object.values(calls).forEach(c=>{try{c.close()}catch(e){}});calls={};$('raud').replaceChildren();push();toast('Refreshed ✓')}else{const c=code;leave();setTimeout(()=>{$('rcode').value=c;join()},400)}}
 const TAGS=['Gaming','Music','Punjabi','Chat','Shayari','Comedy','Study','Friends'];
 function roomMenu(){if(!R)return toast('Join a room first');
@@ -2451,5 +2451,30 @@ box.append(qg);
 #rm>.ln:first-child #rmore{margin-left:auto!important}
 #rm>.ln:first-child button:not(#rx):not(#rmore){margin-left:2px!important}
 </style>
+<style id="ak-hdrmenu-css">
+#rm>.ln:first-child>button:not(#rx):not(#ak-hm){position:absolute!important;width:0!important;height:0!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important;margin:0!important;padding:0!important}
+#rm>.ln:first-child>#ak-hm,#rm .ln>button#ak-hm{background:linear-gradient(135deg,#f5f7fa,#c3cad3 50%,#eef1f5)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;animation:none!important;width:40px!important;height:40px!important;border:1px solid #fff!important;text-shadow:none!important;color:#222!important;font-size:20px!important;border-radius:12px!important;margin-left:auto!important;box-shadow:0 0 8px #fff9,inset 0 1px 0 #fff!important}
+#ak-hm{flex:none;margin-left:auto;width:38px;height:38px;border-radius:12px;border:1px solid #fff;font-size:19px;line-height:1;display:grid;place-items:center;padding:0;color:#222!important;background:linear-gradient(135deg,#f5f7fa,#c3cad3 50%,#eef1f5);box-shadow:0 0 8px #fff9,inset 0 1px 0 #fff}
+#ak-hm:active{transform:scale(.92)}
+#ak-hmp{position:fixed;z-index:2147483000;display:none;flex-direction:column;gap:6px;padding:8px;border-radius:14px;background:linear-gradient(135deg,#f5f7fa,#c9d0d9);box-shadow:0 8px 24px #000a;min-width:150px}
+#ak-hmp.on{display:flex}
+#ak-hmp button{border:0;border-radius:10px;padding:10px 12px;background:#fff;color:#222!important;font-size:14px;font-weight:700;text-align:left}
+</style>
+<script>
+(function(){
+var rx=document.getElementById('rx');if(!rx)return;var hd=rx.parentElement;
+var b=document.createElement('button');b.type='button';b.id='ak-hm';b.setAttribute('aria-label','Room options');b.textContent='\uD83D\uDD17';hd.append(b);
+var p=document.createElement('div');p.id='ak-hmp';document.body.append(p);
+function vis(x){return x&&!x.hidden&&x.style.display!=='none'}
+function label(x){if(x.id==='rmore')return '\u22EE  Room menu';if(x.getAttribute('aria-label')==='Invite friends')return '\uD83D\uDD17  Share room link (WhatsApp / Copy)';if(/Leave/i.test(x.textContent))return '\uD83D\uDEAA  Leave room';return (x.textContent||'').trim()||'Option'}
+b.onclick=function(e){e.stopPropagation();if(p.classList.contains('on'))return p.classList.remove('on');
+ p.replaceChildren();
+ [].slice.call(hd.querySelectorAll('button')).forEach(function(x){if(x===rx||x===b||!vis(x)||/Leave/i.test(x.getAttribute('aria-label')||x.textContent))return;
+  var t=document.createElement('button');t.type='button';t.textContent=label(x);t.onclick=function(){p.classList.remove('on');x.click()};p.append(t)});
+ if(!p.children.length){var t=document.createElement('button');t.textContent='\u2014';p.append(t)}
+ var r=b.getBoundingClientRect();p.style.top=(r.bottom+6)+'px';p.style.right=Math.max(6,innerWidth-r.right)+'px';p.classList.add('on')};
+document.addEventListener('click',function(e){if(!p.contains(e.target)&&e.target!==b)p.classList.remove('on')});
+})();
+</script>
 </body>
 </html>

@@ -1483,8 +1483,43 @@ document.addEventListener('visibilitychange',()=>{if(!P)return;try{actx()}catch(
 // minimize bubble + leave button
 const stl=document.createElement('style');stl.textContent='#rbub{position:fixed;right:12px;bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:70;display:none;background:#a21fe0;color:#fff;border:0;border-radius:28px;padding:11px 16px;font-size:14px;box-shadow:0 4px 14px #0007;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rm .rsav{background-size:cover;background-position:center}';document.head.append(stl);
 const bub=el('button','','');bub.id='rbub';document.body.append(bub);bub.onclick=()=>$('rm').classList.add('on');
-const lvb=el('button','🚪 Leave','rb');lvb.style.cssText='display:none;margin-left:6px;font-size:13px;padding:8px 10px';lvb.onclick=async()=>{if(await ask('Room permanently chhadna hai?')){leave();if(on('inbox'))rInbox()}};$('rx').parentElement.append(lvb);
-let lastTitle='';setInterval(()=>{const show=!!P&&!$('rm').classList.contains('on');bub.style.display=show?'block':'none';lvb.style.display=P?'':'none';if(show)bub.textContent='🎙️ '+(R?R.name+' · '+Object.keys(R.m).length:'Room');if(keep&&R&&R.name!==lastTitle&&'mediaSession' in navigator){lastTitle=R.name;try{navigator.mediaSession.metadata=new MediaMetadata({title:'🎙️ '+R.name,artist:'Voice room chal reha hai'})}catch(e){}}},600);
+const lvb=el('button','↩','rb');lvb.setAttribute('aria-label','Leave room');lvb.style.cssText='display:none;margin-left:6px;font-size:13px;padding:8px 10px';lvb.onclick=async()=>{if(await ask('Room permanently chhadna hai?')){leave();if(on('inbox'))rInbox()}};$('rx').parentElement.append(lvb);
+
+const inv=el('button','👤➕','rb');inv.setAttribute('aria-label','Invite friends');inv.style.cssText='display:none;margin-left:6px;font-size:15px;padding:8px 10px';
+$('rx').parentElement.append(inv);
+function roomLink(){const u=location.href.split('#')[0]+'#join='+code;return {u,t:'Join my Akal Chat room "'+(R?R.name:'')+'" — code '+code+'\n'+u}}
+function inviteSend(id,btn){
+ if(!id||!code)return;const L=roomLink().t,mid=uid(),c=conns[id];let sent=false;
+ if(c&&c.open){try{c.send({t:'msg',id:mid,x:L});sent=true}catch(x){}}
+ add(id,{id:mid,m:'me',t:'text',x:L,ts:Date.now(),q:sent?0:1});if(!sent)getConn(id).catch(()=>{});
+ btn.textContent='✓';btn.disabled=true;toast('Link sent ✓')}
+function inviteScreen(){
+ if(!R||!code)return toast('Join a room first');
+ let o=$('rinv');if(o)o.remove();
+ o=document.createElement('div');o.id='rinv';
+ o.style.cssText='position:fixed;inset:0;z-index:2147482000;background:var(--bg,#fff);color:var(--fg,#000);display:flex;flex-direction:column;font-family:system-ui,Arial,sans-serif';
+ const hd=document.createElement('div');hd.style.cssText='display:flex;align-items:center;gap:14px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;font-size:20px;box-shadow:0 2px 6px #0002';
+ const bk=document.createElement('button');bk.textContent='←';bk.style.cssText='font-size:24px;background:none;border:0;color:inherit';bk.onclick=()=>o.remove();
+ hd.append(bk,document.createTextNode('Invite Friends'));o.append(hd);
+ const bd=document.createElement('div');bd.style.cssText='flex:1;overflow:auto;padding:14px 16px';o.append(bd);
+ const opt=(ic,tx,fn)=>{const b=document.createElement('button');b.style.cssText='display:flex;align-items:center;gap:16px;width:100%;padding:16px;margin-bottom:12px;border:0;border-radius:10px;background:var(--card,#f1f1f1);color:inherit;font-size:18px;text-align:left';b.append(Object.assign(document.createElement('span'),{textContent:ic}),document.createTextNode(tx));b.onclick=fn;bd.append(b)};
+ opt('🔗','Share Chatroom link',shareRoom);
+ opt('💬','Invite via Whatsapp',()=>window.open('https://wa.me/?text='+encodeURIComponent(roomLink().t),'_blank'));
+ opt('📋','Copy Link',()=>navigator.clipboard.writeText(roomLink().u).then(()=>toast('Link copied ✓'),()=>prompt('',roomLink().u)));
+ const h=document.createElement('div');h.textContent='Frequent Contacts';h.style.cssText='margin:22px 0 10px;font-size:17px;opacity:.85';bd.append(h);
+ const L=Object.values(contacts).filter(k=>k&&k.id&&!k.blocked&&k.id!==me.id);
+ if(!L.length){const n=document.createElement('div');n.textContent='No contacts yet';n.style.opacity='.6';bd.append(n)}
+ L.forEach(k=>{
+  const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:14px;padding:10px 0';
+  const av=document.createElement('div');av.className='av';av.style.cssText='width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700';setAv(av,k.name,k.pic);
+  const nb=document.createElement('div');nb.style.cssText='flex:1;min-width:0';
+  const nm=document.createElement('div');nm.textContent=k.name;nm.style.cssText='font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+  const idl=document.createElement('div');idl.textContent=codeOf(k.id);idl.style.cssText='font-size:14px;opacity:.6';nb.append(nm,idl);
+  const b=document.createElement('button');b.textContent='👤➕';b.style.cssText='width:72px;height:52px;border:0;border-radius:10px;background:var(--ac,#a21fe0);color:#fff;font-size:18px';
+  b.onclick=()=>inviteSend(k.id,b);r.append(av,nb,b);bd.append(r)});
+ document.body.append(o)}
+inv.onclick=inviteScreen;
+let lastTitle='';setInterval(()=>{const show=!!P&&!$('rm').classList.contains('on');bub.style.display=show?'block':'none';lvb.style.display=P?'':'none';inv.style.display=P?'':'none';if(show)bub.textContent='🎙️ '+(R?R.name+' · '+Object.keys(R.m).length:'Room');if(keep&&R&&R.name!==lastTitle&&'mediaSession' in navigator){lastTitle=R.name;try{navigator.mediaSession.metadata=new MediaMetadata({title:'🎙️ '+R.name,artist:'Voice room chal reha hai'})}catch(e){}}},600);
 const seatAv=e=>{const i=picI(e.pic,e.name);i.classList.add('t'+lvTier(lv(e.xp)));i.append(el('u',String(lv(e.xp)),'sl'));return i};
 const st2=document.createElement('style');st2.textContent=`
 #rm #rseats .seat i{position:relative;overflow:visible}

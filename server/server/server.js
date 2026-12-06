@@ -15,11 +15,14 @@ const PORT = process.env.PORT || 3000;
 
 // Firebase Admin connection
 if (!admin.apps.length) {
+  const serviceAccount = JSON.parse(
+    process.env.FIREBASE_SERVICE_ACCOUNT_JSON
+  );
+
   admin.initializeApp({
-    credential: admin.credential.applicationDefault()
+    credential: admin.credential.cert(serviceAccount)
   });
 }
-
 // Check Firebase login
 async function verifyUser(req, res, next) {
   try {

@@ -154,7 +154,7 @@ input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked::
 #dr{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5)}#dr.on{display:block}
 #drp{position:absolute;top:0;right:0;bottom:0;width:84%;max-width:380px;background:var(--bg);overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 0 calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
 .dri{display:flex;align-items:center;gap:18px;padding:15px 20px;font-size:17px;cursor:pointer}.dri>i{font-style:normal;width:28px;text-align:center;font-size:22px}.dri>span{flex:1}.dri small{display:block}
-.dri .tg{width:46px;height:26px;border-radius:13px;background:var(--bub);position:relative;flex:none}.dri .tg:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:.2s}.dri .tg.on{background:#4a6cf7}.dri .tg.on:after{left:23px}
+.dri .tg{width:46px;height:26px;border-radius:13px;background:var(--bub);position:relative;flex:none}.dri .tg:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:.2s}.dri .tg.on{background:var(--ac)}.dri .tg.on:after{left:23px}
 .drl{height:1px;background:var(--line);margin:8px 0}
 #acs{display:none;position:fixed;inset:0;z-index:60;background:var(--bg);flex-direction:column}#acs.on{display:flex}
 #acb{flex:1;overflow:auto;padding:0 16px 30px}#acb .fld{background:var(--card);border-radius:6px;padding:8px 14px;margin:12px 0}#acb .fld label{display:block;font-size:13px;color:var(--mut)}#acb .fld input{width:100%;border:0;background:none;font-size:18px;padding:4px 0;outline:0}
@@ -221,7 +221,7 @@ input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked::
   <h4>Notifications</h4>
   <div class="card">
    <label class="row">Sound &amp; ringtone<input type="checkbox" data-k="sound"></label>
-   <label class="row">Vibration<input type="checkbox" data-k="vibrate"></label>
+   <label class="row" style="display:none">Vibration<input type="checkbox" data-k="vibrate"></label>
    <label class="row">Browser notifications<input type="checkbox" data-k="notify"></label>
   </div>
   <h4>Privacy</h4>
@@ -232,8 +232,8 @@ input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked::
    <div class="row">View-once photo timer<select data-k="snapSec" data-n="1"><option value="5">5 sec</option><option value="10">10 sec</option><option value="15">15 sec</option></select></div>
    <div class="mut">Blocked accounts</div><div id="blk"></div>
   </div>
-  <h4>Connection</h4>
-  <div class="card">
+  <h4 style="display:none">Connection</h4>
+  <div class="card" style="display:none">
    <div id="diag"></div>
    <input data-k="turnUrl" placeholder="TURN server, e.g. turn:host:3478 (optional)">
    <input data-k="turnUser" placeholder="TURN username"><input data-k="turnPass" placeholder="TURN password">
@@ -1385,8 +1385,8 @@ function adminMenu(){const it=[['🎨 Theme',themeMenu],['👥 Members',()=>setT
 function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').textContent+=(R.ev?' · 📅 '+R.ev:'')+(R.bt?' · ⚔ Battle till '+new Date(R.bt.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');$('rmore').style.display='';chestDraw();$('rm').style.background=(TH[R.th||0]||TH[0])[1];if(R.mu&&R.mu[myId]&&mic)mic.getAudioTracks()[0].enabled=false;if(lkRoom)lkSyncMic();
  const amA=isAdm(myId);
  for(let i=0;i<SEATS;i++){const ent=Object.entries(R.m).find(([k,x])=>x.seat===i),e=ent&&ent[1],id=ent&&ent[0],lk=(R.lk||[]).includes(i);
-  const b=el('button','','seat'+(e?' full':'')),tag=i===0?'👑 Host':i===1?'\u2B50 Co-host':'';
-  if(e){b.dataset.id=id;const mm=(R.mu&&R.mu[id])||(id===myId&&mic&&!mic.getAudioTracks()[0].enabled);b.append(seatAv(e),el('span',e.name),el('span',mm?'🔇 Muted':'🎤 Mic on','mk'+(mm?' off':'')))}else b.append(el('i',lk?'🔒':'+'),el('span',tag||String(i+1)));
+  const b=el('button','','seat'+(e?' full':'')),tag='';
+  if(e){b.dataset.id=id;const mm=(R.mu&&R.mu[id])||(id===myId&&mic&&!mic.getAudioTracks()[0].enabled);b.append(seatAv(e),el('span',e.name),el('span',mm?'🔇':'','mk off'))}else b.append(el('i',lk?'🔒':'+'),el('span',String(i+1)));
   b.append(el('span',e?(tag||'')+(e.got?(tag?' \u00B7 ':'')+'🪙'+fmtK(e.got):''):''));
   b.onclick=async()=>{
    if(e){if(id===myId)profileSheet();else memberMenu(id);return}
@@ -1395,15 +1395,7 @@ function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').te
    if(amA&&i>1)pop([['🪑 Sit here',sitHere],['👤 Add member here',addHere],[lk?'🔓 Unlock seat':'🔒 Lock seat',()=>adm({a:'lock',n:i})]]);else sitHere()};
   g.append(b)}
  let ol=$('ronl');if(!ol){ol=el('div','','');ol.id='ronl';ol.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;align-items:center';g.after(ol)}
- ol.replaceChildren();const ent=Object.entries(R.m),hd=el('b','🟢 Online ('+ent.length+')');hd.style.cssText='width:100%;font-size:13px';ol.append(hd);
- ent.forEach(([k,v])=>{const c=el('button','','');c.style.cssText='border:0;border-radius:14px;padding:4px 10px;font-size:12px;background:#0004;color:#fff;cursor:pointer';c.classList.add('vc'+lvTier(lv(v.xp)));
-  c.textContent=(v.seat===0?'👑 ':R.co===k?'\u2B50 ':(R.ad||[]).includes(k)?'🛡 ':'')+v.name+(k===myId?' (You)':'')+(v.seat>=0?' 🎤':'');
-  c.onclick=()=>{if(k===myId)profileSheet();else memberMenu(k)};ol.append(c)});
- // everyone who joined this room once and is not online now -> tap for profile / Message
- try{const on=new Set(ent.map(([k,v])=>clean(v.name))),myN=clean((R.m[myId]||{}).name),S=seenAll(),lf=Object.values(S).filter(o=>o&&o.name&&o.cid!==me.id&&!on.has(o.name)&&o.name!==myN).reverse().slice(0,40);
-  if(lf.length){const h2=el('b','👥 Joined before ('+lf.length+')');h2.style.cssText='width:100%;font-size:13px;margin-top:6px;opacity:.85';ol.append(h2);
-   lf.forEach(o=>{const c=el('button','','');c.style.cssText='border:0;border-radius:14px;padding:4px 10px;font-size:12px;background:#0003;color:#fff;cursor:pointer;opacity:.8';c.textContent='⚪ '+o.name;
-    c.onclick=()=>{let e=o;if(!e.cid){const kc=contactByName(o.name);if(kc)e={...o,cid:kc.id,pic:kc.pic||o.pic,h:kc.handle||o.h}}roomProf(e,0,null)};ol.append(c)})}}catch(e){}}
+ ol.replaceChildren();ol.style.display='none'}
 // chat box + stickers + admin button
 const ROW=el('div','','ln');ROW.id='rtxrow';ROW.innerHTML='<button class="rb" id="rmic">🎤</button><button class="rb" id="rmsc">🎵</button><input id="rtx" placeholder="Message\u2026" maxlength="200" style="flex:1"><button class="rb" id="rstk">😀</button><button class="rb" id="rsm">\u27A4</button>';
 $('rlog').after(ROW);const SP=el('div','','');SP.id='rstp';ROW.after(SP);
@@ -1572,10 +1564,7 @@ function profileSheet(){if(!R)return;const h=el('div','','rshh'),L=lv(W.xp);
 function refreshRoom(){if(!R)return;if(host){Object.values(calls).forEach(c=>{try{c.close()}catch(e){}});calls={};$('raud').replaceChildren();push();toast('Refreshed ✓')}else{const c=code;leave();setTimeout(()=>{$('rcode').value=c;join()},400)}}
 const TAGS=['Gaming','Music','Punjabi','Chat','Shayari','Comedy','Study','Friends'];
 function roomMenu(){if(!R)return toast('Join a room first');
- const it=[['👤','My profile',profileSheet],['🛡','Room level',roomLevelInfo],['🔗','Share room link',shareRoom],['🔄','Refresh Chatroom',refreshRoom]];
- if(hh())it.push(['#','Change Tag',()=>sheet(null,TAGS.concat(['(none)']).map(t=>['#',t,()=>adm({a:'tag',v:t==='(none)'?'':t})]))]);
- if(!host)it.push(['🗑','Remove from my list',()=>{setLS('ak_joined',get('ak_joined',[]).filter(x=>x.code!==code));toast('Removed ✓');leave();if(on('inbox'))rInbox()}]);it.push(['❓','Help',()=>alert('Seat 1 = Host, Seat 2 = Co-host. Tap an empty seat to speak. 🎮 = games, sounds and stickers. Host / Co-host: ⚙️ Admin for theme, mute, kick, lock and more.')]);
- sheet(null,it)}
+ sheet(null,[['📋','Copy room code',()=>$('rcopy').click()]])}
 function actMenu(){if(!R)return;sheet(null,[['🖼','Stickers',()=>$('rstp').classList.add('on')],['🎵','Audio Emoji',()=>sheet(null,[['👏','Clap',()=>sendSfx('clap')],['🥁','Drum',()=>sendSfx('drum')],['🎺','Horn',()=>sendSfx('horn')],['😂','Laugh',()=>sendSfx('laugh')]])]])}
 const mb=el('button','⋮','rb');mb.id='rmore';mb.style.cssText='display:none;margin-left:auto;font-size:20px';mb.hidden=true;$('rtitle').after(mb);mb.onclick=roomMenu;
 
@@ -1635,8 +1624,8 @@ function rRooms(){
  const search=document.createElement('input');search.id='akRoomSearch';search.className='srch';search.placeholder='🔍 Search room name or code';search.style.margin='4px 12px 8px';rl.append(search);
  const filter=document.createElement('select');filter.id='akRoomFilter';filter.style.cssText='margin:0 12px 10px;padding:10px;border-radius:10px;background:var(--bub);border:0;color:var(--fg)';
  [['all','All rooms'],['public','Public rooms'],['private','Private rooms'],['created','Created by me'],['joined','Joined rooms']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;filter.append(o)});rl.append(filter);
- rl.append(row('➕','Create New','Create a public room; add a password to make it private',async()=>{const n=await prompt('Room name');if(n&&n.trim()){openRoom();AKR.make(n.trim().slice(0,30))}}));
- rl.append(row('🔑','Join with code','Join a room using its 6-character code',async()=>{const c=await prompt('Room code');if(c&&c.trim()){openRoom();AKR.join(c.trim().toUpperCase())}}));
+ rl.append(row('➕','Create New','',async()=>{const n=await prompt('Room name');if(n&&n.trim()){openRoom();AKR.make(n.trim().slice(0,30))}}));
+ rl.append(row('🔑','Join with code','',async()=>{const c=await prompt('Room code');if(c&&c.trim()){openRoom();AKR.join(c.trim().toUpperCase())}}));
  const results=el('div');results.id='akRoomResults';rl.append(results);
  const draw=()=>{
   results.replaceChildren();const q=search.value.trim().toLowerCase(),f=filter.value;
@@ -1651,7 +1640,7 @@ function rRooms(){
   if(!all.length){results.append(el('p','ਕੋਈ matching room ਨਹੀਂ ਮਿਲਿਆ। Room code ਨਾਲ ਵੀ Join ਕਰ ਸਕਦੇ ਹੋ।','mut'));return}
   all.forEach(r=>{
    const priv=!!r.pass||r.visibility==='private';
-   const sub=(r._source==='created'?'Created by you':'Joined')+' · '+(priv?'🔒 Private':'🌐 Public')+' · Code '+r.code+(r._source==='created'?' · 🛡 '+AKR.lv(r.xp):'');
+   const sub='Code '+r.code;
    const item=row(priv?'🔒':'🌐',r.name,sub,()=>{openRoom();r._source==='created'?AKR.open(r.code):AKR.join(r.code)});
    if(r._source==='created'){
     const more=el('button','⋮');more.style.cssText='font-size:22px;flex:none';more.onclick=e=>{e.stopPropagation();pop([
@@ -1663,7 +1652,7 @@ function rRooms(){
    }
    results.append(item);
   });
-  const note=el('p','Public/Private search here shows rooms already created or joined on this device. A worldwide public-room directory needs a shared online server.','mut');note.style.cssText='padding:8px 12px;line-height:1.4';results.append(note);
+
  };
  search.oninput=draw;filter.onchange=draw;draw();
 }

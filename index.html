@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0b3fc4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-07-ludo-v4";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-07-giftsheet-v6";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -2289,14 +2289,20 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-sha
 </style>
 <script>(function(){var i=document.getElementById('rname');if(i){i.maxLength=18;i.addEventListener('input',function(){if(i.value.length>18)i.value=i.value.slice(0,18)})}})();</script>
 <style id="ak-ludobox-css">
-#ak-ludobox{display:flex;gap:14px;padding:2px 6px 8px;background:transparent}
-#ak-ludobtn{flex:none;width:82px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px 5px;border-radius:14px;border:2px solid #ffe27a;background:linear-gradient(160deg,#ffe27a,#f5c400 55%,#c88a00);box-shadow:0 3px 10px #0007,inset 0 1px 0 #fff8;color:#3a2400;font-weight:800;font-size:12px}
-#ak-ludobtn:active{transform:scale(.94)}
-#ak-ludobtn svg{width:64px;height:64px;filter:drop-shadow(0 3px 3px #0006)}
+#ak-ludobox{display:flex;gap:10px;padding:0 8px 4px;background:transparent;align-items:center}
+#ak-ludobtn{flex:none;display:flex;flex-direction:row;align-items:center;gap:6px;padding:0 4px;border:0;background:none;box-shadow:none;color:#ffd75e;font-weight:800;font-size:12px}
+#ak-ludobtn:active{transform:scale(.92)}
+#ak-ludobtn svg{width:40px;height:40px;filter:drop-shadow(0 2px 3px #0008)}
 #ak-ludoov{display:none;position:fixed;inset:0;z-index:2147483000;background:#13286e}
 #ak-ludoov.on{display:block}
 #ak-ludoov iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#13286e}
 #ak-ludox{position:absolute;right:3px;top:calc(env(safe-area-inset-top,0px) + 1px);z-index:2;width:28px;height:28px;border-radius:50%;border:2px solid #ffe27a;background:#c0172b;color:#fff;font-size:13px;font-weight:800;line-height:1;box-shadow:0 2px 8px #0008}
+/* smaller gifts */
+#rgs{gap:6px!important;padding:4px 6px!important}
+#rgs button{width:62px!important;min-width:62px!important;padding:1px!important}
+#rgs button img{width:42px!important;height:42px!important}
+#rgs button small{font-size:9px!important}
+#rgs button span{font-size:11px!important;max-width:62px!important}
 </style>
 <script>
 (function(){
@@ -2304,8 +2310,8 @@ var SRC="PCFkb2N0eXBlIGh0bWw+CjxodG1sIGxhbmc9ImVuIj48aGVhZD48bWV0YSBjaGFyc2V0PSJ
 var rgs=document.getElementById('rgs');if(!rgs)return;
 var box=document.createElement('div');box.id='ak-ludobox';
 var btn=document.createElement('button');btn.type='button';btn.id='ak-ludobtn';
-btn.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-10 32 32)"><rect x="8" y="8" width="48" height="48" rx="10" fill="#d81b2f" stroke="#7d0a18" stroke-width="2.5"/><rect x="11" y="11" width="42" height="20" rx="8" fill="#fff" opacity=".18"/><g fill="#fff"><circle cx="20" cy="20" r="4.2"/><circle cx="44" cy="20" r="4.2"/><circle cx="32" cy="32" r="4.2"/><circle cx="20" cy="44" r="4.2"/><circle cx="44" cy="44" r="4.2"/></g></g></svg><span>Ludo</span>';
-box.appendChild(btn);rgs.after(box);
+btn.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="akg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a6"/><stop offset=".5" stop-color="#f5c400"/><stop offset="1" stop-color="#c47d00"/></linearGradient></defs><g transform="rotate(-10 32 32)"><rect x="8" y="8" width="48" height="48" rx="11" fill="url(#akg)" stroke="#8a5600" stroke-width="2.5"/><rect x="11" y="11" width="42" height="18" rx="8" fill="#fff" opacity=".28"/><circle cx="20" cy="20" r="4.6" fill="#e0182d"/><circle cx="44" cy="20" r="4.6" fill="#1c6fe0"/><circle cx="32" cy="32" r="4.6" fill="#8a3ffc"/><circle cx="20" cy="44" r="4.6" fill="#17a94a"/><circle cx="44" cy="44" r="4.6" fill="#ff7a00"/></g></svg><span>Ludo</span>';
+box.appendChild(btn);rgs.style.display='none';var row=document.getElementById('rtxrow');if(row)row.before(box);else rgs.after(box);window.__akBox=box;
 var ov=document.createElement('div');ov.id='ak-ludoov';
 var fr=document.createElement('iframe');fr.title='Ludo';fr.setAttribute('allow','fullscreen');
 var x=document.createElement('button');x.type='button';x.id='ak-ludox';x.textContent='\u2715';x.setAttribute('aria-label','Close');
@@ -2314,6 +2320,82 @@ var url=null;
 function html(){var bin=atob(SRC),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder('utf-8').decode(u)}
 btn.onclick=function(){try{if(!url)url=URL.createObjectURL(new Blob([html()],{type:'text/html'}));fr.src=url;ov.classList.add('on')}catch(e){alert('Ludo open ਨਹੀਂ ਹੋਈ')}};
 x.onclick=function(){ov.classList.remove('on');fr.src='about:blank'};
+})();
+</script>
+<style id="ak-giftsheet-css">
+#rmic{display:none!important}
+#ak-giftbtn{flex:none;width:58px;height:58px;padding:0;border:0;background:none;position:relative;animation:akpulse 1.8s ease-in-out infinite}
+#ak-giftbtn svg{width:100%;height:100%;animation:akhue 4s linear infinite;overflow:visible}
+#ak-giftbtn:active{transform:scale(.92)}
+#ak-giftbtn i{position:absolute;color:#fff;font-style:normal;font-size:12px;animation:aktw 1.4s ease-in-out infinite;text-shadow:0 0 6px #fff}
+#ak-giftbtn i:nth-of-type(1){left:2px;top:6px}
+#ak-giftbtn i:nth-of-type(2){right:0;top:18px;animation-delay:.5s}
+#ak-giftbtn i:nth-of-type(3){left:14px;bottom:2px;animation-delay:.9s}
+@keyframes akhue{from{filter:hue-rotate(0) drop-shadow(0 0 7px #ffd75e)}to{filter:hue-rotate(360deg) drop-shadow(0 0 7px #ffd75e)}}
+@keyframes akpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes aktw{0%,100%{opacity:.1;transform:scale(.5)}50%{opacity:1;transform:scale(1.2)}}
+#ak-gs{display:none;position:fixed;inset:0;z-index:2147482000;background:#0009;align-items:flex-end}
+#ak-gs.on{display:flex}
+#ak-gsp{width:100%;max-height:78vh;background:#161618;color:#fff;border-radius:18px 18px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px);font-family:system-ui,sans-serif}
+#ak-gsh{display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
+#ak-gslv{flex:none;width:40px;height:44px;display:grid;place-items:center;background:linear-gradient(160deg,#ffb36b,#c7561a);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);font-weight:800;font-size:14px;color:#fff}
+#ak-gsm{flex:1;min-width:0}
+#ak-gsb{height:7px;border-radius:5px;background:#000;overflow:hidden;border:1px solid #333}
+#ak-gsb b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd75e,#ff9d2e);border-radius:5px;transition:width .4s}
+#ak-gst{font-size:12px;color:#d9a35a;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ak-gsc{flex:none;display:flex;align-items:center;gap:6px;font-size:20px;font-weight:800;background:#000;padding:8px 12px;border-radius:12px}
+#ak-gsg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 10px 10px;overflow-y:auto;min-height:130px}
+#ak-gsg button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;border:0;border-radius:12px;background:transparent;color:#fff;min-width:0}
+#ak-gsg button.sel{background:#fff;color:#111}
+#ak-gsg img{width:50px;height:50px;object-fit:contain}
+#ak-gsg small{font-size:10px;opacity:.7;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ak-gsg span{font-size:13px;font-weight:700}
+#ak-gsf{display:flex;gap:8px;align-items:center;padding:10px;background:#0f0f10}
+#ak-gsf select{height:42px;border-radius:10px;border:0;background:#000;color:#fff;font-size:15px;padding:0 10px;min-width:0}
+#ak-gsu{flex:1}
+#ak-gss{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:#a21fe0;color:#fff;font-size:20px}
+#ak-gss:active{transform:scale(.9)}
+</style>
+<script>
+(function(){
+var box=window.__akBox,rgs=document.getElementById('rgs'),rto=document.getElementById('rto');if(!box||!rgs||!rto)return;
+var btn=document.createElement('button');btn.type='button';btn.id='ak-giftbtn';btn.setAttribute('aria-label','Gifts');
+btn.innerHTML='<svg viewBox="0 0 64 64"><defs><linearGradient id="akgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5d8f"/><stop offset="1" stop-color="#c2185b"/></linearGradient><linearGradient id="akgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset="1" stop-color="#f0a800"/></linearGradient></defs><rect x="9" y="26" width="46" height="30" rx="5" fill="url(#akgb)"/><rect x="6" y="18" width="52" height="12" rx="4" fill="#ff7aa8"/><rect x="27" y="18" width="10" height="38" fill="url(#akgr)"/><path d="M32 18C24 6 12 8 16 16c2 4 10 3 16 2zM32 18C40 6 52 8 48 16c-2 4-10 3-16 2z" fill="url(#akgr)" stroke="#c98a00" stroke-width="1.2"/><rect x="11" y="28" width="6" height="26" rx="3" fill="#fff" opacity=".22"/></svg><i>\u2726</i><i>\u2726</i><i>\u2726</i>';
+box.prepend(btn);
+var gs=document.createElement('div');gs.id='ak-gs';
+gs.innerHTML='<div id="ak-gsp"><div id="ak-gsh"><div id="ak-gslv">1</div><div id="ak-gsm"><div id="ak-gsb"><b></b></div><div id="ak-gst"></div></div><div id="ak-gsc">\uD83E\uDE99 <span id="ak-gsco">0</span></div></div><div id="ak-gsg"></div><div id="ak-gsf"><select id="ak-gsu"><option value="">Choose a user</option></select><select id="ak-gsq"><option>x1</option><option>x5</option><option>x10</option><option>x20</option></select><button type="button" id="ak-gss" aria-label="Send">\u27A4</button></div></div>';
+document.body.appendChild(gs);
+var g=gs.querySelector('#ak-gsg'),sel=-1,tm=null;
+function $$(i){return gs.querySelector(i)}
+function build(){g.replaceChildren();sel=-1;[].slice.call(rgs.querySelectorAll('button')).forEach(function(b,i){var im=b.querySelector('img'),t=document.createElement('button');t.type='button';
+ var price=((b.querySelector('span')||{}).textContent||'').replace(/\D/g,'')||'0';
+ var h=document.createElement(im?'img':'b');if(im){h.src=im.src;h.alt=''}else h.textContent=b.textContent.slice(0,2);
+ var n=document.createElement('small');n.textContent=b.title||'';var p=document.createElement('span');p.textContent='\uD83E\uDE99 '+price;
+ t.append(h,n,p);t.onclick=function(){sel=i;[].forEach.call(g.children,function(c){c.classList.remove('sel')});t.classList.add('sel')};t.dataset.p=price;g.append(t)})}
+function users(){var u=$$('#ak-gsu'),old=u.value;u.replaceChildren();var o=document.createElement('option');o.value='';o.textContent='Choose a user';u.append(o);
+ [].forEach.call(rto.options,function(x){var y=document.createElement('option');y.value=x.value;y.textContent=x.textContent;u.append(y)});
+ if(old&&[].some.call(u.options,function(x){return x.value===old}))u.value=old}
+function lvInfo(xp){var W=window.AKR&&AKR.ulv;if(!W)return null;var n=AKR.ulv(xp),lo=0,hi=Math.max(xp,1);
+ while(AKR.ulv(hi)<n&&hi<1e9)hi*=2;lo=0;var a=0,b=xp;while(a<b){var m=(a+b)>>1;if(AKR.ulv(m)>=n)b=m;else a=m+1}var start=a;
+ var up=Math.max(xp+1,1),c=0;while(AKR.ulv(up)<=n&&c<40){up*=2;c++}
+ if(AKR.ulv(up)<=n)return{n:n,cur:1,need:1,max:true};
+ var x=Math.max(xp+1,1),y=up;while(x<y){var m2=(x+y)>>1;if(AKR.ulv(m2)>n)y=m2;else x=m2+1}
+ return{n:n,cur:xp-start,need:x-start}}
+function paint(){try{var w=AKR.wallet(),xp=+w.xp||0;$$('#ak-gsco').textContent=(+w.c||0).toLocaleString();var i=lvInfo(xp);if(i){$$('#ak-gslv').textContent=i.n;
+ $$('#ak-gsb b').style.width=Math.min(100,Math.max(2,i.cur/i.need*100))+'%';
+ $$('#ak-gst').textContent=i.max?('Lv '+i.n+' \u00B7 MAX'):(i.cur.toLocaleString()+' / '+i.need.toLocaleString()+' Pts \u00B7 Lv '+(i.n+1)+' ਤੱਕ')}}catch(e){}}
+function open(){build();users();paint();gs.classList.add('on');tm=setInterval(function(){users();paint()},900)}
+function close(){gs.classList.remove('on');clearInterval(tm)}
+btn.onclick=open;
+gs.addEventListener('click',function(e){if(e.target===gs)close()});
+$$('#ak-gss').onclick=function(){
+ if(sel<0)return alert('ਪਹਿਲਾਂ gift ਚੁਣੋ');
+ var to=$$('#ak-gsu').value;if(!to)return alert('ਪਹਿਲਾਂ user ਚੁਣੋ');
+ var q=parseInt($$('#ak-gsq').value.slice(1),10)||1,price=+g.children[sel].dataset.p||0,coins=+(AKR.wallet().c)||0;
+ if(price*q>coins)return alert('Coins ਘੱਟ ਹਨ');
+ var b=rgs.querySelectorAll('button')[sel],k=0;
+ (function go(){if(k>=q||!b)return;k++;rto.value=to;b.click();setTimeout(go,350)})();
+};
 })();
 </script>
 </body>

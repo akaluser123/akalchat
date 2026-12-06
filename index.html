@@ -605,7 +605,8 @@ function stat(){if(!cur||!contacts[cur])return;const k=contacts[cur];$('cname').
 const urls={};
 async function getUrl(k){if(urls[k])return urls[k];const r=await dbGet('media',k);return r?(urls[k]=BLOBOK===false&&r.blob.size<=25e6?await toData(r.blob):URL.createObjectURL(r.blob)):null}
 function body(b,x){
- if(x.t==='text'){if(/^(?:\p{Extended_Pictographic}[\ufe0f\u200d]*){1,3}$/u.test(x.x.trim()))b.classList.add('big');b.textContent=x.x}
+ if(x.t==='text'&&/#join=[A-Za-z0-9]{6}/.test(x.x||'')){b.classList.add('rjoin');b.textContent='🎙️ '+(String(x.x).split('\n')[0].replace(/^🎙️\s*/,'').replace(/https?:\/\/\S+/,'').trim()||'Chatroom')+'  ·  Tap to join'}
+ else if(x.t==='text'){if(/^(?:\p{Extended_Pictographic}[\ufe0f\u200d]*){1,3}$/u.test(x.x.trim()))b.classList.add('big');b.textContent=x.x}
  else if(x.t==='img'){
   if(x.once){b.classList.add('once');b.textContent=x.m==='me'?'📷 Photo · sent':x.op?'📷 Opened':'📷 Tap to view'}
   else{b.classList.add('media');const im=document.createElement('img');getUrl(x.mk).then(u=>{if(u)im.src=u});b.append(im)}
@@ -617,7 +618,7 @@ function tapBind(b,x){
  b.ontouchstart=()=>{pt=setTimeout(()=>msgMenu(x),550)};b.ontouchend=b.ontouchmove=b.ontouchcancel=()=>clearTimeout(pt);
  b.oncontextmenu=e=>{e.preventDefault();msgMenu(x)};
 }
-function single(x){if(x.t!=='img')return;if(x.once){if(x.m==='them'&&!x.op)viewOnce(x)}else viewImg(x)}
+function single(x){if(x.t==='text'){const m=String(x.x||'').match(/#join=([A-Za-z0-9]{6})/);if(m&&typeof AKR!=='undefined'){$('roomb').click();AKR.join(m[1].toUpperCase())}return}if(x.t!=='img')return;if(x.once){if(x.m==='them'&&!x.op)viewOnce(x)}else viewImg(x)}
 function rChat(){
  if(!cur||!contacts[cur])return;
  const k=contacts[cur],m=$('msgs'),a=chat(cur);m.innerHTML='';let prev=0;
@@ -1487,7 +1488,8 @@ const lvb=el('button','↩','rb');lvb.setAttribute('aria-label','Leave room');lv
 
 const inv=el('button','👤➕','rb');inv.setAttribute('aria-label','Invite friends');inv.style.cssText='display:none;margin-left:6px;font-size:15px;padding:8px 10px';
 $('rx').parentElement.append(inv);
-function roomLink(){const u=location.href.split('#')[0]+'#join='+code;return {u,t:'Join my Akal Chat room "'+(R?R.name:'')+'" — code '+code+'\n'+u}}
+function roomSlug(){return String(R&&R.name||'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30)||'room'}
+function roomLink(){const u=location.href.split('#')[0]+'#join='+code+'-'+roomSlug();return {u,t:'🎙️ '+(R?R.name:'Room')+'\n'+u}}
 function inviteSend(id,btn){
  if(!id||!code)return;const L=roomLink().t,mid=uid(),c=conns[id];let sent=false;
  if(c&&c.open){try{c.send({t:'msg',id:mid,x:L});sent=true}catch(x){}}
@@ -1608,7 +1610,7 @@ const needF=n=>700+150*n,COL=[['#ffd54f','#ff8f00'],['#ce93d8','#7b1fa2'],['#ef5
 const CH=el('div','','');CH.id='rchest';CH.innerHTML='<div class="cbx">🎁</div><div class="cbar"><i></i></div><small></small>';$('rm').append(CH);CH.onclick=()=>toast(CH.querySelector('small').textContent);
 function chestDraw(){const n=R.cb||0,c=COL[Math.min(4,Math.floor(n/10))],nd=needF(n);CH.querySelector('.cbx').style.background='linear-gradient(135deg,'+c[0]+','+c[1]+')';const i=CH.querySelector('i');i.style.width=Math.min(100,(R.cc||0)/nd*100)+'%';i.style.background=c[0];CH.querySelector('small').textContent='Box '+(n+1)+' · '+(R.cc||0)+'/'+nd}
 function chestAdd(n){R.cc=(R.cc||0)+n;while(R.cc>=needF(R.cb||0)){R.cc-=needF(R.cb||0);R.cb=(R.cb||0)+1;const rw=Math.min(300,25+5*R.cb);Object.values(R.m).forEach(m=>{if(m.conn&&m.conn.open)m.conn.send({t:'chest',c:rw})});W.c+=rw;saveW();say('🎁 Box '+R.cb+' opened! Everyone gets '+rw+' coins'+(R.cb%10===0?' — new box colour next!':''))}editR(code,{cb:R.cb,cc:R.cc})}
-function shareRoom(){if(!code)return;const u=location.href.split('#')[0]+'#join='+code,t='Join my Akal Chat room "'+(R?R.name:'')+'" — code '+code;if(navigator.share)navigator.share({text:t,url:u}).catch(()=>{});else navigator.clipboard.writeText(t+'\n'+u).then(()=>toast('Link copied ✓'),()=>prompt('',u))}
+function shareRoom(){if(!code)return;const L=roomLink();if(navigator.share)navigator.share({text:'🎙️ '+(R?R.name:'Room'),url:L.u}).catch(()=>{});else navigator.clipboard.writeText(L.t).then(()=>toast('Link copied ✓'),()=>prompt('',L.u))}
 setTimeout(()=>{const m=location.hash.match(/^#join=([A-Za-z0-9]{6})/);if(m&&typeof sess!=='undefined'&&sess&&!P){$('roomb').click();AKR.join(m[1].toUpperCase())}},1500);
 const busy=()=>{if(P){alert('ਪਹਿਲਾਂ ਮੌਜੂਦਾ room ਛੱਡੋ');return true}return false};
 window.AKR={mine:mineL,edit:editR,lv:rlv,ulv:lv,wallet:()=>{daily();return W},del:c=>{akUnpublishRoom(c);setLS('ak_rooms',mineL().filter(r=>r.code!==c))},

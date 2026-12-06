@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0b3fc4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-06a";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-05i";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -62,8 +62,8 @@
 
 <script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
 <script>if(!window.Peer)document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
 <style>
 :root{--bg:#fff;--fg:#000;--mut:#737373;--bub:#efefef;--line:#e6e6e6;--card:#f5f5f5;--ac:#a21fe0}
 [data-theme=dark]{--bg:#000;--fg:#fff;--mut:#a8a8a8;--bub:#262626;--line:#2a2a2a;--card:#161616}
@@ -1072,6 +1072,32 @@ const LVT=(()=>{const t=[0,0];for(let n=1;n<LVCAP;n++)t.push(t[n]+lvCost(n));ret
 const lv=x=>{x=+x||0;let n=1;while(n<LVCAP&&x>=LVT[n+1])n++;return n};
 const lvInfo=x=>{x=+x||0;const n=lv(x);return n>=LVCAP?{n,cur:x-LVT[n],need:0}:{n,cur:x-LVT[n],need:LVT[n+1]-LVT[n]}};
 let P=null,host=false,hc=null,R=null,mic=null,calls={},myId='',code='';let rec=null,noHand=false,recWin=0;
+let lkRoom=null,lkStarting=null,lkRoomCode='';
+const LK_API='https://akalchat-server.onrender.com';
+async function lkStart(roomCode){
+ if(lkRoom&&lkRoomCode===roomCode)return true;
+ if(lkStarting)return lkStarting;
+ if(!window.LivekitClient||!window.akAuth||!akAuth.currentUser){toast('LiveKit ਲਈ Email/Password login ਕਰੋ — ਹੁਣ PeerJS fallback ਵਰਤਿਆ ਜਾ ਰਿਹਾ ਹੈ');return false}
+ lkStarting=(async()=>{let room=null;try{
+  const idToken=await akAuth.currentUser.getIdToken();
+  const resp=await fetch(LK_API+'/api/livekit/token',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({roomName:'akalchat_'+roomCode})});
+  if(!resp.ok)throw new Error('Token server '+resp.status);
+  const data=await resp.json();if(!data.token||!data.serverUrl)throw new Error('Token response incomplete');
+  room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
+  room.on(LivekitClient.RoomEvent.TrackSubscribed,(track)=>{if(track.kind===LivekitClient.Track.Kind.Audio){const el=track.attach();el.autoplay=true;el.playsInline=true;$('raud').append(el);el.play().catch(()=>toast('Audio ਸੁਣਨ ਲਈ screen ਤੇ tap ਕਰੋ'))}});
+  room.on(LivekitClient.RoomEvent.TrackUnsubscribed,(track)=>{track.detach().forEach(e=>e.remove())});
+  room.on(LivekitClient.RoomEvent.Disconnected,()=>{if(lkRoom===room){lkRoom=null;lkRoomCode='';toast('LiveKit disconnect — room ਮੁੜ connect ਕਰੋ')}});
+  await room.connect(data.serverUrl,data.token);
+  if(!R||code!==roomCode){await room.disconnect();return false}
+  lkRoom=room;lkRoomCode=roomCode;
+  Object.values(calls).forEach(c=>{try{c.close()}catch(e){}});calls={};
+  if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}
+  await lkSyncMic();toast('LiveKit voice connected ✓');return true;
+ }catch(e){try{if(room)await room.disconnect()}catch(_){}console.warn('LiveKit connection:',e);toast('LiveKit ਨਹੀਂ ਜੁੜਿਆ — PeerJS fallback ਚੱਲੇਗਾ');return false}
+ })();
+ try{return await lkStarting}finally{lkStarting=null}
+}
+async function lkSyncMic(){if(!lkRoom||!R||!R.m[myId])return;const enabled=R.m[myId].seat>=0&&!(R.mu&&R.mu[myId]);try{await lkRoom.localParticipant.setMicrophoneEnabled(!!enabled)}catch(e){console.warn('LiveKit mic:',e);toast('LiveKit mic permission check ਕਰੋ')}}
 const el=(t,txt,c)=>{const e=document.createElement(t);e.textContent=txt||'';if(c)e.className=c;return e};
 const DAY3=2592e5;
 const HUES=['#ff8a65','#4dd0e1','#ba68c8','#81c784','#ffd54f','#7986cb','#f06292','#4fc3f7'];
@@ -1110,14 +1136,14 @@ const clean=v=>String(v||'').slice(0,30);
 const rkey=()=>{let k=get('ak_rkey',null);if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);setLS('ak_rkey',k)}return k};
 const who=()=>({k:rkey(),cid:me.id,name:clean(me.name)||'User',xp:W.xp,h:clean(me.handle),s:W.sent||0,r:W.recv||0,pic:me.rt||''});
 function lobby(){daily();const r=mineL()[0];if(r&&!$('rname').value)$('rname').value=r.name;$('rmine').textContent='🪙 '+W.c+' coins · User Lv '+lv(W.xp)+' · ਰੋਜ਼ 1000 ਮੁਫ਼ਤ coins'}
-function leave(){rec=null;noHand=false;recWin=0;keepAlive(false);stopMusic();lkLeave();const p=P;P=null;if(p)p.destroy();if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;micTry=false;calls={};meters={};Object.keys(auds).forEach(k=>delete auds[k]);R=null;hc=null;$('raud').replaceChildren();$('rlog').replaceChildren();$('rin').style.display='none';$('rlobby').style.display='';$('rtitle').textContent='🎙️ Voice Room';lobby()}
+function leave(){rec=null;noHand=false;recWin=0;keepAlive(false);stopMusic();if(lkRoom){try{lkRoom.disconnect()}catch(e){}lkRoom=null;lkRoomCode=''}lkStarting=null;const p=P;P=null;if(p)p.destroy();if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;micTry=false;calls={};meters={};Object.keys(auds).forEach(k=>delete auds[k]);R=null;hc=null;$('raud').replaceChildren();$('rlog').replaceChildren();$('rin').style.display='none';$('rlobby').style.display='';$('rtitle').textContent='🎙️ Voice Room';lobby()}
 function enter(){keepAlive(true);$('rlobby').style.display='none';$('rin').style.display='flex';setTimeout(()=>{const p=P;setTimeout(()=>{if(p&&P===p&&!R)fail('Connect ਨਹੀਂ ਹੋਇਆ। File ਨੂੰ preview ਵਿੱਚ ਨਹੀਂ, https link ਤੋਂ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ ਅਤੇ internet check ਕਰੋ।')},15000)},0)}
 function fail(m){alert(m);leave()}
 function create(){
  const name=clean($('rname').value.trim());if(!name)return alert('Room ਦਾ ਨਾਮ ਪਾਓ');if(!window.Peer)return alert('Internet ਚਾਹੀਦਾ ਹੈ');
  let s=mineL().find(r=>r.name===name);if(!s){s={name,code:Math.random().toString(36).slice(2,8).toUpperCase(),xp:0,visibility:'public'};setLS('ak_rooms',[...mineL(),s])}if(!s.visibility)s.visibility=s.pass?'private':'public';akPublishRoom(s);pw=s.pass||'';
  host=true;code=s.code;const p=P=new Peer('akroom-'+code,{config:iceCfg()});enter();$('rinfo').textContent='Connecting…';
- p.on('open',id=>{if(P!==p)return;myId=id;R={name,xp:s.xp,th:s.th||0,cb:s.cb||0,cc:s.cc||0,tag:s.tag||'',ban:s.ban||[],co:'',ad:[],lk:[],mu:{},m:{[id]:{...who(),seat:0,got:0,conn:null}}};oldChat().forEach(o=>log(o.x,o.ts));push();takeMic()});
+ p.on('open',id=>{if(P!==p)return;myId=id;R={name,xp:s.xp,th:s.th||0,cb:s.cb||0,cc:s.cc||0,tag:s.tag||'',ban:s.ban||[],co:'',ad:[],lk:[],mu:{},m:{[id]:{...who(),seat:0,got:0,conn:null}}};oldChat().forEach(o=>log(o.x,o.ts));push();lkStart(code).then(ok=>{if(!ok)takeMic()})});
  p.on('connection',c=>{
   c.on('data',d=>{if(P===p&&d)hostGot(c,d)});
   c.on('close',()=>{if(P===p&&R&&R.m[c.peer]){const nm=R.m[c.peer].name;delete R.m[c.peer];if(R.co===c.peer)R.co='';if(mix||true)say(nm+' left 👋');push()}})});
@@ -1128,7 +1154,7 @@ function join(rj){
  host=false;code=c;const p=P=new Peer({config:iceCfg()});enter();$('rinfo').textContent='Connecting…';
  p.on('open',id=>{if(P!==p)return;myId=id;hc=p.connect('akroom-'+c,{reliable:true});
   hc.on('open',()=>hc.send({t:'join',...who(),po:rj?rj.po:undefined}));let saved=false;
-  hc.on('data',d=>{if(P!==p||!d)return;if(d.t==='state'){R=d.r;if(rec){rec.done=true;rec=null}if(!saved){saved=true;setLS('ak_joined',[{code:c,name:clean(R.name)},...get('ak_joined',[]).filter(r=>r.code!==c)].slice(0,20))}draw();mesh()}else if(d.t==='locked'){prompt('🔒 Room password').then(x=>{if(x===null)leave();else hc.send({t:'join',...who(),po:rj?rj.po:undefined,pass:x})})}else if(d.t==='log')log(d.x,+d.ts||0);else if(d.t==='clr')$('rlog').replaceChildren();else if(d.t==='chest'){W.c+=(+d.c||0);saveW();toast('🎁 Box opened! +'+d.c+' coins')}else if(d.t==='rcv'){W.recv=(W.recv||0)+(+d.n||0);saveW()}else if(d.t==='sfx')sfx(d.k);else if(d.t==='banned')fail('Tuhanu is room ton block kita gaya hai');else if(d.t==='kick')fail('Host ne tuhanu room ton kadh ditta');else if(d.t==='paid'){hist('Gift ਭੇਜਿਆ · -'+d.n+' coins');W.c-=d.n;W.xp+=d.n;W.sent=(W.sent||0)+d.n;saveW();hc.send({t:'me',...who()})}else if(d.t==='bye')noHand=true;else if(d.t==='full')fail('Room ਭਰਿਆ ਹੋਇਆ ਹੈ')});
+  hc.on('data',d=>{if(P!==p||!d)return;if(d.t==='state'){R=d.r;if(rec){rec.done=true;rec=null}if(!saved){saved=true;setLS('ak_joined',[{code:c,name:clean(R.name)},...get('ak_joined',[]).filter(r=>r.code!==c)].slice(0,20))}draw();if(!lkRoom&&!lkStarting)lkStart(c).then(ok=>{if(!ok)mesh()});else if(lkRoom)lkSyncMic();mesh()}else if(d.t==='locked'){prompt('🔒 Room password').then(x=>{if(x===null)leave();else hc.send({t:'join',...who(),po:rj?rj.po:undefined,pass:x})})}else if(d.t==='log')log(d.x,+d.ts||0);else if(d.t==='clr')$('rlog').replaceChildren();else if(d.t==='chest'){W.c+=(+d.c||0);saveW();toast('🎁 Box opened! +'+d.c+' coins')}else if(d.t==='rcv'){W.recv=(W.recv||0)+(+d.n||0);saveW()}else if(d.t==='sfx')sfx(d.k);else if(d.t==='banned')fail('Tuhanu is room ton block kita gaya hai');else if(d.t==='kick')fail('Host ne tuhanu room ton kadh ditta');else if(d.t==='paid'){hist('Gift ਭੇਜਿਆ · -'+d.n+' coins');W.c-=d.n;W.xp+=d.n;W.sent=(W.sent||0)+d.n;saveW();hc.send({t:'me',...who()})}else if(d.t==='bye')noHand=true;else if(d.t==='full')fail('Room ਭਰਿਆ ਹੋਇਆ ਹੈ')});
   hc.on('close',()=>{if(P===p)handover(p)})});
  wireCalls(p);keepOn(p);p.on('error',e=>{if(P!==p)return;if(rj&&rec&&!rec.done){if(rec.hosting||!String(e.message||'').includes('akroom-'))return;if(Date.now()<rec.until)setTimeout(()=>{if(P===p&&rec&&!rec.done&&!rec.hosting)join(rj)},3000);return}if(R){if(e.type!=='peer-unavailable')netErr(p,e);return}fail(e.type==='peer-unavailable'?'Room ਨਹੀਂ ਮਿਲਿਆ (host online ਹੋਣਾ ਚਾਹੀਦਾ)':'Error: '+e.type)});
 }
@@ -1155,47 +1181,6 @@ function view(){return{sn:host?Object.values(seenAll()).slice(-100).map(o=>({nam
 function push(){const r=view();Object.values(R.m).forEach(m=>{if(m.conn&&m.conn.open)m.conn.send({t:'state',r})});draw();mesh()}
 const act=o=>{if(!R)return;if(!host){if(hc&&hc.open)hc.send(o);return}if(o.t==='seat')sit(myId,o.n);else gift(myId,o.to,o.g,o.bal);push()};
 let micP=null,micTry=false;
-// LiveKit carries room audio; PeerJS remains the room-state/signalling fallback.
-let lkRoom=null,lkConnecting=null,lkFailed=false,lkLocalTrack=null;
-const LK_API='https://akalchat-server.onrender.com';
-function lkRemoveTrack(track){try{track.detach().forEach(x=>x.remove())}catch(e){}}
-function lkLeave(){lkFailed=false;lkConnecting=null;lkLocalTrack=null;if(lkRoom){try{lkRoom.disconnect()}catch(e){}lkRoom=null}}
-async function lkConnect(){
- if(lkRoom&&lkRoom.state==='connected')return lkRoom;
- if(lkConnecting)return lkConnecting;
- if(lkFailed)return null;
- lkConnecting=(async()=>{
-  try{
-   if(!window.LivekitClient||!window.LivekitClient.Room)throw new Error('LiveKit SDK load nahi hoya');
-   if(!akAuth||!akAuth.currentUser)throw new Error('Voice room layi account login zaroori hai');
-   const idToken=await akAuth.currentUser.getIdToken();
-   const response=await fetch(LK_API+'/api/livekit/token',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({roomName:'ak-'+code})});
-   if(!response.ok)throw new Error('LiveKit token server error ('+response.status+')');
-   const data=await response.json();if(!data.token||!data.serverUrl)throw new Error('LiveKit token response incomplete');
-   const room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
-   room.on(LivekitClient.RoomEvent.TrackSubscribed,(track,publication,participant)=>{
-    if(track.kind===LivekitClient.Track.Kind.Audio){const a=track.attach();a.autoplay=true;a.playsInline=true;a.setAttribute('playsinline','');$('raud').append(a);a.play().catch(()=>toast('🔊 ਆਵਾਜ਼ ਲਈ screen ਤੇ tap ਕਰੋ'));try{watch(participant.identity,track.mediaStreamTrack?new MediaStream([track.mediaStreamTrack]):null)}catch(e){}}
-   });
-   room.on(LivekitClient.RoomEvent.TrackUnsubscribed,(track)=>lkRemoveTrack(track));
-   room.on(LivekitClient.RoomEvent.Disconnected,()=>{if(lkRoom===room){lkRoom=null;lkLocalTrack=null;toast('LiveKit reconnect ਦੀ ਲੋੜ ਹੈ')}});
-   await room.connect(data.serverUrl,data.token);
-   if(P===null){room.disconnect();return null}
-   lkRoom=room;toast('Live audio connected ✓');
-   if(mic&&R&&R.m[myId]&&R.m[myId].seat>=0&&!(R.mu&&R.mu[myId]))await lkPublishMic(mic);
-   return room;
-  }catch(e){lkFailed=true;console.warn('LiveKit room audio:',e);toast('LiveKit connect ਨਹੀਂ ਹੋਇਆ — temporary PeerJS audio ਵਰਤੀ ਜਾਵੇਗੀ');return null}
-  finally{lkConnecting=null}
- })();return lkConnecting;
-}
-async function lkPublishMic(stream){
- if(!lkRoom||!stream||!R||!R.m[myId]||R.m[myId].seat<0||(R.mu&&R.mu[myId]))return;
- const track=stream.getAudioTracks()[0];if(!track)return;
- if(lkLocalTrack===track)return;
- try{if(lkLocalTrack){const pub=lkRoom.localParticipant.getTrackPublication(LivekitClient.Track.Source.Microphone);if(pub)await lkRoom.localParticipant.unpublishTrack(lkLocalTrack)}
-  await lkRoom.localParticipant.publishTrack(track,{name:'room-mic'});lkLocalTrack=track;
- }catch(e){console.warn('LiveKit mic publish:',e);toast('Mic LiveKit te publish nahi hoya')}
-}
-async function lkUnpublishMic(){if(!lkRoom||!lkLocalTrack)return;try{await lkRoom.localParticipant.unpublishTrack(lkLocalTrack)}catch(e){}lkLocalTrack=null}
 function takeMic(){if(mic)return Promise.resolve(true);if(micP)return micP;const p=P;micP=(async()=>{try{const s=await navigator.mediaDevices.getUserMedia(MICC);if(P!==p){s.getTracks().forEach(t=>t.stop());return false}mic=s;watch(myId,s);mesh();return true}catch(e){alert('Mic ਦੀ permission ਦਿਓ');return false}finally{micP=null}})();return micP}
 // music from the phone gallery, mixed with the mic
 let mix=null,mctx=null,song=null,pl=[],pi=0;
@@ -1212,15 +1197,9 @@ function playMusic(f){stopMusic(1);if(!R||!isAdm(myId))return toast('Only host /
  song=new Audio(URL.createObjectURL(f));const src=mctx.createMediaElementSource(song),g=mctx.createGain();g.gain.value=.7;src.connect(g);g.connect(out);g.connect(mctx.destination);
  mix=out.stream;swap(mix.getAudioTracks()[0]);const mine=song;song.onended=()=>{if(song===mine){if(pi+1<pl.length){pi++;playMusic(pl[pi])}else stopMusic()}};song.play().then(()=>{toast('🎵 '+f.name);musicUI()},()=>{toast('Could not play this file');stopMusic()})}
 // every seated member calls every other member with their mic
-function mesh(){if(!P||!R||!R.m[myId]||(rec&&!rec.done))return;if(R.m[myId].seat<0)micTry=false;else if(!mic&&!micTry){micTry=true;takeMic()}const on=!!(mic&&R.m[myId].seat>=0&&!(R.mu&&R.mu[myId]));
+function mesh(){if(!P||!R||!R.m[myId]||(rec&&!rec.done))return;if(lkRoom){Object.keys(calls).forEach(k=>{try{calls[k].close()}catch(e){}delete calls[k]});lkSyncMic();return}if(R.m[myId].seat<0)micTry=false;else if(!mic&&!micTry){micTry=true;takeMic()}const on=mic&&R.m[myId].seat>=0;
  if(mix&&(!on||(R.mu&&R.mu[myId])))stopMusic();
- if(mic&&!on){lkUnpublishMic();mic.getTracks().forEach(t=>t.stop());mic=null;lkLocalTrack=null}
- if(lkRoom&&lkRoom.state==='connected'){
-  Object.keys(calls).forEach(k=>{try{calls[k].close()}catch(e){}delete calls[k]});
-  if(on)lkPublishMic(mic);else lkUnpublishMic();return;
- }
- if(lkConnecting){Object.keys(calls).forEach(k=>{try{calls[k].close()}catch(e){}delete calls[k]});return}
- if(!lkFailed){lkConnect().then(room=>{if(room&&P&&R)mesh()});return}
+ if(mic&&!on){mic.getTracks().forEach(t=>t.stop());mic=null}
  Object.keys(calls).forEach(k=>{if(!on||!R.m[k]){calls[k].close();delete calls[k]}});
  if(on)Object.keys(R.m).forEach(k=>{if(k!==myId&&!calls[k])dial(k)})}
 function dial(k){let c;try{c=P.call(k,mix||mic,{sdpTransform:d=>d.replace('useinbandfec=1','useinbandfec=1;maxaveragebitrate=32000;stereo=0')})}catch(e){return}if(!c)return;c._t=Date.now();calls[k]=c;const drop=()=>{if(calls[k]===c)delete calls[k]};c.on('close',drop);c.on('error',drop)}
@@ -1234,7 +1213,7 @@ document.addEventListener('click',()=>$('raud').querySelectorAll('audio').forEac
 const auds={};let meters={};
 function watch(id,st){try{const ax=actx();if(!ax)return;const an=ax.createAnalyser();an.fftSize=256;ax.createMediaStreamSource(st).connect(an);meters[id]={an,buf:new Uint8Array(an.frequencyBinCount)}}catch(e){}}
 setInterval(()=>{if(!R)return;document.querySelectorAll('#rseats .seat[data-id]').forEach(b=>{const m=meters[b.dataset.id];let on=false;if(m){m.an.getByteFrequencyData(m.buf);let t=0;for(const v of m.buf)t+=v;on=t/m.buf.length>10;if(b.dataset.id===myId&&mic&&!mic.getAudioTracks()[0].enabled)on=false}b.classList.toggle('spk',on)})},250);
-function wireCalls(p){p.on('call',c=>{if(lkRoom&&lkRoom.state==='connected'){try{c.close()}catch(e){}return}c.answer();const id=c.peer;
+function wireCalls(p){p.on('call',c=>{c.answer();const id=c.peer;
  c.on('stream',s=>{if(auds[id]){try{auds[id].remove()}catch(e){}}const a=new Audio();a.autoplay=true;a.playsInline=true;a.setAttribute('playsinline','');a.srcObject=s;$('raud').append(a);auds[id]=a;watch(id,s);a.play().catch(()=>toast('🔊 ਆਵਾਜ਼ ਲਈ screen ਤੇ tap ਕਰੋ'))});
  c.on('close',()=>{if(auds[id]){try{auds[id].remove()}catch(e){}delete auds[id];delete meters[id]}});
  c.on('error',()=>{})})}
@@ -1376,7 +1355,7 @@ function adminMenu(){const it=[['🎨 Theme',themeMenu],['👥 Members',()=>setT
  ['🔇 Mute all',()=>adm({a:'muteall',v:1})],['🔊 Unmute all',()=>adm({a:'muteall',v:0})],['🧹 Clear chat',()=>adm({a:'clr'})]];
  if(hh()){it.push(['🚫 Blocked users',blockedMenu]);it.push(['🔒 Room password',async()=>{const p=await prompt('Password (empty = no lock)',pw||'');if(p!==null)adm({a:'pass',p})}]);}if(host){it.push(['🗑 Delete room',async()=>{if(await ask('Delete this room permanently?'))adm({a:'delete'})},1]);it.push(['\u274C Close room',async()=>{if(await ask('Close room for everyone?'))adm({a:'close'})},1])}
  pop(it)}
-function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').textContent+=(R.ev?' · 📅 '+R.ev:'')+(R.bt?' · ⚔ Battle till '+new Date(R.bt.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');$('rmore').style.display='';chestDraw();$('rm').style.background=(TH[R.th||0]||TH[0])[1];if(R.mu&&R.mu[myId]&&mic)mic.getAudioTracks()[0].enabled=false;
+function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').textContent+=(R.ev?' · 📅 '+R.ev:'')+(R.bt?' · ⚔ Battle till '+new Date(R.bt.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');$('rmore').style.display='';chestDraw();$('rm').style.background=(TH[R.th||0]||TH[0])[1];if(R.mu&&R.mu[myId]&&mic)mic.getAudioTracks()[0].enabled=false;if(lkRoom)lkSyncMic();
  const amA=isAdm(myId);
  for(let i=0;i<SEATS;i++){const ent=Object.entries(R.m).find(([k,x])=>x.seat===i),e=ent&&ent[1],id=ent&&ent[0],lk=(R.lk||[]).includes(i);
   const b=el('button','','seat'+(e?' full':'')),tag=i===0?'👑 Host':i===1?'\u2B50 Co-host':'';
@@ -1590,7 +1569,7 @@ const b=el('button','🎙️','ic');b.id='roomb';$('profb').before(b);b.onclick=
 $('rx').onclick=()=>{$('rm').classList.remove('on');if(P)toast('Room minimize hoya — chalda rahega. Bubble te tap karo.')};
 $('rmk').onclick=create;$('rjn').onclick=join;
 $('rsend').onclick=()=>{const to=$('rto').value,g=+$('rgift').value;if(!to)return alert('ਕੋਈ ਹੋਰ user ਨਹੀਂ');if(W.c<GIFTS[g][1])return alert('Coins ਘੱਟ ਹਨ');act({t:'gift',to,g,bal:W.c})};
-$('rmute').onclick=()=>{if(R&&R.mu&&R.mu[myId])return toast('Host ne mute kita hai');if(mic){const t=mic.getAudioTracks()[0];t.enabled=!t.enabled;if(lkRoom&&lkRoom.state==='connected'){if(t.enabled)lkPublishMic(mic);else lkUnpublishMic()}draw()}};
+$('rmute').onclick=()=>{if(R&&R.mu&&R.mu[myId])return toast('Host ne mute kita hai');if(lkRoom){const enabled=!!lkRoom.localParticipant.isMicrophoneEnabled;lkRoom.localParticipant.setMicrophoneEnabled(!enabled).then(()=>draw()).catch(()=>toast('Mic permission check ਕਰੋ'));return}if(mic){const t=mic.getAudioTracks()[0];t.enabled=!t.enabled;draw()}};
 $('rdown').onclick=()=>act({t:'seat',n:-1});
 $('rcopy').onclick=()=>navigator.clipboard.writeText(code).then(()=>toast('Copied ✓')).catch(()=>prompt('Code:',code));
 })();

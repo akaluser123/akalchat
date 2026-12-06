@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0b3fc4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-07-giftsheet-v6";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-07-ludo-side-v8";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -2289,10 +2289,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-sha
 </style>
 <script>(function(){var i=document.getElementById('rname');if(i){i.maxLength=18;i.addEventListener('input',function(){if(i.value.length>18)i.value=i.value.slice(0,18)})}})();</script>
 <style id="ak-ludobox-css">
-#ak-ludobox{display:flex;gap:10px;padding:0 8px 4px;background:transparent;align-items:center}
-#ak-ludobtn{flex:none;display:flex;flex-direction:row;align-items:center;gap:6px;padding:0 4px;border:0;background:none;box-shadow:none;color:#ffd75e;font-weight:800;font-size:12px}
+#ak-ludobox{display:flex;flex-direction:column;gap:4px;padding:2px 0 6px;background:transparent;align-items:center;justify-content:center}
+#ak-ludobtn{position:fixed;right:10px;top:calc(42% + 62px);z-index:65;flex:none;width:46px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:0;border:0;background:none;box-shadow:none;color:#ffd75e;font-weight:800;font-size:10px;line-height:1;text-shadow:0 1px 3px #000}
 #ak-ludobtn:active{transform:scale(.92)}
-#ak-ludobtn svg{width:40px;height:40px;filter:drop-shadow(0 2px 3px #0008)}
+#ak-ludobtn svg{display:block;width:46px;height:46px;filter:drop-shadow(0 2px 3px #0008)}
 #ak-ludoov{display:none;position:fixed;inset:0;z-index:2147483000;background:#13286e}
 #ak-ludoov.on{display:block}
 #ak-ludoov iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#13286e}
@@ -2311,7 +2311,7 @@ var rgs=document.getElementById('rgs');if(!rgs)return;
 var box=document.createElement('div');box.id='ak-ludobox';
 var btn=document.createElement('button');btn.type='button';btn.id='ak-ludobtn';
 btn.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="akg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a6"/><stop offset=".5" stop-color="#f5c400"/><stop offset="1" stop-color="#c47d00"/></linearGradient></defs><g transform="rotate(-10 32 32)"><rect x="8" y="8" width="48" height="48" rx="11" fill="url(#akg)" stroke="#8a5600" stroke-width="2.5"/><rect x="11" y="11" width="42" height="18" rx="8" fill="#fff" opacity=".28"/><circle cx="20" cy="20" r="4.6" fill="#e0182d"/><circle cx="44" cy="20" r="4.6" fill="#1c6fe0"/><circle cx="32" cy="32" r="4.6" fill="#8a3ffc"/><circle cx="20" cy="44" r="4.6" fill="#17a94a"/><circle cx="44" cy="44" r="4.6" fill="#ff7a00"/></g></svg><span>Ludo</span>';
-box.appendChild(btn);rgs.style.display='none';var row=document.getElementById('rtxrow');if(row)row.before(box);else rgs.after(box);window.__akBox=box;
+(document.getElementById('rin')||box).appendChild(btn);rgs.style.display='none';var row=document.getElementById('rtxrow');if(row)row.before(box);else rgs.after(box);window.__akBox=box;
 var ov=document.createElement('div');ov.id='ak-ludoov';
 var fr=document.createElement('iframe');fr.title='Ludo';fr.setAttribute('allow','fullscreen');
 var x=document.createElement('button');x.type='button';x.id='ak-ludox';x.textContent='\u2715';x.setAttribute('aria-label','Close');

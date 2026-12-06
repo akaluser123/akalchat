@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0b3fc4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-07-ludo-side-v10";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-07-ludo-side-v11";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -2289,7 +2289,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-sha
 </style>
 <script>(function(){var i=document.getElementById('rname');if(i){i.maxLength=18;i.addEventListener('input',function(){if(i.value.length>18)i.value=i.value.slice(0,18)})}})();</script>
 <style id="ak-ludobox-css">
-#ak-ludobox{display:flex;flex-direction:column;gap:4px;padding:2px 0 6px;background:transparent;align-items:center;justify-content:center}
+#ak-ludobox{display:flex;flex-direction:column;gap:4px;padding:2px 0 6px;background:transparent;align-items:flex-start;justify-content:flex-start}
 #ak-ludobtn{position:fixed;right:10px;top:calc(42% + 84px);z-index:65;flex:none;width:46px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:0;border:0;background:none;box-shadow:none;color:#ffd75e;font-weight:800;font-size:10px;line-height:1;text-shadow:0 1px 3px #000}
 #ak-ludobtn:active{transform:scale(.92)}
 #ak-ludobtn svg{display:block;width:46px;height:46px;filter:drop-shadow(0 2px 3px #0008)}
@@ -2324,7 +2324,7 @@ x.onclick=function(){ov.classList.remove('on');fr.src='about:blank'};
 </script>
 <style id="ak-giftsheet-css">
 #rmic{display:none!important}
-#ak-giftbtn{flex:none;width:58px;height:58px;padding:0;border:0;background:none;position:relative;animation:akpulse 1.8s ease-in-out infinite}
+#ak-giftbtn{flex:none;width:42px;height:42px;padding:0;border:0;background:none;position:relative;animation:akpulse 1.8s ease-in-out infinite}
 #ak-giftbtn svg{width:100%;height:100%;animation:akhue 4s linear infinite;overflow:visible}
 #ak-giftbtn:active{transform:scale(.92)}
 #ak-giftbtn i{position:absolute;color:#fff;font-style:normal;font-size:12px;animation:aktw 1.4s ease-in-out infinite;text-shadow:0 0 6px #fff}

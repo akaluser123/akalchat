@@ -137,7 +137,7 @@ select{padding:6px;border-radius:8px;background:var(--bg);border:1px solid var(-
 #callscr.voice #rv{opacity:0;height:1px;flex:0}#callscr.voice #lv{display:none}
 .fc{border-bottom:8px solid var(--card)}.fh{display:flex;align-items:center;gap:10px;padding:10px 12px}
 .fm img,.fm video{width:100%;max-height:75dvh;object-fit:contain;background:#000;display:block}
-.fcap{padding:8px 12px;white-space:pre-wrap;word-wrap:break-word}.fa{display:flex;gap:16px;padding:4px 12px 10px;align-items:center}
+.fcap{padding:8px 12px;white-space:pre-wrap;word-wrap:break-word}.fa{display:flex;gap:10px;padding:4px 12px 10px;align-items:center;flex-wrap:wrap}.fa button{padding:6px 8px;font-size:18px}
 .chips{display:flex;gap:8px;padding:0 12px 8px;flex:none}.chip{padding:8px 16px;border-radius:20px;background:var(--bub);font-size:15px}.chip.on{background:var(--ac);color:#fff}
 #rules{z-index:80}#rtxt h3{margin:14px 0 4px;font-size:16px}#rtxt p,#rtxt li{margin:3px 0}#rtxt ol,#rtxt ul{padding-left:20px;margin:4px 0}
 #pscr{flex:1;overflow:auto}#pcov{height:190px;position:relative;background:var(--ac)}
@@ -312,11 +312,13 @@ input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked::
 const CFG={GOOGLE_CLIENT_ID:'',EMAILJS_SERVICE:'',EMAILJS_TEMPLATE:'',EMAILJS_KEY:'',CONTACT:''};
 const FIREBASE_CONFIG={apiKey:'AIzaSyBaFiPvbrQ0VvJv4Os9vpuQQOJ3dGnWg7A',authDomain:'akalchat.firebaseapp.com',projectId:'akalchat',storageBucket:'akalchat.firebasestorage.app',messagingSenderId:'865182252758',appId:'1:865182252758:web:db9412bc5ebafdb3915377',measurementId:'G-HSCJLZCYMT'};
 let akFirebase=null,akAuth=null,akDb=null,akUser=null,akRoomsUnsub=null;
-try{if(window.firebase&&firebase.apps){if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);akFirebase=firebase;akAuth=firebase.auth();akDb=firebase.firestore();akAuth.onAuthStateChanged(u=>{akUser=u||null;document.documentElement.dataset.firebaseAuth=u?'on':'off';});}}catch(e){console.error('Firebase init:',e);}
+try{if(window.firebase&&firebase.apps){if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);akFirebase=firebase;akAuth=firebase.auth();akDb=firebase.firestore();akAuth.onAuthStateChanged(u=>{akUser=u||null;if(u)setTimeout(akCleanPrivate,2500);document.documentElement.dataset.firebaseAuth=u?'on':'off';});}}catch(e){console.error('Firebase init:',e);}
 const akCloudReady=()=>!!(akAuth&&akDb&&akUser);
 async function akSaveProfile(){if(!akCloudReady())return;try{await akDb.collection('users').doc(akUser.uid).set({uid:akUser.uid,email:akUser.email||'',name:$('lname')?.value?.trim()||akUser.displayName||((akUser.email||'').split('@')[0]),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}catch(e){console.warn('Profile sync:',e)}}
 async function akPublishRoom(room){if(!akCloudReady()||!room||!room.code)return;const visibility=(room.visibility||(room.pass?'private':'public'));if(visibility!=='public')return;try{await akDb.collection('publicRooms').doc(String(room.code)).set({code:String(room.code),name:String(room.name||'Room').slice(0,50),ownerUid:akUser.uid,visibility:'public',updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}catch(e){console.warn('Room publish:',e);toast('Cloud room save ਨਹੀਂ ਹੋਇਆ — Firestore Rules check ਕਰੋ')}}
-function akShowGlobalRooms(){if(!akCloudReady()){alert('Global Rooms ਲਈ ਪਹਿਲਾਂ Email/Password ਨਾਲ Login ਕਰੋ। Guest mode ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਲਈ ਹੈ।');return}let old=$('ak-cloud-rooms');if(old)old.remove();const box=document.createElement('div');box.id='ak-cloud-rooms';box.style.cssText='position:fixed;inset:0;z-index:100000;background:var(--bg);color:var(--fg);padding:14px;display:flex;flex-direction:column;gap:10px';const top=document.createElement('div');top.style.cssText='display:flex;align-items:center;gap:10px';const title=document.createElement('b');title.textContent='🌐 AKAL CHAT — Global Public Rooms';const close=document.createElement('button');close.textContent='✕';close.onclick=()=>{if(akRoomsUnsub){akRoomsUnsub();akRoomsUnsub=null}box.remove()};top.append(title,close);const list=document.createElement('div');list.style.cssText='overflow:auto;flex:1';const note=document.createElement('small');note.textContent='Public room directory. Live voice/chat connection still uses PeerJS; room host must be online.';box.append(top,note,list);document.body.append(box);list.textContent='Rooms ਲੋਡ ਹੋ ਰਹੇ ਹਨ…';if(akRoomsUnsub)akRoomsUnsub();akRoomsUnsub=akDb.collection('publicRooms').where('visibility','==','public').limit(50).onSnapshot(snap=>{list.replaceChildren();if(snap.empty){list.textContent='ਹਾਲੇ ਕੋਈ public room ਨਹੀਂ। Room ਬਣਾਉਣ ਤੋਂ ਬਾਅਦ ਉਹ ਇੱਥੇ ਆਵੇਗਾ।';return}snap.forEach(doc=>{const r=doc.data(),row=document.createElement('div');row.style.cssText='padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;gap:8px';const label=document.createElement('div');label.style.flex='1';const b=document.createElement('b');b.textContent='🎙️ '+(r.name||'Public Room');const sm=document.createElement('small');sm.textContent='Code: '+r.code;label.append(b,document.createElement('br'),sm);const join=document.createElement('button');join.textContent='Join';join.onclick=()=>{box.remove();if(akRoomsUnsub){akRoomsUnsub();akRoomsUnsub=null}openRoom();AKR.join(r.code)};row.append(label,join);list.append(row)})},err=>{list.textContent='Rooms ਨਹੀਂ ਲੋਡ ਹੋਏ: '+err.message})}
+async function akUnpublishRoom(code){try{if(!akCloudReady()||!code)return;await akDb.collection('publicRooms').doc(String(code)).delete()}catch(e){console.warn('Room unpublish:',e)}}
+function akCleanPrivate(){try{const a=JSON.parse(localStorage.getItem('ak_rooms')||'[]');if(Array.isArray(a))a.forEach(r=>{if(r&&r.code&&(r.pass||r.visibility==='private'))akUnpublishRoom(r.code)})}catch(e){}}
+function akShowGlobalRooms(){if(!akCloudReady()){alert('Global Rooms ਲਈ ਪਹਿਲਾਂ Email/Password ਨਾਲ Login ਕਰੋ। Guest mode ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਲਈ ਹੈ।');return}let old=$('ak-cloud-rooms');if(old)old.remove();const box=document.createElement('div');box.id='ak-cloud-rooms';box.style.cssText='position:fixed;inset:0;z-index:100000;background:var(--bg);color:var(--fg);padding:14px;display:flex;flex-direction:column;gap:10px';const top=document.createElement('div');top.style.cssText='display:flex;align-items:center;gap:10px';const title=document.createElement('b');title.textContent='🌐 AKAL CHAT — Global Public Rooms';const close=document.createElement('button');close.textContent='✕';close.onclick=()=>{if(akRoomsUnsub){akRoomsUnsub();akRoomsUnsub=null}box.remove()};top.append(title,close);const list=document.createElement('div');list.style.cssText='overflow:auto;flex:1';const note=document.createElement('small');note.textContent='Public room directory. Live voice/chat connection still uses PeerJS; room host must be online.';box.append(top,note,list);document.body.append(box);list.textContent='Rooms ਲੋਡ ਹੋ ਰਹੇ ਹਨ…';if(akRoomsUnsub)akRoomsUnsub();akRoomsUnsub=akDb.collection('publicRooms').where('visibility','==','public').limit(50).onSnapshot(snap=>{list.replaceChildren();if(snap.empty){list.textContent='ਹਾਲੇ ਕੋਈ public room ਨਹੀਂ। Room ਬਣਾਉਣ ਤੋਂ ਬਾਅਦ ਉਹ ਇੱਥੇ ਆਵੇਗਾ।';return}snap.forEach(doc=>{const r=doc.data();if(r.visibility&&r.visibility!=='public')return;const row=document.createElement('div');row.style.cssText='padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;gap:8px';const label=document.createElement('div');label.style.flex='1';const b=document.createElement('b');b.textContent='🎙️ '+(r.name||'Public Room');const sm=document.createElement('small');sm.textContent='Code: '+r.code;label.append(b,document.createElement('br'),sm);const join=document.createElement('button');join.textContent='Join';join.onclick=()=>{box.remove();if(akRoomsUnsub){akRoomsUnsub();akRoomsUnsub=null}openRoom();AKR.join(r.code)};row.append(label,join);list.append(row)})},err=>{list.textContent='Rooms ਨਹੀਂ ਲੋਡ ਹੋਏ: '+err.message})}
 
 const $=i=>document.getElementById(i);
 const showErr=m=>{const e=$('err');e.hidden=false;e.textContent='⚠ '+m+' (tap to hide)'};
@@ -496,10 +498,10 @@ async function rFeed(){
   const st=pStat(p),f=document.createElement('div');f.className='fa';const lb=document.createElement('button');
   const others=st.lk.filter(a=>a.u!==me.id),iLike=!own&&ml[p.id],nl=others.length+(iLike?1:0);
   lb.textContent=(own||iLike?'❤️':'🤍')+' '+nl;
-  lb.onclick=own?()=>likersMenu(p):()=>{const m2=mylikes();m2[p.id]=m2[p.id]?0:1;setLS('ak_mylikes',m2);send(p.owner,{t:'like',id:p.id,on:m2[p.id]},true);rFeed()};
+  lb.onclick=own?()=>likersMenu(p):()=>{const m2=mylikes();m2[p.id]=m2[p.id]?0:1;setLS('ak_mylikes',m2);const lo={t:'like',id:p.id,on:m2[p.id]};send(p.owner,lo,true).then(ok=>{if(!ok)pendAdd(p.owner,lo,'like')});rFeed()};
   f.append(lb);
   const cb=document.createElement('button');cb.textContent='💬 '+st.cm.length;cb.onclick=()=>openCm(p);f.append(cb);
-  const sb=document.createElement('button');sb.textContent='📤';sb.onclick=()=>sharePost(p);f.append(sb);
+  const sb=document.createElement('button');sb.textContent='📤';sb.onclick=()=>sharePost(p);f.append(sb);const db=document.createElement('button');db.textContent='⬇️';db.setAttribute('aria-label','Download');db.onclick=()=>dlPost(p);f.append(db);
   if(!own){const rb=document.createElement('button');rb.textContent='🚩';rb.onclick=()=>reportPost(p);f.append(rb)}
   const vs=document.createElement('small');vs.style.marginLeft='auto';vs.textContent='👁 '+st.vw;f.append(vs);c.append(f);
   if(nl){const t=document.createElement('div');t.className='fcap';t.style.cssText='padding:0 12px 4px;font-size:13px;cursor:pointer';t.textContent='❤️ '+(iLike?['You',...others.map(a=>a.n||'Friend')]:others.map(a=>a.n||'Friend')).slice(0,3).join(', ')+(nl>3?' +'+(nl-3):'');t.onclick=()=>likersMenu(p);c.append(t)}
@@ -542,15 +544,20 @@ let cmP=null;
 function openCm(p){cmP=p;$('cmi').value='';$('cmm').classList.add('on');rCm()}
 function rCm(){if(!cmP||!on('cmm'))return;const st=pStat(cmP),l=$('cml');l.innerHTML='';
  if(!st.cm.length){const e=document.createElement('small');e.textContent='ਹਾਲੇ ਕੋਈ comment ਨਹੀਂ';l.append(e)}
- st.cm.forEach(c=>{const r=document.createElement('div');r.className='row';const t=document.createElement('div'),b=document.createElement('b'),x=document.createElement('span'),a=document.createElement('small');
-  b.textContent=(c.u===me.id?'You':c.n||'Friend')+' ';x.textContent=c.x;a.textContent=' · '+ago(c.ts);t.append(b,x,a);r.append(t);
+ pendAll().filter(z=>z.k==='cmt'&&z.m.id===cmP.id).forEach(z=>{st.cm=st.cm.concat({c:'p'+z.ts,u:me.id,n:me.name,x:z.m.x,ts:z.ts,pend:1})});
+  st.cm.forEach(c=>{const r=document.createElement('div');r.className='row';const t=document.createElement('div'),b=document.createElement('b'),x=document.createElement('span'),a=document.createElement('small');
+  b.textContent=(c.u===me.id?'You':c.n||'Friend')+' ';x.textContent=c.x;a.textContent=(c.pend?' · ⏳ ':' · ')+ago(c.ts);t.append(b,x,a);r.append(t);
   if(cmP.owner===me.id){const d=document.createElement('button');d.textContent='🗑';d.onclick=()=>{const o=PST(),P=o[cmP.id];if(P){P.cm=(P.cm||[]).filter(y=>y.c!==c.c);sPST(o);bcast(cmP.id);rCm();rFeed()}};r.append(d)}
   l.append(r)});l.scrollTop=l.scrollHeight}
 const refreshCm=()=>{if(cmP)rCm()};
+const pendAll=()=>J('ak_pend',[]);
+function pendAdd(o,m,k){let a=pendAll();if(k==='like')a=a.filter(z=>!(z.m.t==='like'&&z.m.id===m.id));a.push({o,m,k,ts:Date.now()});setLS('ak_pend',a.slice(-100))}
+async function pendFlush(){let a=pendAll();if(!a.length)return;const keep=[];for(const z of a){const ok=await send(z.o,z.m,true);if(!ok)keep.push(z)}if(keep.length!==a.length){setLS('ak_pend',keep);if(on('feed')||on('prof'))rFeed();refreshCm()}}
+setInterval(()=>{if(!document.hidden)pendFlush()},15000);setTimeout(pendFlush,4000);
 $('cmx').onclick=()=>{$('cmm').classList.remove('on');cmP=null};
 $('cms').onclick=async()=>{const x=$('cmi').value.trim();if(!x||!cmP)return;
  if(cmP.owner===me.id){addCmOwner(cmP.id,me.id,x);$('cmi').value=''}
- else{const ok=await send(cmP.owner,{t:'cmt',id:cmP.id,x},true);if(ok)$('cmi').value='';else toast('Offline — ਦੋਸਤ online ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ')}};
+ else{const co={t:'cmt',id:cmP.id,x},ok=await send(cmP.owner,co,true);$('cmi').value='';if(!ok){pendAdd(cmP.owner,co,'cmt');toast('⏳ Comment save ho gaya — dost online hunde hi chala jayega');rCm()}}};
 async function sharePost(p){
  const nm0=nmOf(p.owner),txt=(p.cap?p.cap+'\n':'')+'— '+nm0+' · Akal Chat'+(base()?'\n'+base():''),cp=async()=>{try{await navigator.clipboard.writeText(txt);toast('📋 Copied')}catch(x){prompt('Copy:',txt)}};
  pop([['📲  WhatsApp',()=>window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')],
@@ -1063,7 +1070,7 @@ const saveW=()=>setLS('ak_wallet',W);
 const hist=x=>setLS('ak_hist',[{x,ts:Date.now()},...get('ak_hist',[])].slice(0,50));
 // several own rooms
 const mineL=()=>{let l=get('ak_rooms',null);if(!l){const o=get('ak_room',null);l=o?[o]:[];setLS('ak_rooms',l)}return l};
-const editR=(c,o)=>setLS('ak_rooms',mineL().map(r=>r.code===c?{...r,...o}:r));
+const editR=(c,o)=>{setLS('ak_rooms',mineL().map(r=>r.code===c?{...r,...o}:r));if(o&&('pass' in o||'visibility' in o)){try{const r=mineL().find(x=>x.code===c);if(r){if(r.pass||r.visibility==='private')akUnpublishRoom(c);else akPublishRoom({...r,visibility:'public'})}}catch(e){}}};
 let pw='';
 function daily(){const d=new Date().toDateString();if(W.day!==d){W.day=d;W.c+=1000}saveW()}
 // LEVELS: Lv1->2 costs 500 coins, cost rises slowly each level, from Lv20 every level costs 5000 coins, max level LVCAP
@@ -1229,8 +1236,8 @@ function seenSave(){try{if(!R)return;const S=seenAll();let ch=0;
  const ks=Object.keys(S);if(ks.length>150){ks.slice(0,ks.length-150).forEach(k=>delete S[k]);ch=1}if(ch)setLS('ak_rseen_'+code,S)}catch(e){}}
 function draw(){seenSave();
  if(!R)return;const mine=R.m[myId];if(!mine)return;
- $('rtitle').textContent='🎙️ '+R.name+' · Room Lv '+lv(R.xp);
- $('rinfo').textContent='Code: '+code+' · '+Object.keys(R.m).length+' online · 🪙 '+W.c+' · ਤੁਹਾਡਾ Lv '+lv(W.xp);
+ $('rtitle').textContent='🎙️ '+R.name;
+ $('rinfo').textContent='Code: '+code+' · '+Object.keys(R.m).length+' online';
  const g=$('rseats');g.replaceChildren();
  drawSeats(g)
  const s=$('rto'),old=s.value;s.replaceChildren();Object.entries(R.m).forEach(([k,v])=>{if(k!==myId){const o=el('option',v.name+' (Lv '+lv(v.xp)+')');o.value=k;s.append(o)}});if(R.m[old])s.value=old;
@@ -1314,7 +1321,7 @@ function roomProf(m,dm,mid){
   else if(contacts[cid].blocked)return alert('Tusi is bande nu block kita hoya hai');
   getConn(cid).then(sendHi).catch(()=>{})}
  const goChat=()=>{if(!cid)return;const o=$('rpc');if(o)o.remove();popClose();const sh=$('rsh');if(sh)sh.classList.remove('on');$('rm').classList.remove('on');openChat(cid)};
- if(dm===2&&cid){const o0=$('rpc');if(o0)o0.remove();popClose();const sh0=$('rsh');if(sh0)sh0.classList.remove('on');$('rm').classList.remove('on');return openProf(cid)}
+ if(dm===2&&cid){const o0=$('rpc');if(o0)o0.remove();popClose();const sh0=$('rsh');if(sh0)sh0.classList.remove('on');$('rm').classList.remove('on');window.__akBackRoom=1;return openProf(cid)}
  if(dm&&dm!==2){if(!cid)return alert('Is member ne app update nahi kiti — ohda ID nahi mil reha');return goChat()}
  let o=$('rpc');if(o)o.remove();o=el('div','','');o.id='rpc';o.onclick=e=>{if(e.target===o)o.remove()};
  const cd=el('div','',''),cv=el('div','','rpcv'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('rpav');
@@ -1537,7 +1544,7 @@ function sheet(head,items){let d=$('rsh');if(!d){d=document.createElement('div')
 const adminOnly=f=>()=>isAdm(myId)?f():toast('Only Host / Co-host');
 const fmtK=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(n||0);
 function profileSheet(){if(!R)return;const h=el('div','','rshh'),L=lv(W.xp);
- h.innerHTML='';const av0=el('div',(me.name||'U')[0].toUpperCase(),'rsav');picApply(av0,me.pic,1e7);h.append(av0,el('b',me.name||'User'),el('small',(me.handle?'@'+me.handle+' · ':'')+'Lv '+L));
+ h.innerHTML='';const av0=el('div',(me.name||'U')[0].toUpperCase(),'rsav');picApply(av0,me.pic,1e7);h.append(av0,el('b',me.name||'User'),el('small',(me.handle?'@'+me.handle+' · ':'')+'Lv '+L+' · 🪙 '+W.c+' · Room Lv '+lv(R.xp)));
  const st=el('div','','rsst');st.innerHTML='<div><b>'+fmtK(W.sent)+'</b><small>Gifts Sent</small></div><div><b>'+fmtK(W.recv)+'</b><small>Gifts Received</small></div>';h.append(st);
  sheet(h,[['📈','Chatroom host hub',adminOnly(adminMenu),'NEW'],['🏅','My level',()=>{const I=lvInfo(W.xp);alert('Level '+L+'\n'+(I.need?I.cur+' / '+I.need+' coins spent for next level':'Max level reached'))}],
   ['👥','My Supporters',()=>{const o=Object.entries((R.sup||{})[myId]||{}).sort((a,b)=>b[1]-a[1]).slice(0,10);alert(o.length?o.map((x,i)=>(i+1)+'. '+x[0]+' — '+x[1]).join('\n'):'No supporters yet')}],
@@ -1562,11 +1569,12 @@ function chestAdd(n){R.cc=(R.cc||0)+n;while(R.cc>=needF(R.cb||0)){R.cc-=needF(R.
 function shareRoom(){if(!code)return;const u=location.href.split('#')[0]+'#join='+code,t='Join my Akal Chat room "'+(R?R.name:'')+'" — code '+code;if(navigator.share)navigator.share({text:t,url:u}).catch(()=>{});else navigator.clipboard.writeText(t+'\n'+u).then(()=>toast('Link copied ✓'),()=>prompt('',u))}
 setTimeout(()=>{const m=location.hash.match(/^#join=([A-Za-z0-9]{6})/);if(m&&typeof sess!=='undefined'&&sess&&!P){$('roomb').click();AKR.join(m[1].toUpperCase())}},1500);
 const busy=()=>{if(P){alert('ਪਹਿਲਾਂ ਮੌਜੂਦਾ room ਛੱਡੋ');return true}return false};
-window.AKR={mine:mineL,edit:editR,lv,wallet:()=>{daily();return W},del:c=>setLS('ak_rooms',mineL().filter(r=>r.code!==c)),
+window.AKR={mine:mineL,edit:editR,lv,wallet:()=>{daily();return W},del:c=>{akUnpublishRoom(c);setLS('ak_rooms',mineL().filter(r=>r.code!==c))},
  make:n=>{if(!busy()){$('rname').value=n;create()}},open:c=>{const r=mineL().find(x=>x.code===c);if(r&&!busy()){$('rname').value=r.name;create()}},join:c=>{if(!busy()){$('rcode').value=c;join()}}};
 GIFTS.forEach((g,i)=>{const o=el('option',g[0]+' '+g[1]);o.value=i;$('rgift').append(o)});
 const b=el('button','🎙️','ic');b.id='roomb';$('profb').before(b);b.onclick=()=>{$('rm').classList.add('on');lobby()};
-$('rx').onclick=()=>{$('rm').classList.remove('on');if(P)toast('Room minimize hoya — chalda rahega. Bubble te tap karo.')};
+(()=>{const o=$('pbk').onclick;$('pbk').onclick=function(e){const back=window.__akBackRoom&&P;window.__akBackRoom=0;o&&o.call(this,e);if(back){go('inbox');$('rm').classList.add('on')}}})();
+ $('rx').onclick=()=>{$('rm').classList.remove('on');if(P)toast('Room minimize hoya — chalda rahega. Bubble te tap karo.')};
 $('rmk').onclick=create;$('rjn').onclick=join;
 $('rsend').onclick=()=>{const to=$('rto').value,g=+$('rgift').value;if(!to)return alert('ਕੋਈ ਹੋਰ user ਨਹੀਂ');if(W.c<GIFTS[g][1])return alert('Coins ਘੱਟ ਹਨ');act({t:'gift',to,g,bal:W.c})};
 $('rmute').onclick=()=>{if(R&&R.mu&&R.mu[myId])return toast('Host ne mute kita hai');if(lkRoom){const enabled=!!lkRoom.localParticipant.isMicrophoneEnabled;lkRoom.localParticipant.setMicrophoneEnabled(!enabled).then(()=>draw()).catch(()=>toast('Mic permission check ਕਰੋ'));return}if(mic){const t=mic.getAudioTracks()[0];t.enabled=!t.enabled;draw()}};
@@ -1722,12 +1730,13 @@ const f=rProf;rProf=function(){f();$('pfhelp').textContent=profOwner===me.id?'�
 <script>
 function ask(t){return new Promise(r=>{$('askt').textContent=t;$('ask').classList.add('on');const d=v=>{$('ask').classList.remove('on');r(v)};$('asky').onclick=()=>d(true);$('askn').onclick=()=>d(false)})}
 async function hidePost(p,msg){await dbDel('stories',p.id);delete urls['p'+p.id];const r=J('ak_rm',[]);r.push(p.id);setLS('ak_rm',r.slice(-500));rFeed();toast(msg)}
+function dlPost(p){try{const a=document.createElement('a'),u=URL.createObjectURL(p.blob),ex=((p.blob.type||p.mime||'').split('/')[1]||(p.type==='video'?'mp4':'jpg')).split(';')[0];a.href=u;a.download='akal_'+p.ts+'.'+ex;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('⬇️ Download…')}catch(e){toast('Download nahi hoya')}}
 function postSheet(p){
  const own=p.owner===me.id,k=contacts[p.owner],g=$('shg');g.replaceChildren();
  const close=()=>$('psh2').classList.remove('on');
  const add=(i,t,f,c)=>{const b=document.createElement('button'),a=document.createElement('i'),n=document.createElement('small');a.textContent=i;n.textContent=t;b.className=c||'';b.append(a,n);b.onclick=()=>{close();f()};g.append(b)};
  add('🗑️',own?'Delete':'ਹਟਾਓ',()=>delPost(p),'rd');
- add('⬇️','Download',()=>{const a=document.createElement('a'),u=URL.createObjectURL(p.blob),ex=((p.blob.type||p.mime||'').split('/')[1]||(p.type==='video'?'mp4':'jpg')).split(';')[0];a.href=u;a.download='akal_'+p.ts+'.'+ex;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('⬇️ Download…')});
+ add('⬇️','Download',()=>dlPost(p));
  add('📤','Share',()=>sharePost(p));
  add('🔗','Copy text',()=>{const t=(p.cap||'Akal Chat post')+' — '+nmOf(p.owner);navigator.clipboard.writeText(t).then(()=>toast('Copied ✓'),()=>toast('Copy ਨਹੀਂ ਹੋਇਆ'))});
  if(!own&&k){
@@ -1756,6 +1765,7 @@ const word=k=>{const r=M.get(k);return r?cut(r[lang()])[1]:k};
 const P=[
  [/^(?:Code|ਕੋਡ|कोड) ([A-Z0-9]{6}) · Lv (\d+)$/,m=>word('Code')+' '+m[1]+' · Lv '+m[2]],
  [/^(?:Code|ਕੋਡ|कोड) ([A-Z0-9]{6})$/,m=>word('Code')+' '+m[1]],
+ [/^(?:Code: )([A-Z0-9]{6}) · (\d+) online$/,m=>({en:`Code: ${m[1]} · ${m[2]} online`,pa:`ਕੋਡ: ${m[1]} · ${m[2]} ਔਨਲਾਈਨ`,hi:`कोड: ${m[1]} · ${m[2]} ऑनलाइन`})],
  [/^(?:Requests|ਬੇਨਤੀਆਂ|अनुरोध) \((\d+)\)$/,m=>word('Requests')+' ('+m[1]+')'],
  [/^(?:Code: )([A-Z0-9]{6}) · (\d+) online · 🪙 (\d+) · (?:ਤੁਹਾਡਾ|Your|आपका) Lv (\d+)$/,m=>({en:`Code: ${m[1]} · ${m[2]} online · 🪙 ${m[3]} · Your Lv ${m[4]}`,pa:`ਕੋਡ: ${m[1]} · ${m[2]} ਔਨਲਾਈਨ · 🪙 ${m[3]} · ਤੁਹਾਡਾ Lv ${m[4]}`,hi:`कोड: ${m[1]} · ${m[2]} ऑनलाइन · 🪙 ${m[3]} · आपका Lv ${m[4]}`})],
  [/^🪙 (\d+) coins · User Lv (\d+) · .*1000.*$/,m=>({en:`🪙 ${m[1]} coins · User Lv ${m[2]} · 1000 free coins daily`,pa:`🪙 ${m[1]} ਸਿੱਕੇ · ਤੁਹਾਡਾ Lv ${m[2]} · ਰੋਜ਼ 1000 ਮੁਫ਼ਤ ਸਿੱਕੇ`,hi:`🪙 ${m[1]} कॉइन · आपका Lv ${m[2]} · रोज़ 1000 मुफ़्त कॉइन`})],
@@ -1906,7 +1916,7 @@ const all=[];['rules','login'].forEach(id=>{const s=document.createElement('sele
   if(!pubs.length){const p=document.createElement('div');p.className='akgr-card';p.textContent='ਹਾਲੇ ਇਸ browser ਵਿੱਚ ਕੋਈ public room save ਨਹੀਂ ਹੈ। ਪਹਿਲਾਂ ਆਪਣਾ room ਬਣਾਓ ਅਤੇ ਉਸਨੂੰ public ਰੱਖੋ।';list.append(p)}
   pubs.forEach(r=>{const c=document.createElement('div');c.className='akgr-card';const t=document.createElement('b');t.textContent='🎙️ '+(r.name||'Unnamed room');const code=document.createElement('div');code.className='akgr-muted';code.textContent='Room code: '+(r.code||'—');const a=document.createElement('div');a.className='akgr-actions';const cp=document.createElement('button');cp.textContent='Copy code';cp.onclick=()=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(String(r.code||''));else prompt('Room code',r.code||'')};a.append(cp);c.append(t,code,a);list.append(c)});
   if(!rs.length){manage.textContent='ਤੁਸੀਂ ਹਾਲੇ ਇਸ browser ਵਿੱਚ room ਨਹੀਂ ਬਣਾਇਆ।'}
-  rs.forEach(r=>{const c=document.createElement('div');c.className='akgr-card';const t=document.createElement('b');t.textContent=r.name||'Unnamed room';const state=document.createElement('div');state.className='akgr-muted';state.textContent='Code: '+(r.code||'—')+' · '+((r.visibility|| (r.pass?'private':'public'))==='public'?'Public':'Private');const a=document.createElement('div');a.className='akgr-actions';const vis=document.createElement('button');vis.textContent=(r.visibility|| (r.pass?'private':'public'))==='public'?'Make private':'Make public';vis.onclick=()=>{const all=rooms().map(x=>x.code===r.code?{...x,visibility:(x.visibility|| (x.pass?'private':'public'))==='public'?'private':'public'}:x);write('ak_rooms',all);render()};const del=document.createElement('button');del.textContent='Remove saved room';del.style.background='#9b3030';del.onclick=()=>{if(!confirm('ਇਸ browser ਦੀ saved room entry ਹਟਾਉਣੀ ਹੈ?'))return;write('ak_rooms',rooms().filter(x=>x.code!==r.code));render()};a.append(vis,del);c.append(t,state,a);manage.append(c)});
+  rs.forEach(r=>{const c=document.createElement('div');c.className='akgr-card';const t=document.createElement('b');t.textContent=r.name||'Unnamed room';const state=document.createElement('div');state.className='akgr-muted';state.textContent='Code: '+(r.code||'—')+' · '+((r.visibility|| (r.pass?'private':'public'))==='public'?'Public':'Private');const a=document.createElement('div');a.className='akgr-actions';const vis=document.createElement('button');vis.textContent=(r.visibility|| (r.pass?'private':'public'))==='public'?'Make private':'Make public';vis.onclick=()=>{const all=rooms().map(x=>x.code===r.code?{...x,visibility:(x.visibility|| (x.pass?'private':'public'))==='public'?'private':'public'}:x);write('ak_rooms',all);const nr=all.find(x=>x.code===r.code);if(nr){if(nr.visibility==='private')akUnpublishRoom(nr.code);else akPublishRoom({...nr,pass:''})}render()};const del=document.createElement('button');del.textContent='Remove saved room';del.style.background='#9b3030';del.onclick=async()=>{if(!(await confirm('ਇਸ browser ਦੀ saved room entry ਹਟਾਉਣੀ ਹੈ?')))return;akUnpublishRoom(r.code);write('ak_rooms',rooms().filter(x=>x.code!==r.code));render()};a.append(vis,del);c.append(t,state,a);manage.append(c)});
  }
  function addButton(){const lobby=$('rlobby');if(!lobby||$('ak-public-rooms-btn'))return;const cloud=document.createElement('button');cloud.id='ak-global-directory-btn';cloud.textContent='🌍 Browse Global Public Rooms';cloud.onclick=akShowGlobalRooms;lobby.prepend(cloud);const b=document.createElement('button');b.id='ak-public-rooms-btn';b.textContent='🌐 My Rooms  ·  🛡️ Room Manager';b.onclick=show;const first=lobby.querySelector('.ln');if(first)first.after(b);else lobby.prepend(b)}
  addButton();new MutationObserver(addButton).observe(document.body,{childList:true,subtree:true});

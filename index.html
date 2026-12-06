@@ -1078,6 +1078,12 @@ const LVCAP=50,lvCost=n=>n>=20?5000:Math.round((500+(n-1)*4500/19)/50)*50;
 const LVT=(()=>{const t=[0,0];for(let n=1;n<LVCAP;n++)t.push(t[n]+lvCost(n));return t})();
 const lv=x=>{x=+x||0;let n=1;while(n<LVCAP&&x>=LVT[n+1])n++;return n};
 const lvInfo=x=>{x=+x||0;const n=lv(x);return n>=LVCAP?{n,cur:x-LVT[n],need:0}:{n,cur:x-LVT[n],need:LVT[n+1]-LVT[n]}};
+const RLVT=[0,0,100000,250000,420000,600000,735000,870000,1000000,1500000,2000000];
+(()=>{let t=RLVT[10],step=200000;for(let n=10;n<50;n++){t+=step;RLVT.push(t);step+=10000}})();
+const rlv=x=>{x=+x||0;let n=1;while(n<50&&x>=RLVT[n+1])n++;return n};
+const rTier=n=>n>=50?3:n>=20?2:n>=10?1:0;
+function uniqN(n,cid){n=clean(n)||'User';const hn=clean((R&&R.m&&R.m[myId]||{}).name||me.name).toLowerCase();return(n.toLowerCase()===hn&&cid!==me.id)?n+' ('+String(cid||'x').replace(/^akal-/,'').slice(0,3)+')':n}
+function lvTier(n){n=+n||1;return n>=50?3:n>=26?2:n>=20?1:0}
 let P=null,host=false,hc=null,R=null,mic=null,calls={},myId='',code='';let rec=null,noHand=false,recWin=0;
 let lkRoom=null,lkStarting=null,lkRoomCode='';
 const LK_API='https://akalchat-server.onrender.com';
@@ -1114,7 +1120,7 @@ const picOf=n=>{const m=R&&Object.values(R.m).find(v=>v.name===n);return m?m.pic
 const STKRE=/^\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*$/u;
 function mkRow(o,ts){
  const u=clean(o.u)||'User',l=Math.max(1,Math.min(LVCAP,parseInt(o.l)||1));
- const r=el('div','','cr'),av=el('div',u[0].toUpperCase(),'cav'),b=el('div','','cb'),h=el('div','','ch'),n=el('span',u,'cn');n.style.color=hueOf(u);
+ const r=el('div','','cr t'+lvTier(l)),av=el('div',u[0].toUpperCase(),'cav'),b=el('div','','cb'),h=el('div','','ch'),n=el('span',u,'cn');n.style.color=hueOf(u);
  picApply(av,picOf(u));
  const bd=el('span','','lvb');bd.append(el('em','🎖'),el('b','Lv '+l));
  h.append(n,bd,el('span',clk(ts),'ct'));b.append(h);
@@ -1143,7 +1149,7 @@ const clean=v=>String(v||'').slice(0,30);
 const rkey=()=>{let k=get('ak_rkey',null);if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);setLS('ak_rkey',k)}return k};
 const who=()=>({k:rkey(),cid:me.id,name:clean(me.name)||'User',xp:W.xp,h:clean(me.handle),s:W.sent||0,r:W.recv||0,pic:me.rt||''});
 function lobby(){daily();const r=mineL()[0];if(r&&!$('rname').value)$('rname').value=r.name;$('rmine').textContent='🪙 '+W.c+' coins · User Lv '+lv(W.xp)+' · ਰੋਜ਼ 1000 ਮੁਫ਼ਤ coins'}
-function leave(){rec=null;noHand=false;recWin=0;keepAlive(false);stopMusic();if(lkRoom){try{lkRoom.disconnect()}catch(e){}lkRoom=null;lkRoomCode=''}lkStarting=null;const p=P;P=null;if(p)p.destroy();if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;micTry=false;calls={};meters={};Object.keys(auds).forEach(k=>delete auds[k]);R=null;hc=null;$('raud').replaceChildren();$('rlog').replaceChildren();$('rin').style.display='none';$('rlobby').style.display='';$('rtitle').textContent='🎙️ Voice Room';lobby()}
+function leave(){rec=null;noHand=false;recWin=0;keepAlive(false);stopMusic();if(lkRoom){try{lkRoom.disconnect()}catch(e){}lkRoom=null;lkRoomCode=''}lkStarting=null;const p=P;P=null;if(p)p.destroy();if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;micTry=false;calls={};meters={};Object.keys(auds).forEach(k=>delete auds[k]);R=null;hc=null;$('raud').replaceChildren();$('rlog').replaceChildren();$('rin').style.display='none';$('rlobby').style.display='';$('rtitle').textContent='🎙️ Voice Room';{const sb=$('akrs');if(sb)sb.style.display='none'}lobby()}
 function enter(){keepAlive(true);$('rlobby').style.display='none';$('rin').style.display='flex';setTimeout(()=>{const p=P;setTimeout(()=>{if(p&&P===p&&!R)fail('Connect ਨਹੀਂ ਹੋਇਆ। File ਨੂੰ preview ਵਿੱਚ ਨਹੀਂ, https link ਤੋਂ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ ਅਤੇ internet check ਕਰੋ।')},15000)},0)}
 function fail(m){alert(m);leave()}
 function create(){
@@ -1167,9 +1173,9 @@ function join(rj){
 }
 function hostGot(c,d){
  if(!R)return;const id=c.peer;let m=R.m[id];
- if(d.t==='join'){if((R.ban||[]).includes(clean(d.name))){try{c.send({t:'banned'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},300);return}if(pw&&d.pass!==pw){c.send({t:'locked'});return}if(Object.keys(R.m).length>=30){c.send({t:'full'});return}const po=typeof d.po==='string'?d.po:'',gh=po&&Date.now()<recWin&&R.m[po]&&!(R.m[po].conn&&R.m[po].conn.open)&&R.m[po].name===clean(d.name)?R.m[po]:null;if(gh){delete R.m[po];R.ad=(R.ad||[]).map(k=>k===po?id:k);if(R.co===po)R.co=id;if(R.mu&&R.mu[po]){R.mu[id]=true;delete R.mu[po]}}R.m[id]={k:String(d.k||'').slice(0,40),name:clean(d.name),xp:+d.xp||0,h:clean(d.h),s:+d.s||0,r:+d.r||0,pic:okPic(d.pic),cid:/^akal-[a-z0-9]{3,20}$/.test(d.cid)?d.cid:'',seat:gh?gh.seat:freeSeat(),got:gh?gh.got:0,conn:c};if(R.m[id].k&&admL().includes(R.m[id].k)&&!R.ad.includes(id))R.ad.push(id);if(gh){push();return}oldChat().forEach(o=>c.send({t:'log',x:o.x,ts:o.ts}));say(R.m[id].name+' ਆਇਆ 👋')}
+ if(d.t==='join'){if((R.ban||[]).includes(clean(d.name))){try{c.send({t:'banned'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},300);return}if(pw&&d.pass!==pw){c.send({t:'locked'});return}if(Object.keys(R.m).length>=30){c.send({t:'full'});return}const po=typeof d.po==='string'?d.po:'',gh=po&&Date.now()<recWin&&R.m[po]&&!(R.m[po].conn&&R.m[po].conn.open)&&R.m[po].name===clean(d.name)?R.m[po]:null;if(gh){delete R.m[po];R.ad=(R.ad||[]).map(k=>k===po?id:k);if(R.co===po)R.co=id;if(R.mu&&R.mu[po]){R.mu[id]=true;delete R.mu[po]}}R.m[id]={k:String(d.k||'').slice(0,40),name:uniqN(d.name,d.cid),xp:+d.xp||0,h:clean(d.h),s:+d.s||0,r:+d.r||0,pic:okPic(d.pic),cid:/^akal-[a-z0-9]{3,20}$/.test(d.cid)?d.cid:'',seat:gh?gh.seat:freeSeat(),got:gh?gh.got:0,conn:c};if(R.m[id].k&&admL().includes(R.m[id].k)&&!R.ad.includes(id))R.ad.push(id);if(R.m[id].cid&&get('ak_radc_'+code,[]).includes(R.m[id].cid)&&!R.ad.includes(id))R.ad.push(id);if(gh){push();return}oldChat().forEach(o=>c.send({t:'log',x:o.x,ts:o.ts}));say(R.m[id].name+' ਆਇਆ 👋')}
  else if(!m)return;
- else if(d.t==='me'){m.name=clean(d.name);m.xp=+d.xp||0;m.h=clean(d.h);m.s=+d.s||0;m.r=+d.r||0;m.pic=okPic(d.pic)}
+ else if(d.t==='me'){m.name=uniqN(d.name,m.cid);m.xp=+d.xp||0;m.h=clean(d.h);m.s=+d.s||0;m.r=+d.r||0;m.pic=okPic(d.pic)}
  else if(d.t==='seat')sit(id,d.n)
  else if(d.t==='gift')gift(id,d.to,d.g,d.bal)
  else if(d.t==='msg')chatIn(id,d)
@@ -1184,7 +1190,7 @@ function gift(from,to,g,bal){const a=R.m[from],b=R.m[to],G=GIFTS[g];if(!a||!b||!
  if(a.conn)a.conn.send({t:'paid',n:G[1]});else{hist(G[0]+' '+b.name+' ਨੂੰ · -'+G[1]+' coins');W.c-=G[1];W.xp+=G[1];W.sent=(W.sent||0)+G[1];saveW();a.xp=W.xp}
  say({u:a.name,l:lv(a.conn?a.xp+G[1]:a.xp),g:G[0],to:b.name})}
 function say(x){log(x);Object.values(R.m).forEach(m=>{if(m.conn&&m.conn.open)m.conn.send({t:'log',x})})}
-function view(){return{sn:host?Object.values(seenAll()).slice(-100).map(o=>({name:o.name,cid:o.cid,h:o.h,xp:o.xp})):(R.sn||[]),name:R.name,xp:R.xp,th:R.th||0,cb:R.cb||0,cc:R.cc||0,tag:R.tag||'',sup:R.sup||{},ev:R.ev||'',bt:R.bt?{end:R.bt.end}:null,co:R.co||'',ad:R.ad||[],lk:R.lk||[],mu:R.mu||{},ban:R.ban||[],m:Object.fromEntries(Object.entries(R.m).map(([k,v])=>[k,{name:v.name,xp:v.xp,seat:v.seat,got:v.got,h:v.h,s:v.s,r:v.r,pic:v.pic||'',cid:v.cid||''}]))}}
+function view(){return{sn:host?Object.values(seenAll()).slice(-100).map(o=>({name:o.name,cid:o.cid,h:o.h,xp:o.xp})):(R.sn||[]),name:R.name,xp:R.xp,th:R.th||0,cb:R.cb||0,cc:R.cc||0,tag:R.tag||'',sup:R.sup||{},ev:R.ev||'',bt:R.bt?{end:R.bt.end}:null,co:R.co||'',ad:R.ad||[],adc:host?get('ak_radc_'+code,[]):(R.adc||[]),lk:R.lk||[],mu:R.mu||{},ban:R.ban||[],m:Object.fromEntries(Object.entries(R.m).map(([k,v])=>[k,{name:v.name,xp:v.xp,seat:v.seat,got:v.got,h:v.h,s:v.s,r:v.r,pic:v.pic||'',cid:v.cid||''}]))}}
 function push(){const r=view();Object.values(R.m).forEach(m=>{if(m.conn&&m.conn.open)m.conn.send({t:'state',r})});draw();mesh()}
 const act=o=>{if(!R)return;if(!host){if(hc&&hc.open)hc.send(o);return}if(o.t==='seat')sit(myId,o.n);else gift(myId,o.to,o.g,o.bal);push()};
 let micP=null,micTry=false;
@@ -1236,7 +1242,7 @@ function seenSave(){try{if(!R)return;const S=seenAll();let ch=0;
  const ks=Object.keys(S);if(ks.length>150){ks.slice(0,ks.length-150).forEach(k=>delete S[k]);ch=1}if(ch)setLS('ak_rseen_'+code,S)}catch(e){}}
 function draw(){seenSave();
  if(!R)return;const mine=R.m[myId];if(!mine)return;
- $('rtitle').textContent='🎙️ '+R.name;
+ $('rtitle').textContent='🎙️ '+R.name;akShield();
  $('rinfo').textContent='Code: '+code+' · '+Object.keys(R.m).length+' online';
  const g=$('rseats');g.replaceChildren();
  drawSeats(g)
@@ -1289,15 +1295,19 @@ const hostId=()=>host?myId:'';
 function seatOk(id,n){const adm=isAdm(id);if(n>=0){if(id===myId&&host&&n!==0)return false;if(R.co&&id===R.co&&n!==1)return false;const c=R.m[id]&&R.m[id].seat;if(c>=0&&c!==n&&!(id===myId&&host&&n===0)&&!(R.co&&id===R.co&&n===1))return false}if(n===0)return id===myId&&host;if(n===1)return id===myId&&host||id===R.co;if((R.lk||[]).includes(n)&&!adm)return false;return true}
 function chatIn(id,d){const m=R.m[id];if(!m||(R.mu&&R.mu[id]))return;const x=String(d.x||'').slice(0,200).trim();if(x){const o={u:m.name,l:lv(m.xp),x,c:m.cid||''};keepChat(o);say(o)}}
 function adminDo(from,d){if(!R)return;R.ad=R.ad||[];const fh=from===myId&&host,hl=fh||!!(R.co&&from===R.co),ok=fh||(R.co&&from===R.co)||R.ad.includes(from);if(!ok)return;
- R.lk=R.lk||[];R.mu=R.mu||{};const t=d.to,m=R.m[t],prot=t===myId||(!hl&&(t===R.co||R.ad.includes(t))&&['mute','down','kick','block'].includes(d.a));
+ R.lk=R.lk||[];R.mu=R.mu||{};if(host&&d.to&&d.to===myId&&from!==myId)return;
+ const t=d.to,m=R.m[t],prot=t===myId||(!hl&&(t===R.co||R.ad.includes(t))&&['mute','down','kick','block'].includes(d.a));
  if(d.a==='mute'&&m&&!prot){R.mu[t]=!R.mu[t];if(!R.mu[t])delete R.mu[t];say(m.name+(R.mu[t]?' muted':' unmuted'))}
  else if(d.a==='muteall'){Object.keys(R.m).forEach(k=>{if(k!==myId&&k!==R.co&&!R.ad.includes(k)){if(d.v)R.mu[k]=true;else delete R.mu[k]}});say(d.v?'All muted':'All unmuted')}
  else if(d.a==='down'&&m&&!prot)sit(t,-1)
  else if(d.a==='seat'&&m&&!prot&&Number.isInteger(d.n)&&d.n>=1&&d.n<SEATS&&!Object.values(R.m).some(x=>x.seat===d.n)&&(d.n>1||t===R.co))m.seat=d.n
  else if(d.a==='kick'&&m&&!prot&&(hl||t!==R.co)){if(m.conn){try{m.conn.send({t:'kick'})}catch(e){}setTimeout(()=>{try{m.conn.close()}catch(e){}},300)}delete R.m[t];if(R.co===t)R.co='';say(m.name+' removed')}
  else if(d.a==='lock'&&Number.isInteger(d.n)&&d.n>1&&d.n<SEATS){const i=R.lk.indexOf(d.n);if(i<0){R.lk.push(d.n);const o=Object.values(R.m).find(x=>x.seat===d.n&&!(x===R.m[myId]||x===R.m[R.co]));if(o)o.seat=-1}else R.lk.splice(i,1)}
- else if(d.a==='admin'&&hl&&m&&!prot){const has=R.ad.includes(t);R.ad=R.ad.filter(k=>R.m[k]&&k!==t);let L=admL().filter(k=>k!==m.k);if(!has){if(L.length>=10||R.ad.length>=10){toast('Maximum 10 admins');if(has)return;return}R.ad.push(t);if(m.k)L.push(m.k)}setLS('ak_radm_'+code,L);say(m.name+(has?' is no longer Admin':' is now Admin'))}
+ else if(d.a==='admin'&&hl&&m&&!prot){const has=R.ad.includes(t);R.ad=R.ad.filter(k=>R.m[k]&&k!==t);let L=admL().filter(k=>k!==m.k);if(!has){if(L.length>=10||R.ad.length>=10){toast('Maximum 10 admins');if(has)return;return}R.ad.push(t);if(m.k)L.push(m.k)}if(m.cid){let C=get('ak_radc_'+code,[]).filter(x=>x!==m.cid);if(!has)C.push(m.cid);setLS('ak_radc_'+code,C)}setLS('ak_radm_'+code,L);say(m.name+(has?' is no longer Admin':' is now Admin'))}
  else if(d.a==='co'&&hl&&m&&!prot){R.co=R.co===t?'':t;const o=Object.values(R.m).find(x=>x.seat===1);if(o&&!(R.co&&R.m[R.co]===o)&&o!==R.m[myId])o.seat=freeSeat();if(R.co===t&&!Object.values(R.m).some(x=>x.seat===1))m.seat=1;say(m.name+(R.co===t?' is now Co-host':' is no longer Co-host'))}
+ else if(d.a==='admc'&&hl){const cc=String(d.c||'').toLowerCase().replace(/[^a-z0-9]/g,''),cid='akal-'+cc;if(!/^akal-[a-z0-9]{3,20}$/.test(cid)||cid===me.id){toast('ID code theek nahi');return}let C=get('ak_radc_'+code,[]);const has=C.includes(cid),on=Object.entries(R.m).find(([k,v])=>v.cid===cid),nm=on?on[1].name:'ID '+cc.toUpperCase();
+  if(has){C=C.filter(x=>x!==cid);if(on)R.ad=R.ad.filter(k=>k!==on[0]);say(nm+' is no longer Admin')}else{if(C.length>=10||R.ad.length>=10){toast('Maximum 10 admins');return}C.push(cid);if(on&&!R.ad.includes(on[0]))R.ad.push(on[0]);say(nm+' is now Admin')}
+  setLS('ak_radc_'+code,C)}
  else if(d.a==='theme'&&d.n>=0&&d.n<TH.length){R.th=+d.n;if(host)editR(code,{th:R.th})}
  else if(d.a==='clr'){setLS('ak_rlog_'+code,[]);$('rlog').replaceChildren();Object.values(R.m).forEach(x=>{if(x.conn&&x.conn.open)x.conn.send({t:'clr'})})}
  else if(d.a==='pass'&&hl){pw=String(d.p||'').trim().slice(0,20);editR(code,{pass:pw});say(pw?'Room locked with password':'Room password removed')}
@@ -1324,7 +1334,7 @@ function roomProf(m,dm,mid){
  if(dm===2&&cid){const o0=$('rpc');if(o0)o0.remove();popClose();const sh0=$('rsh');if(sh0)sh0.classList.remove('on');$('rm').classList.remove('on');window.__akBackRoom=1;return openProf(cid)}
  if(dm&&dm!==2){if(!cid)return alert('Is member ne app update nahi kiti — ohda ID nahi mil reha');return goChat()}
  let o=$('rpc');if(o)o.remove();o=el('div','','');o.id='rpc';o.onclick=e=>{if(e.target===o)o.remove()};
- const cd=el('div','',''),cv=el('div','','rpcv'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('rpav');
+ const cd=el('div','',''),cv=el('div','','rpcv'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('rpav');av.classList.add('vt'+lvTier(lv(m.xp)));
  const paint=()=>{const k=cid&&contacts[cid];cv.style.background=k&&k.cov?'center/cover url('+k.cov+')':'linear-gradient(135deg,#a21fe0,#3797f0)'};paint();
  const nm=el('b',m.name||'User'),sub=el('small',(m.h?'@'+m.h+' · ':'')+'Lv '+lv(m.xp)),gf=el('small','🎁 Sent '+fmtK(m.s||0)+' · Received '+fmtK(m.r||0));
  const idl=el('div',cid?'ID: '+codeOf(cid)+'  ⧉':'','rpid');
@@ -1337,9 +1347,9 @@ function roomProf(m,dm,mid){
  cd.append(cv,av,nm,sub,gf,...(cid?[idl]:[]),bx);o.append(cd);$('rm').append(o);
  if(cid)[1200,3000].forEach(t=>setTimeout(()=>{if($('rpc')===o)paint()},t))}
 function memberMenu(id){const m=R.m[id];if(!m||id===myId)return;
- const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);
+ const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('vt'+lvTier(lv(m.xp)));
  const kc=m.cid&&contacts[m.cid],cv=el('div','','rshc');if(kc&&kc.cov)cv.style.background='center/cover url('+kc.cov+')';
- const row=el('div','','rshr'),nb=el('div','','nb');nb.append(el('b',m.name+(R.co===id?' ⭐':(R.ad||[]).includes(id)?' 🛡':'')),el('small',(m.h?'@'+m.h:(m.cid?'@'+codeOf(m.cid):''))+' · Lv '+lv(m.xp)));row.append(av,nb);h.append(cv,row);
+ const row=el('div','','rshr'),nb=el('div','','nb');nb.append(el('b',m.name+(R.co===id?' ⭐':(R.ad||[]).includes(id)?' 🛡':'')),el('small',(m.h?'@'+m.h+' · ':'')+(m.cid?'ID '+codeOf(m.cid)+' · ':'')+'Lv '+lv(m.xp)));row.append(av,nb);h.append(cv,row);
  const st=el('div','','rsst');st.innerHTML='<div><b>'+fmtK(m.s)+'</b><small>Gifts Sent</small></div><div><b>'+fmtK(m.r)+'</b><small>Gifts Received</small></div>';h.append(st);
  const it=[['🎁','Send Gifts',()=>sheet(null,GIFTS.map((g,i)=>[g[0],g[0]+'  '+g[1]+' coins',()=>{if(W.c<g[1])return alert('Not enough coins');act({t:'gift',to:id,g:i,bal:W.c})}])),'','gold']];
  if(hh())it.push(['👑',R.co===id?'Remove Co-host':'Make Co-host',()=>adm({a:'co',to:id})]);
@@ -1358,9 +1368,19 @@ function themeMenu(){let d=$('rth');if(!d){d=el('div','','');d.id='rth';document
  const cats=[];TH.forEach((t,i)=>{const c=t[2]||'Classic';let g=cats.find(x=>x[0]===c);if(!g){g=[c,[]];cats.push(g)}g[1].push(i)});
   cats.forEach(([c,ix])=>{const ch=el('div',c,'thc');d.append(ch);ix.forEach(i=>{const t=TH[i],b=el('button',t[0]);b.style.background=t[1];if((R.th||0)===i)b.className='sel';b.onclick=()=>{adm({a:'theme',n:i});d.classList.remove('on')};d.append(b)})});
  const c=el('button','Close','cl');c.onclick=()=>d.classList.remove('on');c.style.gridColumn='1/-1';d.append(c);d.classList.add('on')}
+function akShield(){try{let b=$('akrs');if(!b){b=document.createElement('span');b.id='akrs';$('rtitle').after(b)}const n=rlv(R.xp);b.className='rs'+rTier(n);b.textContent='🛡 '+n;b.style.display=''}catch(e){}}
+function roomLevelInfo(){if(!R)return;const x=+R.xp||0,n=rlv(x);alert('🛡 Room Level '+n+(n>=50?'\nMax level reached':'\n'+(x-RLVT[n]).toLocaleString()+' / '+(RLVT[n+1]-RLVT[n]).toLocaleString()+' coins for Lv '+(n+1))+'\nTotal gifts in room: '+x.toLocaleString()+' coins')}
+function adminListMenu(){if(!R||!hh())return;
+ const adc=host?get('ak_radc_'+code,[]):(R.adc||[]),known=new Map();
+ Object.entries(R.m).forEach(([k,v])=>{if(v.cid)known.set(v.cid,{name:v.name,xp:v.xp,on:1,id:k})});
+ (host?Object.values(seenAll()):(R.sn||[])).forEach(o=>{if(o&&o.cid&&!known.has(o.cid))known.set(o.cid,{name:o.name,xp:o.xp,on:0,id:null})});
+ const isA=(c,x)=>adc.includes(c)||(x.id&&(R.ad||[]).includes(x.id));
+ const it=[['➕ Add admin by ID code',async()=>{const c=await prompt('User ID code (jiven J3ZD8B)');if(c&&c.trim())adm({a:'admc',c:c.trim()})}]];
+ [...known.entries()].filter(([c])=>c!==me.id).slice(0,40).forEach(([c,x])=>it.push([(isA(c,x)?'🛡 ':'')+(x.name||'User')+' · ID '+codeOf(c)+' · Lv '+lv(x.xp)+(x.on?' 🟢':''),()=>adm({a:'admc',c:codeOf(c)})]));
+ setTimeout(()=>pop(it),50)}
 function adminMenu(){const it=[['🎨 Theme',themeMenu],['👥 Members',()=>setTimeout(()=>pop(Object.entries(R.m).filter(([k])=>k!==myId).map(([k,v])=>[v.name+(R.co===k?' \u2B50':'')+((R.mu&&R.mu[k])?' 🔇':''),()=>setTimeout(()=>memberMenu(k),50)])),50)],
  ['🔇 Mute all',()=>adm({a:'muteall',v:1})],['🔊 Unmute all',()=>adm({a:'muteall',v:0})],['🧹 Clear chat',()=>adm({a:'clr'})]];
- if(hh()){it.push(['🚫 Blocked users',blockedMenu]);it.push(['🔒 Room password',async()=>{const p=await prompt('Password (empty = no lock)',pw||'');if(p!==null)adm({a:'pass',p})}]);}if(host){it.push(['🗑 Delete room',async()=>{if(await ask('Delete this room permanently?'))adm({a:'delete'})},1]);it.push(['\u274C Close room',async()=>{if(await ask('Close room for everyone?'))adm({a:'close'})},1])}
+ if(hh()){it.push(['🛡 Admins (add by ID code)',adminListMenu]);it.push(['🚫 Blocked users',blockedMenu]);it.push(['🔒 Room password',async()=>{const p=await prompt('Password (empty = no lock)',pw||'');if(p!==null)adm({a:'pass',p})}]);}if(host){it.push(['🗑 Delete room',async()=>{if(await ask('Delete this room permanently?'))adm({a:'delete'})},1]);it.push(['\u274C Close room',async()=>{if(await ask('Close room for everyone?'))adm({a:'close'})},1])}
  pop(it)}
 function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').textContent+=(R.ev?' · 📅 '+R.ev:'')+(R.bt?' · ⚔ Battle till '+new Date(R.bt.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');$('rmore').style.display='';chestDraw();$('rm').style.background=(TH[R.th||0]||TH[0])[1];if(R.mu&&R.mu[myId]&&mic)mic.getAudioTracks()[0].enabled=false;if(lkRoom)lkSyncMic();
  const amA=isAdm(myId);
@@ -1376,7 +1396,7 @@ function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').te
   g.append(b)}
  let ol=$('ronl');if(!ol){ol=el('div','','');ol.id='ronl';ol.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;align-items:center';g.after(ol)}
  ol.replaceChildren();const ent=Object.entries(R.m),hd=el('b','🟢 Online ('+ent.length+')');hd.style.cssText='width:100%;font-size:13px';ol.append(hd);
- ent.forEach(([k,v])=>{const c=el('button','','');c.style.cssText='border:0;border-radius:14px;padding:4px 10px;font-size:12px;background:#0004;color:#fff;cursor:pointer';
+ ent.forEach(([k,v])=>{const c=el('button','','');c.style.cssText='border:0;border-radius:14px;padding:4px 10px;font-size:12px;background:#0004;color:#fff;cursor:pointer';c.classList.add('vc'+lvTier(lv(v.xp)));
   c.textContent=(v.seat===0?'👑 ':R.co===k?'\u2B50 ':(R.ad||[]).includes(k)?'🛡 ':'')+v.name+(k===myId?' (You)':'')+(v.seat>=0?' 🎤':'');
   c.onclick=()=>{if(k===myId)profileSheet();else memberMenu(k)};ol.append(c)});
  // everyone who joined this room once and is not online now -> tap for profile / Message
@@ -1473,7 +1493,7 @@ const stl=document.createElement('style');stl.textContent='#rbub{position:fixed;
 const bub=el('button','','');bub.id='rbub';document.body.append(bub);bub.onclick=()=>$('rm').classList.add('on');
 const lvb=el('button','🚪 Leave','rb');lvb.style.cssText='display:none;margin-left:6px;font-size:13px;padding:8px 10px';lvb.onclick=async()=>{if(await ask('Room permanently chhadna hai?')){leave();if(on('inbox'))rInbox()}};$('rx').parentElement.append(lvb);
 let lastTitle='';setInterval(()=>{const show=!!P&&!$('rm').classList.contains('on');bub.style.display=show?'block':'none';lvb.style.display=P?'':'none';if(show)bub.textContent='🎙️ '+(R?R.name+' · '+Object.keys(R.m).length:'Room');if(keep&&R&&R.name!==lastTitle&&'mediaSession' in navigator){lastTitle=R.name;try{navigator.mediaSession.metadata=new MediaMetadata({title:'🎙️ '+R.name,artist:'Voice room chal reha hai'})}catch(e){}}},600);
-const seatAv=e=>{const i=picI(e.pic,e.name);i.append(el('u',String(lv(e.xp)),'sl'));return i};
+const seatAv=e=>{const i=picI(e.pic,e.name);i.classList.add('t'+lvTier(lv(e.xp)));i.append(el('u',String(lv(e.xp)),'sl'));return i};
 const st2=document.createElement('style');st2.textContent=`
 #rm #rseats .seat i{position:relative;overflow:visible}
 #rm #rseats .seat.full i{border:2px solid #b66bff;box-shadow:0 0 0 2px #5b2a9e}
@@ -1544,7 +1564,7 @@ function sheet(head,items){let d=$('rsh');if(!d){d=document.createElement('div')
 const adminOnly=f=>()=>isAdm(myId)?f():toast('Only Host / Co-host');
 const fmtK=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(n||0);
 function profileSheet(){if(!R)return;const h=el('div','','rshh'),L=lv(W.xp);
- h.innerHTML='';const av0=el('div',(me.name||'U')[0].toUpperCase(),'rsav');picApply(av0,me.pic,1e7);h.append(av0,el('b',me.name||'User'),el('small',(me.handle?'@'+me.handle+' · ':'')+'Lv '+L+' · 🪙 '+W.c+' · Room Lv '+lv(R.xp)));
+ h.innerHTML='';const av0=el('div',(me.name||'U')[0].toUpperCase(),'rsav');picApply(av0,me.pic,1e7);av0.classList.add('vt'+lvTier(L));h.append(av0,el('b',me.name||'User'),el('small',(me.handle?'@'+me.handle+' · ':'')+'Lv '+L+' · 🪙 '+W.c+' · 🛡 '+rlv(R.xp)));
  const st=el('div','','rsst');st.innerHTML='<div><b>'+fmtK(W.sent)+'</b><small>Gifts Sent</small></div><div><b>'+fmtK(W.recv)+'</b><small>Gifts Received</small></div>';h.append(st);
  sheet(h,[['📈','Chatroom host hub',adminOnly(adminMenu),'NEW'],['🏅','My level',()=>{const I=lvInfo(W.xp);alert('Level '+L+'\n'+(I.need?I.cur+' / '+I.need+' coins spent for next level':'Max level reached'))}],
   ['👥','My Supporters',()=>{const o=Object.entries((R.sup||{})[myId]||{}).sort((a,b)=>b[1]-a[1]).slice(0,10);alert(o.length?o.map((x,i)=>(i+1)+'. '+x[0]+' — '+x[1]).join('\n'):'No supporters yet')}],
@@ -1552,13 +1572,11 @@ function profileSheet(){if(!R)return;const h=el('div','','rshh'),L=lv(W.xp);
 function refreshRoom(){if(!R)return;if(host){Object.values(calls).forEach(c=>{try{c.close()}catch(e){}});calls={};$('raud').replaceChildren();push();toast('Refreshed ✓')}else{const c=code;leave();setTimeout(()=>{$('rcode').value=c;join()},400)}}
 const TAGS=['Gaming','Music','Punjabi','Chat','Shayari','Comedy','Study','Friends'];
 function roomMenu(){if(!R)return toast('Join a room first');
- const it=[['👤','My profile',profileSheet],['🔗','Share room link',shareRoom],['🔄','Refresh Chatroom',refreshRoom]];
+ const it=[['👤','My profile',profileSheet],['🛡','Room level',roomLevelInfo],['🔗','Share room link',shareRoom],['🔄','Refresh Chatroom',refreshRoom]];
  if(hh())it.push(['#','Change Tag',()=>sheet(null,TAGS.concat(['(none)']).map(t=>['#',t,()=>adm({a:'tag',v:t==='(none)'?'':t})]))]);
  if(!host)it.push(['🗑','Remove from my list',()=>{setLS('ak_joined',get('ak_joined',[]).filter(x=>x.code!==code));toast('Removed ✓');leave();if(on('inbox'))rInbox()}]);it.push(['❓','Help',()=>alert('Seat 1 = Host, Seat 2 = Co-host. Tap an empty seat to speak. 🎮 = games, sounds and stickers. Host / Co-host: ⚙️ Admin for theme, mute, kick, lock and more.')]);
  sheet(null,it)}
-function actMenu(){if(!R)return;sheet(null,[['🎲','Truth or Dare',adminOnly(()=>adm({a:'tod'}))],['⚔','Battle Mode',adminOnly(async()=>{const n=await prompt('Battle minutes (1-10)','3');if(n)adm({a:'battle',n})})],
- ['📅','Create Event',adminOnly(async()=>{const v=await prompt('Event title (empty = remove)',R.ev||'');if(v!==null)adm({a:'event',v:v.trim()})})],['💀','Elimination Mode',adminOnly(()=>adm({a:'elim'}))],
- ['🖼','Stickers',()=>$('rstp').classList.add('on')],['🎵','Audio Emoji',()=>sheet(null,[['👏','Clap',()=>sendSfx('clap')],['🥁','Drum',()=>sendSfx('drum')],['🎺','Horn',()=>sendSfx('horn')],['😂','Laugh',()=>sendSfx('laugh')]])]])}
+function actMenu(){if(!R)return;sheet(null,[['🖼','Stickers',()=>$('rstp').classList.add('on')],['🎵','Audio Emoji',()=>sheet(null,[['👏','Clap',()=>sendSfx('clap')],['🥁','Drum',()=>sendSfx('drum')],['🎺','Horn',()=>sendSfx('horn')],['😂','Laugh',()=>sendSfx('laugh')]])]])}
 const mb=el('button','⋮','rb');mb.id='rmore';mb.style.cssText='display:none;margin-left:auto;font-size:20px';mb.hidden=true;$('rtitle').after(mb);mb.onclick=roomMenu;
 
 
@@ -1569,7 +1587,7 @@ function chestAdd(n){R.cc=(R.cc||0)+n;while(R.cc>=needF(R.cb||0)){R.cc-=needF(R.
 function shareRoom(){if(!code)return;const u=location.href.split('#')[0]+'#join='+code,t='Join my Akal Chat room "'+(R?R.name:'')+'" — code '+code;if(navigator.share)navigator.share({text:t,url:u}).catch(()=>{});else navigator.clipboard.writeText(t+'\n'+u).then(()=>toast('Link copied ✓'),()=>prompt('',u))}
 setTimeout(()=>{const m=location.hash.match(/^#join=([A-Za-z0-9]{6})/);if(m&&typeof sess!=='undefined'&&sess&&!P){$('roomb').click();AKR.join(m[1].toUpperCase())}},1500);
 const busy=()=>{if(P){alert('ਪਹਿਲਾਂ ਮੌਜੂਦਾ room ਛੱਡੋ');return true}return false};
-window.AKR={mine:mineL,edit:editR,lv,wallet:()=>{daily();return W},del:c=>{akUnpublishRoom(c);setLS('ak_rooms',mineL().filter(r=>r.code!==c))},
+window.AKR={mine:mineL,edit:editR,lv:rlv,ulv:lv,wallet:()=>{daily();return W},del:c=>{akUnpublishRoom(c);setLS('ak_rooms',mineL().filter(r=>r.code!==c))},
  make:n=>{if(!busy()){$('rname').value=n;create()}},open:c=>{const r=mineL().find(x=>x.code===c);if(r&&!busy()){$('rname').value=r.name;create()}},join:c=>{if(!busy()){$('rcode').value=c;join()}}};
 GIFTS.forEach((g,i)=>{const o=el('option',g[0]+' '+g[1]);o.value=i;$('rgift').append(o)});
 const b=el('button','🎙️','ic');b.id='roomb';$('profb').before(b);b.onclick=()=>{$('rm').classList.add('on');lobby()};
@@ -1633,7 +1651,7 @@ function rRooms(){
   if(!all.length){results.append(el('p','ਕੋਈ matching room ਨਹੀਂ ਮਿਲਿਆ। Room code ਨਾਲ ਵੀ Join ਕਰ ਸਕਦੇ ਹੋ।','mut'));return}
   all.forEach(r=>{
    const priv=!!r.pass||r.visibility==='private';
-   const sub=(r._source==='created'?'Created by you':'Joined')+' · '+(priv?'🔒 Private':'🌐 Public')+' · Code '+r.code+(r._source==='created'?' · Lv '+AKR.lv(r.xp):'');
+   const sub=(r._source==='created'?'Created by you':'Joined')+' · '+(priv?'🔒 Private':'🌐 Public')+' · Code '+r.code+(r._source==='created'?' · 🛡 '+AKR.lv(r.xp):'');
    const item=row(priv?'🔒':'🌐',r.name,sub,()=>{openRoom();r._source==='created'?AKR.open(r.code):AKR.join(r.code)});
    if(r._source==='created'){
     const more=el('button','⋮');more.style.cssText='font-size:22px;flex:none';more.onclick=e=>{e.stopPropagation();pop([
@@ -1689,7 +1707,7 @@ async function rExp(){
 }
 $('eq').oninput=rExp;
 function rWal(){
- const w=AKR.wallet(),b=$('wal');b.replaceChildren(el('h3','👛 My Wallet'),el('h2','🪙 '+w.c),el('p','User Lv '+AKR.lv(w.xp)+' · ਰੋਜ਼ 1000 ਮੁਫ਼ਤ coins','mut'),el('b','History'));
+ const w=AKR.wallet(),b=$('wal');b.replaceChildren(el('h3','👛 My Wallet'),el('h2','🪙 '+w.c),el('p','User Lv '+AKR.ulv(w.xp)+' · ਰੋਜ਼ 1000 ਮੁਫ਼ਤ coins','mut'),el('b','History'));
  const h=J('ak_hist',[]);h.forEach(x=>b.append(row('🎁',x.x,new Date(x.ts).toLocaleString(),()=>{})));if(!h.length)b.append(el('p','ਹਾਲੇ ਕੋਈ gift ਨਹੀਂ ਭੇਜਿਆ','mut'));
 }
 // bottom menu
@@ -1802,23 +1820,16 @@ const A=()=>{try{return JSON.parse(localStorage.getItem('ak_acct')||'{}')}catch(
 const pb=document.createElement('button');pb.className='ic';pb.id='pmenu';pb.textContent='☰';$('pcov').append(pb);
 const _r=rProf;rProf=function(){_r.apply(this,arguments);pb.style.display=profOwner===me.id?'':'none'};
 const tgl=(id,on)=>'<div class="tg'+(on?' on':'')+'" id="'+id+'"></div>';
-function dr(){const L=S.lang==='en';
- const it=(ic,t,id,x)=>'<div class="dri" id="'+id+'"><i>'+ic+'</i><span>'+t+(x&&x.s?'<small class="mut">'+x.s+'</small>':'')+'</span>'+((x&&x.r)||'')+'</div>';
- $('drp').innerHTML=it('➕','Discover People','d1')+it('🪙','Refer and Earn','d2')+it('📈','Creator Hub','d3')+it('✏️','Edit Profile','d4')+it('🔒','Privacy Settings','d5')+'<div class="drl"></div>'
- +it('₹','Data Saver','d6',{r:tgl('t6',S.dataSaver)})+it('ह','English Mode','d7',{r:tgl('t7',L)})+it('✅','Apply for verification','d8')
- +it('🌐','Change language','d9',{s:LN[S.lang],r:'›'})+it('🔗','Share','d10',{r:'›'})
- +'<div style="margin:auto 16px 0;padding-top:16px"><button class="btn" id="d11" style="background:#4a6cf7">⚙ Account Settings</button></div>';
- const c=(i,f)=>$(i).onclick=f,cl=()=>$('dr').classList.remove('on');
- c('d1',()=>{cl();go('feed')});
- c('d2',()=>{cl();sh()});
- c('d3',()=>{cl();$('fpost').click()});
- c('d4',()=>{cl();openEdit()});
- c('d5',()=>{cl();go('set');setTimeout(()=>{const h=[...document.querySelectorAll('#sbody h4')].find(e=>e.textContent==='Privacy');h&&h.scrollIntoView()},50)});
- c('d6',()=>{S.dataSaver=!S.dataSaver;saveS();toast(S.dataSaver?'Data Saver ON ✓':'Data Saver OFF');dr()});
- c('d7',()=>{S.lang=S.lang==='en'?'pa':'en';saveS();applyLang();toast('✓ '+LN[S.lang]);dr()});
- c('d8',()=>toast('Request sent ✓'));
- c('d9',()=>window.akLP());
- c('d10',sh);c('d11',()=>{cl();acOpen()});}
+function dr(){
+  const it=(ic,t,id,x)=>'<div class="dri" id="'+id+'"><i>'+ic+'</i><span>'+t+(x&&x.s?'<small class="mut">'+x.s+'</small>':'')+'</span>'+((x&&x.r)||'')+'</div>';
+  $('drp').innerHTML=it('✏️','Edit Profile','d4')+it('🔒','Privacy Settings','d5')+'<div class="drl"></div>'
+  +it('🌐','Change language','d9',{s:LN[S.lang],r:'›'})+it('🔗','Share my ID','d10',{r:'›'})
+  +'<div style="margin:auto 16px 0;padding-top:16px"><button class="btn" id="d11" style="background:#4a6cf7">⚙ Account Settings</button></div>';
+  const c=(i,f)=>$(i).onclick=f,cl=()=>$('dr').classList.remove('on');
+  c('d4',()=>{cl();openEdit()});
+  c('d5',()=>{cl();go('set');setTimeout(()=>{const h=[...document.querySelectorAll('#sbody h4')].find(e=>e.textContent==='Privacy');h&&h.scrollIntoView()},50)});
+  c('d9',()=>window.akLP());
+  c('d10',sh);c('d11',()=>{cl();acOpen()});}
 window.akDr=dr;
 function sh(){const t='Akal Chat — my Online Code: '+codeOf(me.id);if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>toast('Copied ✓'),()=>prompt('',t))}
 pb.onclick=()=>{dr();$('dr').classList.add('on')};
@@ -1946,6 +1957,55 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-sha
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 
+<style id="ak-vip-v1">
+/* VIP levels: 1-19 normal, 20-25 VIP (neon), 26-49 Gold, 50 HOT */
+@keyframes akhot{from{box-shadow:0 0 0 3px #ff1744,0 0 10px #ff6d00}to{box-shadow:0 0 0 3px #ff9100,0 0 22px #ff1744}}
+@keyframes akhotbg{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+@keyframes akspin{to{transform:rotate(360deg)}}
+#rm .seat i .sl{background:linear-gradient(180deg,#eceff1,#90a4ae);color:#263238}
+#rm .seat i.t1 .sl{background:linear-gradient(90deg,#00e5ff,#7c4dff);color:#fff}
+#rm .seat i.t2 .sl{background:linear-gradient(180deg,#fff3b0,#ffc107 55%,#b8860b);color:#3a2200}
+#rm .seat i.t3 .sl{background:linear-gradient(90deg,#ff1744,#ff9100,#ff1744);background-size:200% 100%;animation:akhotbg 2s linear infinite;color:#fff}
+#rm #rseats .seat i.t1::before,#rm #rseats .seat i.t2::before,#rm #rseats .seat i.t3::before{content:'';position:absolute;inset:-6px;border-radius:50%;padding:3px;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+#rm #rseats .seat i.t1::before{background:linear-gradient(135deg,#00e5ff,#7c4dff,#00e5ff);filter:drop-shadow(0 0 4px #7c4dff)}
+#rm #rseats .seat i.t2::before{background:linear-gradient(135deg,#fff3b0,#ffc107,#b8860b,#fff3b0);filter:drop-shadow(0 0 5px #ffc107)}
+#rm #rseats .seat i.t3::before{background:conic-gradient(#ff1744,#ff9100,#ffea00,#ff1744);filter:drop-shadow(0 0 6px #ff1744);animation:akspin 3s linear infinite}
+#rm #rseats .seat i.t1::after{content:'💎';position:absolute;top:-12px;right:-8px;font-size:14px}
+#rm #rseats .seat i.t2::after{content:'👑';position:absolute;top:-12px;right:-8px;font-size:14px}
+#rm #rseats .seat i.t3::after{content:'🔥';position:absolute;top:-12px;right:-8px;font-size:15px}
+#rlog .cr .cx{display:inline-block;max-width:100%;background:#ffffff26;color:#fff;border-radius:4px 16px 16px 16px;padding:6px 12px}
+#rlog .cr .cx.st{background:none;border:0;padding:0}
+#rlog .cr.t1 .cx:not(.st){background:linear-gradient(135deg,#3949ab,#7c4dff);border:1px solid #b388ff}
+#rlog .cr.t2 .cx:not(.st){background:linear-gradient(135deg,#8a5a00,#ffc107);color:#2b1a00;border:1px solid #ffe082;font-weight:600}
+#rlog .cr.t3 .cx:not(.st){background:linear-gradient(135deg,#b71c1c,#ff6d00,#ff1744);background-size:200% 200%;animation:akhotbg 3s ease infinite;border:1px solid #ffab91;color:#fff;font-weight:700;text-shadow:0 1px 2px #0008}
+#rlog .lvb{background:linear-gradient(90deg,#78909c,#455a64);border-color:#b0bec5;color:#eceff1}
+#rlog .cr.t1 .lvb{background:linear-gradient(90deg,#00b8d4,#7c4dff);border-color:#b388ff;color:#fff}
+#rlog .cr.t2 .lvb{background:linear-gradient(90deg,#b8860b,#ffc107);border-color:#ffe082;color:#3a2200}
+#rlog .cr.t3 .lvb{background:linear-gradient(90deg,#ff1744,#ff9100);border-color:#ffab91;color:#fff}
+#rlog .cr.t1 .cav{border-color:#b388ff;box-shadow:0 0 8px #7c4dff}
+#rlog .cr.t2 .cav{border-color:#ffd54f;box-shadow:0 0 10px #ffc107}
+#rlog .cr.t3 .cav{border-color:#ff5252;animation:akhot 1.2s ease-in-out infinite alternate}
+#rlog .cr.t1 .cn{color:#80d8ff!important}#rlog .cr.t2 .cn{color:#ffd54f!important}#rlog .cr.t3 .cn{color:#ff8a65!important}
+.vt1{box-shadow:0 0 0 3px #7c4dff,0 0 12px #00e5ff}
+.vt2{box-shadow:0 0 0 3px #ffd54f,0 0 16px #ffb300}
+.vt3{animation:akhot 1.2s ease-in-out infinite alternate}
+#ronl .vc1{box-shadow:inset 0 0 0 1px #7c4dff;color:#80d8ff!important}
+#ronl .vc2{box-shadow:inset 0 0 0 1px #ffc107;color:#ffd54f!important}
+#ronl .vc3{box-shadow:inset 0 0 0 1px #ff5252;color:#ff8a65!important;font-weight:700}
+#akrs{flex:none;display:inline-block;margin-left:6px;padding:2px 9px;border-radius:12px;font-size:13px;font-weight:700;background:linear-gradient(90deg,#78909c,#37474f);color:#eceff1;border:1px solid #b0bec5}
+#akrs.rs1{background:linear-gradient(90deg,#00b8d4,#7c4dff);border-color:#b388ff;color:#fff;box-shadow:0 0 8px #7c4dff}
+#akrs.rs2{background:linear-gradient(90deg,#b8860b,#ffd54f,#b8860b);border-color:#ffe082;color:#3a2200;box-shadow:0 0 10px #ffc107}
+#akrs.rs3{background:linear-gradient(90deg,#ff1744,#ff9100,#ff1744);background-size:200% 100%;animation:akhotbg 2s linear infinite;border-color:#ffab91;color:#fff;box-shadow:0 0 12px #ff1744}
+#aklvb{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;vertical-align:middle;background:#78909c;color:#fff}
+#aklvb.t1{background:linear-gradient(90deg,#00b8d4,#7c4dff)}
+#aklvb.t2{background:linear-gradient(90deg,#b8860b,#ffc107);color:#3a2200}
+#aklvb.t3{background:linear-gradient(90deg,#ff1744,#ff9100)}
+</style>
+<script>
+/* own profile: avatar frame + level chip by VIP tier */
+(function(){try{const _p=rProf;rProf=function(){_p.apply(this,arguments);try{const a=$('pfav'),n=$('pfn');a.classList.remove('vt1','vt2','vt3');let b=$('aklvb');if(!b){b=document.createElement('span');b.id='aklvb';n.after(b)}
+ if(profOwner===me.id){const l=lv(W.xp),t=lvTier(l);if(t)a.classList.add('vt'+t);b.className='t'+t;b.textContent=(t===3?'🔥 HOT ':t===2?'👑 GOLD ':t===1?'💎 VIP ':'')+'Lv '+l;b.style.display=''}else b.style.display='none'}catch(e){}}}catch(e){}})();
+</script>
 <!-- AKAL CHAT Premium Upgrade v2: original Firebase-connected app preserved -->
 </body>
 </html>

@@ -2421,19 +2421,19 @@ $$('#ak-gss').onclick=function(){
  animation:akgSweep 2.6s linear infinite,akgTwinkle 1.8s ease-in-out infinite}
 </style>
 <style id="ak-quickgift-css">
-#ak-ludobox{flex-direction:row!important;align-items:center!important;gap:8px!important}
-#ak-qg{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;align-items:center;background:#fff;border-radius:22px;padding:3px 8px;height:42px;scrollbar-width:none;box-shadow:0 0 10px #fff8}
+#ak-ludobox{flex-direction:row!important;align-items:center!important;gap:6px!important}
+#ak-qg{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;align-items:center;background:none;padding:0 2px;height:62px;scrollbar-width:none}
 #ak-qg::-webkit-scrollbar{display:none}
-#ak-qg button{flex:none;display:flex;align-items:center;gap:2px;border:0;background:#f4eefb;border-radius:16px;padding:1px 8px 1px 2px;height:34px;color:#333;font-size:12px;font-weight:700}
-#ak-qg button img{width:30px;height:30px;object-fit:contain}
-#ak-qg button:active{transform:scale(.92)}
+#ak-qg button{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:0;background:none;padding:0;width:50px;height:60px;color:#fff;font-size:11px;font-weight:800;text-shadow:0 1px 3px #000}
+#ak-qg button img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 2px 3px #0009)}
+#ak-qg button:active{transform:scale(.9)}
 </style>
 <script>
 (function(){
 var box=window.__akBox,rgs=document.getElementById('rgs'),rto=document.getElementById('rto');if(!box||!rgs||!rto)return;
-var bs=[].slice.call(rgs.querySelectorAll('button'));if(bs.length<=9)return;
+var bs=[].slice.call(rgs.querySelectorAll('button'));if(!bs.length)return;
 var qg=document.createElement('div');qg.id='ak-qg';
-bs.slice(9).forEach(function(b){var im=b.querySelector('img'),price=((b.querySelector('span')||{}).textContent||'').replace(/\D/g,'');
+bs.forEach(function(b){var im=b.querySelector('img'),price=((b.querySelector('span')||{}).textContent||'').replace(/\D/g,'');
  var t=document.createElement('button');t.type='button';if(im){var h=document.createElement('img');h.src=im.src;h.alt='';t.append(h)}
  t.append(document.createTextNode('\uD83E\uDE99'+price));
  t.onclick=function(){var to=rto.value||(rto.options[0]||{}).value;if(!to)return alert('\u0A15\u0A4B\u0A08 \u0A39\u0A4B\u0A30 user \u0A28\u0A39\u0A40\u0A02');rto.value=to;b.click()};
@@ -2441,5 +2441,15 @@ bs.slice(9).forEach(function(b){var im=b.querySelector('img'),price=((b.querySel
 box.append(qg);
 })();
 </script>
+<style id="ak-header-fit">
+/* header: room name full, small green switches pinned right on the same line */
+#rm>.ln:first-child{flex-wrap:nowrap!important;gap:5px!important;align-items:center}
+#rm>.ln:first-child #rx{flex:none}
+#rm>.ln:first-child #rtitle{flex:0 1 auto!important;min-width:0;max-width:none!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:15px;line-height:1.15;word-break:break-word}
+#rm>.ln:first-child #akrs{flex:none;white-space:nowrap}
+#rm>.ln:first-child button:not(#rx){flex:none!important;width:30px!important;height:30px!important;min-width:0!important;padding:0!important;margin:0 0 0 2px!important;font-size:13px!important;border-radius:8px!important;display:inline-grid;place-items:center;overflow:hidden;white-space:nowrap}
+#rm>.ln:first-child #rmore{margin-left:auto!important}
+#rm>.ln:first-child button:not(#rx):not(#rmore){margin-left:2px!important}
+</style>
 </body>
 </html>

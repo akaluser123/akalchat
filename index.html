@@ -2398,5 +2398,20 @@ $$('#ak-gss').onclick=function(){
 };
 })();
 </script>
+<style id="ak-green-glitter">
+/* Green glittery buttons (room header + bottom bar) */
+@keyframes akgSweep{0%{background-position:-120% 0,0 0,0 0,0 0}100%{background-position:220% 0,0 0,0 0,0 0}}
+@keyframes akgTwinkle{0%,100%{box-shadow:0 0 6px #00e676aa,0 0 14px #00e67655,inset 0 1px 0 #ffffff88}50%{box-shadow:0 0 10px #69f0aeee,0 0 22px #00e676aa,inset 0 1px 0 #fff}}
+#rm .rb,#rm .ln>button:not(#rx),#rtxrow button.rb{
+ background:
+  linear-gradient(110deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) -120% 0/60% 100% no-repeat,
+  radial-gradient(circle at 20% 25%,#fff 0 1px,transparent 1.6px),
+  radial-gradient(circle at 75% 35%,#fff 0 1px,transparent 1.6px),
+  linear-gradient(135deg,#00c853,#00e676 50%,#1de9b6)!important;
+ background-size:60% 100%,14px 14px,11px 11px,100% 100%!important;
+ background-repeat:no-repeat,repeat,repeat,no-repeat!important;
+ color:#fff!important;text-shadow:0 1px 3px #004d20;border:1px solid #b9f6ca!important;
+ animation:akgSweep 2.6s linear infinite,akgTwinkle 1.8s ease-in-out infinite}
+</style>
 </body>
 </html>

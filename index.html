@@ -1214,7 +1214,7 @@ function join(rj){
  host=false;code=c;const p=P=new Peer({config:iceCfg()});enter();$('rinfo').textContent='Connecting…';
  p.on('open',id=>{if(P!==p)return;myId=id;hc=p.connect('akroom-'+c,{reliable:true});
   hc.on('open',()=>hc.send({t:'join',...who(),po:rj?rj.po:undefined}));let saved=false;
-  hc.on('data',d=>{if(P!==p||!d)return;if(d.t==='state'){R=d.r;if(rec){rec.done=true;rec=null}if(!saved){saved=true;setLS('ak_joined',[{code:c,name:clean(R.name)},...get('ak_joined',[]).filter(r=>r.code!==c)].slice(0,20))}draw();if(!lkRoom&&!lkStarting)lkStart(c).then(ok=>{if(!ok)mesh()});else if(lkRoom)lkSyncMic();mesh()}else if(d.t==='locked'){prompt('🔒 Room password').then(x=>{if(x===null)leave();else hc.send({t:'join',...who(),po:rj?rj.po:undefined,pass:x})})}else if(d.t==='log')log(d.x,+d.ts||0);else if(d.t==='clr')$('rlog').replaceChildren();else if(d.t==='chest'){boxGive(+d.c||0,+d.tr||0)}else if(d.t==='rcv'){W.recv=(W.recv||0)+(+d.n||0);saveW()}else if(d.t==='sfx')sfx(d.k);else if(d.t==='banned')fail('Tuhanu is room ton block kita gaya hai');else if(d.t==='kick')fail('Host ne tuhanu room ton kadh ditta');else if(d.t==='paid'){hist('Gift ਭੇਜਿਆ · -'+d.n+' coins');W.c-=d.n;W.xp+=d.n;W.sent=(W.sent||0)+d.n;saveW();hc.send({t:'me',...who()})}else if(d.t==='bye')noHand=true;else if(d.t==='full')fail('Room ਭਰਿਆ ਹੋਇਆ ਹੈ')});
+  hc.on('data',d=>{if(P!==p||!d)return;if(d.t==='state'){R=d.r;try{const L=rlv(R.xp),N=Math.max(1,Object.keys(R.m||{}).length);['ak_joined','ak_rooms'].forEach(k=>{const a=get(k,null);if(Array.isArray(a)&&a.some(r=>r&&r.code===c&&(r.lv!==L||r.on!==N)))setLS(k,a.map(r=>r&&r.code===c?{...r,lv:L,on:N}:r))})}catch(e){}if(rec){rec.done=true;rec=null}if(!saved){saved=true;setLS('ak_joined',[{code:c,name:clean(R.name)},...get('ak_joined',[]).filter(r=>r.code!==c)].slice(0,20))}draw();if(!lkRoom&&!lkStarting)lkStart(c).then(ok=>{if(!ok)mesh()});else if(lkRoom)lkSyncMic();mesh()}else if(d.t==='locked'){prompt('🔒 Room password').then(x=>{if(x===null)leave();else hc.send({t:'join',...who(),po:rj?rj.po:undefined,pass:x})})}else if(d.t==='log')log(d.x,+d.ts||0);else if(d.t==='clr')$('rlog').replaceChildren();else if(d.t==='chest'){boxGive(+d.c||0,+d.tr||0)}else if(d.t==='rcv'){W.recv=(W.recv||0)+(+d.n||0);saveW()}else if(d.t==='sfx')sfx(d.k);else if(d.t==='banned')fail('Tuhanu is room ton block kita gaya hai');else if(d.t==='kick')fail('Host ne tuhanu room ton kadh ditta');else if(d.t==='paid'){hist('Gift ਭੇਜਿਆ · -'+d.n+' coins');W.c-=d.n;W.xp+=d.n;W.sent=(W.sent||0)+d.n;saveW();hc.send({t:'me',...who()})}else if(d.t==='bye')noHand=true;else if(d.t==='full')fail('Room ਭਰਿਆ ਹੋਇਆ ਹੈ')});
   hc.on('close',()=>{if(P===p)handover(p)})});
  wireCalls(p);keepOn(p);p.on('error',e=>{if(P!==p)return;if(rj&&rec&&!rec.done){if(rec.hosting||!String(e.message||'').includes('akroom-'))return;if(Date.now()<rec.until)setTimeout(()=>{if(P===p&&rec&&!rec.done&&!rec.hosting)join(rj)},3000);return}if(R){if(e.type!=='peer-unavailable')netErr(p,e);return}fail(e.type==='peer-unavailable'?'Room ਨਹੀਂ ਮਿਲਿਆ (host online ਹੋਣਾ ਚਾਹੀਦਾ)':'Error: '+e.type)});
 }
@@ -1441,7 +1441,7 @@ function themeMenu(){let d=$('rth');if(!d){d=el('div','','');d.id='rth';document
  const cats=[];TH.forEach((t,i)=>{const c=t[2]||'Classic';let g=cats.find(x=>x[0]===c);if(!g){g=[c,[]];cats.push(g)}g[1].push(i)});
   cats.forEach(([c,ix])=>{const ch=el('div',c,'thc');d.append(ch);ix.forEach(i=>{const t=TH[i],b=el('button',t[0]);b.style.background=t[1];if((R.th||0)===i)b.className='sel';b.onclick=()=>{adm({a:'theme',n:i});d.classList.remove('on')};d.append(b)})});
  const c=el('button','Close','cl');c.onclick=()=>d.classList.remove('on');c.style.gridColumn='1/-1';d.append(c);d.classList.add('on')}
-function akShield(){try{let b=$('akrs');if(!b){b=document.createElement('span');b.id='akrs';$('rtitle').after(b)}const n=rlv(R.xp);b.className='rs'+rTier(n);b.textContent='🛡 '+n;b.style.display=''}catch(e){}}
+function akShield(){try{let b=$('akrs');if(!b){b=document.createElement('span');b.id='akrs';$('rtitle').after(b)}const n=rlv(R.xp);b.className='rs'+rTier(n);b.innerHTML=window.akShieldHTML?window.akShieldHTML(n):'🛡 '+n;b.style.display=''}catch(e){}}
 function roomLevelInfo(){if(!R)return;const x=+R.xp||0,n=rlv(x);alert('🛡 Room Level '+n+(n>=50?'\nMax level reached':'\n'+(x-RLVT[n]).toLocaleString()+' / '+(RLVT[n+1]-RLVT[n]).toLocaleString()+' coins for Lv '+(n+1))+'\nTotal gifts in room: '+x.toLocaleString()+' coins')}
 function adminListMenu(){if(!R||!hh())return;
  const adc=host?get('ak_radc_'+code,[]):(R.adc||[]),known=new Map();
@@ -1869,6 +1869,7 @@ function rRooms(){
    const priv=!!r.pass||r.visibility==='private';
    const sub='Code '+r.code;
    const item=row(priv?'🔒':'🌐',r.name,sub,()=>{openRoom();r._source==='created'?AKR.open(r.code):AKR.join(r.code)});
+   try{const sm=item.querySelector('small');if(sm&&window.akShieldHTML){sm.style.cssText='display:flex;align-items:center;gap:8px';const on=document.createElement('span');on.textContent=(r.on||0)+' online';on.style.cssText='color:#3b8cff;font-size:14px;font-weight:600';sm.append(on);const bd=document.createElement('span');bd.innerHTML=window.akShieldHTML(r.lv||1,30);sm.append(bd)}}catch(e){}
    if(r._source==='created'){
     const more=el('button','⋮');more.style.cssText='font-size:22px;flex:none';more.onclick=e=>{e.stopPropagation();pop([
      ['▶️ Start room',()=>{openRoom();AKR.open(r.code)}],
@@ -2475,6 +2476,19 @@ b.onclick=function(e){e.stopPropagation();if(p.classList.contains('on'))return p
  var r=b.getBoundingClientRect();p.style.top=(r.bottom+6)+'px';p.style.right=Math.max(6,innerWidth-r.right)+'px';p.classList.add('on')};
 document.addEventListener('click',function(e){if(!p.contains(e.target)&&e.target!==b)p.classList.remove('on')});
 })();
+</script>
+<style id="ak-shield-big">
+#rm>.ln:first-child #akrs{height:40px!important;min-width:56px;display:inline-flex!important;align-items:center;justify-content:center;gap:3px;padding:0 12px!important;font-size:18px!important;font-weight:800;line-height:1;border-radius:20px!important;white-space:nowrap}
+</style>
+<style id="ak-shield-svg">
+#akrs,#akrs.rs0,#akrs.rs1,#akrs.rs2,#akrs.rs3{background:none!important;border:0!important;box-shadow:none!important;animation:none!important;padding:0!important;margin-left:4px!important;min-width:0!important;height:auto!important;border-radius:0!important;display:inline-flex!important;align-items:center}
+.aksh{display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 2px #0007)}
+</style>
+<script>
+window.akShieldHTML=function(n,size){n=+n||1;size=size||40;var t=n>=50?3:n>=20?2:n>=10?1:0,
+ C=[['#cfd8dc','#607d8b','#37474f','#fff'],['#80deea','#7c4dff','#311b92','#fff'],['#fff3b0','#ffc107','#8a5a00','#3a2200'],['#ffab91','#ff1744','#b71c1c','#fff']][t],
+ id='ash'+Math.random().toString(36).slice(2,7),fs=String(n).length>2?13:String(n).length>1?16:19;
+ return '<svg class="aksh" width="'+size+'" height="'+size+'" viewBox="0 0 40 40"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+C[0]+'"/><stop offset="1" stop-color="'+C[1]+'"/></linearGradient></defs><path d="M20 2 L34 8 V20 C34 29 28 35 20 38 C12 35 6 29 6 20 V8 Z" fill="url(#'+id+')" stroke="'+C[2]+'" stroke-width="2" stroke-linejoin="round"/><text x="20" y="21" text-anchor="middle" dominant-baseline="central" font-family="system-ui,Arial,sans-serif" font-weight="800" font-size="'+fs+'" fill="'+C[3]+'" stroke="'+C[2]+'" stroke-width=".6" paint-order="stroke">'+n+'</text></svg>'};
 </script>
 </body>
 </html>

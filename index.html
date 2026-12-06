@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0b3fc4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-06k";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-06l";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -1058,6 +1058,7 @@ if(!sess){
  </div>
  <div id="rin" style="display:none;flex-direction:column;flex:1">
   <div id="rinfo"></div><div id="rseats"></div><div id="rlog"></div>
+  <div id="rgs"></div>
   <div class="ln"><select id="rto" style="flex:1"></select><select id="rgift"></select><button class="rb" id="rsend">ਭੇਜੋ 🎁</button></div>
   <div class="ln"><button class="rb" id="rmute">🎤 Mute</button><button class="rb" id="rdown">Seat ਛੱਡੋ</button><button class="rb" id="rcopy">Code copy</button></div>
  </div>
@@ -1065,7 +1066,7 @@ if(!sess){
 </div>
 <script>
 (()=>{
-const GIFTS=[['🌹',10],['☂️',100],['🚀',500],['👑',1000]],SEATS=8;
+const GIFTS=[['🌹',10],['☂️',100],['🚀',500],['👑',1000],['💖',9],['💋',20],['🍫',42],['🕶️',9],['🎸',9],['🧸',84],['🎂',50],['🍯',100],['💍',500],['💎',1500],['🏍️',2124],['🚗',8500],['🏰',21249]],SEATS=8;
 const get=(k,d)=>{try{return JSON.parse(LS.getItem(k))??d}catch(e){return d}};
 let W=get('ak_wallet',{c:1000,xp:0,day:new Date().toDateString()});
 const saveW=()=>setLS('ak_wallet',W);
@@ -1127,7 +1128,7 @@ function mkRow(o,ts){
  const bd=el('span','','lvb');bd.append(el('em','🎖'),el('b','Lv '+l));
  h.append(n,bd,el('span',clk(ts),'ct'));b.append(h);
  const G=o.g?GIFTS.find(g=>g[0]===o.g):null;
- if(G){const d=el('div','','cg'),x=el('div','','gl');d.append(el('span','Sent '),el('b',clean(o.to)||'User'));x.append(el('span',G[0],'ge'),el('span','x1','gc'));d.append(x);b.append(d)}
+ if(G){const d=el('div','','cg'),x=el('div','','gl');d.append(el('span','Sent '),el('b',clean(o.to)||'User'));x.append(el('span',G[0],'ge'),el('span','x'+(o.n||1),'gc'));d.append(x);b.append(d);if(!ts)giftPop(clean(o.to),G[0])}
  else{const x=String(o.x||'').slice(0,200);b.append(el('div',x,'cx'+(STKRE.test(x)?' st':(o.bb?' bb'+vf(o.bb):''))))}
  r.append(av,b);return r}
 /* ===== Entry effects: white banner + one of 5 HD fire animations (user can switch off in Settings) ===== */
@@ -1217,7 +1218,7 @@ function sit(id,n){if(n>=0&&!seatOk(id,n))return;if(n!==-1&&(!Number.isInteger(n
 function gift(from,to,g,bal){const a=R.m[from],b=R.m[to],G=GIFTS[g];if(!a||!b||!G||from===to||!(bal>=G[1]))return;
  b.got+=G[1];R.xp+=G[1];editR(code,{xp:R.xp});R.sup=R.sup||{};const sp=R.sup[to]=R.sup[to]||{};sp[a.name]=(sp[a.name]||0)+G[1];if(b.conn&&b.conn.open)b.conn.send({t:'rcv',n:G[1]});else{W.recv=(W.recv||0)+G[1];saveW()}chestAdd(G[1]);
  if(a.conn)a.conn.send({t:'paid',n:G[1]});else{hist(G[0]+' '+b.name+' ਨੂੰ · -'+G[1]+' coins');W.c-=G[1];W.xp+=G[1];W.sent=(W.sent||0)+G[1];saveW();a.xp=W.xp}
- say({u:a.name,l:lv(a.conn?a.xp+G[1]:a.xp),g:G[0],to:b.name})}
+ const ck=from+'|'+to+'|'+g,lg=(window.__lg=window.__lg||{}),cb=lg[ck]&&Date.now()-lg[ck].t<8000?lg[ck].n+1:1;lg[ck]={n:cb,t:Date.now()};say({u:a.name,l:lv(a.conn?a.xp+G[1]:a.xp),g:G[0],to:b.name,n:cb})}
 function say(x){log(x);Object.values(R.m).forEach(m=>{if(m.conn&&m.conn.open)m.conn.send({t:'log',x})})}
 function view(){return{sn:host?Object.values(seenAll()).slice(-100).map(o=>({name:o.name,cid:o.cid,h:o.h,xp:o.xp})):(R.sn||[]),name:R.name,xp:R.xp,th:R.th||0,cb:R.cb||0,cc:R.cc||0,tag:R.tag||'',sup:R.sup||{},ev:R.ev||'',bt:R.bt?{end:R.bt.end}:null,co:R.co||'',ad:R.ad||[],adc:host?get('ak_radc_'+code,[]):(R.adc||[]),lk:R.lk||[],mu:R.mu||{},ban:R.ban||[],m:Object.fromEntries(Object.entries(R.m).map(([k,v])=>[k,{name:v.name,xp:v.xp,seat:v.seat,got:v.got,h:v.h,s:v.s,r:v.r,pic:v.pic||'',fr:v.fr||0,bb:v.bb||0,cv:v.cv||0,cid:v.cid||''}]))}}
 function push(){const r=view();Object.values(R.m).forEach(m=>{if(m.conn&&m.conn.open)m.conn.send({t:'state',r})});draw();mesh()}
@@ -1772,6 +1773,18 @@ function chestAdd(n){R.cc=(R.cc||0)+n;while(R.cc>=needF(R.cb||0)){R.cc-=needF(R.
 function shareRoom(){if(!code)return;const L=roomLink();if(navigator.share)navigator.share({text:'🎙️ '+(R?R.name:'Room'),url:L.u}).catch(()=>{});else navigator.clipboard.writeText(L.t).then(()=>toast('Link copied ✓'),()=>prompt('',L.u))}
 setTimeout(()=>{const m=location.hash.match(/^#join=([A-Za-z0-9]{6})/);if(m&&typeof sess!=='undefined'&&sess&&!P){$('roomb').click();AKR.join(m[1].toUpperCase())}},1500);
 const busy=()=>{if(P){alert('ਪਹਿਲਾਂ ਮੌਜੂਦਾ room ਛੱਡੋ');return true}return false};
+/* ===== Gift strip under chat: tap = send gift to selected user (coins cut), shows on their id + in chat ===== */
+(function(){
+const st=document.createElement('style');st.textContent='#rgs{display:flex;gap:6px;overflow-x:auto;flex:none;padding:6px 4px;background:#0007;border-radius:10px;margin-top:4px;-webkit-overflow-scrolling:touch}#rgs button{flex:none;min-width:66px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;border-right:1px solid #fff3;padding:2px 8px;color:#fff}#rgs button b{font-size:30px;line-height:1.1;font-weight:400}#rgs button span{font-size:12px;color:#ffd54f;font-weight:700}#rgs button:active{transform:scale(.92)}#rm #rgift,#rm #rsend{display:none}#rlog .cg{display:inline-block;min-width:62%;background:#ffffff2e;border-radius:10px;padding:8px 12px;color:#fff;font-size:15px}#rlog .gl .gc{font-weight:700;font-style:normal;color:#fff}@keyframes gfup{0%{transform:translate(-50%,0) scale(.3);opacity:0}25%{opacity:1;transform:translate(-50%,-14px) scale(1.5)}100%{transform:translate(-50%,-90px) scale(1);opacity:0}}';document.head.append(st);
+const g=document.getElementById('rgs');
+GIFTS.forEach((G,i)=>{const b=document.createElement('button'),e=document.createElement('b'),p=document.createElement('span');e.textContent=G[0];p.textContent='🪙 '+G[1];b.append(e,p);
+ b.onclick=()=>{const to=$('rto').value;if(!to)return toast('No other user yet');if(W.c<G[1])return alert('Coins ਘੱਟ ਹਨ');act({t:'gift',to,g:i,bal:W.c})};g.append(b)});
+window.giftPop=function(name,em){try{const rm=$('rm');if(!rm||!rm.classList.contains('on'))return;
+ const sd=[...document.querySelectorAll('#rseats .seat')].find(x=>(x.textContent||'').indexOf(name)>=0);if(!sd)return;
+ const r=(sd.querySelector('i')||sd).getBoundingClientRect(),f=document.createElement('div');f.textContent=em;
+ f.style.cssText='position:fixed;left:'+(r.left+r.width/2)+'px;top:'+(r.top+r.height/2-10)+'px;font-size:38px;z-index:2147480500;pointer-events:none;animation:gfup 1.8s ease-out forwards';
+ document.body.append(f);setTimeout(()=>f.remove(),1900)}catch(e){}};
+})();
 window.AKR={mine:mineL,edit:editR,lv:rlv,ulv:lv,wallet:()=>{daily();return W},del:c=>{akUnpublishRoom(c);setLS('ak_rooms',mineL().filter(r=>r.code!==c))},
  make:n=>{if(!busy()){$('rname').value=n;create()}},open:c=>{const r=mineL().find(x=>x.code===c);if(r&&!busy()){$('rname').value=r.name;create()}},join:c=>{if(!busy()){$('rcode').value=c;join()}}};
 GIFTS.forEach((g,i)=>{const o=el('option',g[0]+' '+g[1]);o.value=i;$('rgift').append(o)});

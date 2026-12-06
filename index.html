@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Akal Chat</title>
+<title>AKAL CHAT — Social Studio</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -485,7 +485,6 @@ async function rFeed(){
   const h=document.createElement('div');h.className='fh';const a=document.createElement('div');a.className='av';setAv(a,k.name,k.pic);
   const hn=document.createElement('div');hn.className='hn';const b=document.createElement('b'),s=document.createElement('small');
   b.textContent=own?'You':k.name;s.textContent=ago(p.ts)+(p.type==='video'?' · 🎬 Reel':'');hn.append(b,s);h.append(a,hn);
-  a.style.cursor='pointer';hn.style.cursor='pointer';a.onclick=hn.onclick=()=>openProf(p.owner);
   const mb=document.createElement('button');mb.textContent='⋮';mb.className='pmore';mb.setAttribute('aria-label','Options');mb.onclick=()=>postSheet(p);h.append(mb);
   c.append(h);
   c.dataset.pid=p.id;if(p.cap||p.cat){const t=document.createElement('div');t.className='fcap';t.textContent=[p.cap,p.cat?'📂 '+p.cat:''].filter(Boolean).join(' · ');c.append(t)}
@@ -1887,5 +1886,29 @@ const all=[];['rules','login'].forEach(id=>{const s=document.createElement('sele
 })();
 
 </script>
+
+<style id="akal-premium-polish-v2">
+:root{--ac:#7c3aed;--ak-glow:rgba(124,58,237,.20)}
+body{background:var(--bg);color:var(--fg)}
+header{background:linear-gradient(110deg,rgba(124,58,237,.10),rgba(236,72,153,.07));border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+header>b,.hn b{letter-spacing:.15px}
+button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+button:active{transform:scale(.96)}
+button.btn,.btn,button.primary{border-radius:14px;box-shadow:0 7px 18px var(--ak-glow)}
+input,select,textarea{border-radius:12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-shadow:0 0 0 3px var(--ak-glow)}
+.ov .box,.box{border:1px solid color-mix(in srgb,var(--ac) 20%,var(--line));box-shadow:0 18px 55px rgba(20,10,40,.18)}
+.ic{border:1px solid var(--line);transition:background .2s,transform .2s}
+.ic:active{background:var(--ak-glow)}
+.av.ring{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #a855f7,0 0 0 6px #ec4899}
+.scr{overscroll-behavior:contain}
+#login .box{border-radius:24px}
+#login .btn{min-height:46px;font-weight:700}
+/* Better touch targets on Android phones */
+@media(max-width:600px){button{min-height:40px}header{padding-left:12px;padding-right:12px}.scr{min-height:100dvh}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+
+<!-- AKAL CHAT Premium Upgrade v2: original Firebase-connected app preserved -->
 </body>
 </html>

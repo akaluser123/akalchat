@@ -1,0 +1,19 @@
+{
+  "name": "akalchat-server",
+  "version": "1.0.0",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": "20.x"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "livekit-server-sdk": "^2.9.6",
+    "firebase-admin": "^13.0.2"
+  }
+}

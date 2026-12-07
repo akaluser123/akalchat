@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0b3fc4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-07-bubble-v17";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-07-card-v18";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -1264,6 +1264,7 @@ function mesh(){if(!P||!R||!R.m[myId]||(rec&&!rec.done))return;if(lkRoom){Object
  if(on)Object.keys(R.m).forEach(k=>{if(k!==myId&&!calls[k])dial(k)})}
 function dial(k){let c;try{c=P.call(k,mix||mic,{sdpTransform:d=>d.replace('useinbandfec=1','useinbandfec=1;maxaveragebitrate=32000;stereo=0')})}catch(e){return}if(!c)return;c._t=Date.now();calls[k]=c;const drop=()=>{if(calls[k]===c)delete calls[k]};c.on('close',drop);c.on('error',drop)}
 let lastNE=0;function netErr(p,e){try{if(p.disconnected&&!p.destroyed)p.reconnect()}catch(x){}if(Date.now()-lastNE>20000){lastNE=Date.now();toast('Network weak — reconnecting…')}}
+function akTint(i){try{const t=TH[i]||TH[0],bg=String(t[1]),rm=$('rm');window._akt=window._akt||{};const set=(c,now)=>{window._akt[i]=c;if(now)rm.style.setProperty('--cardbg',c)};const mk=(r,g,b)=>'rgba('+Math.round(r*.3)+','+Math.round(g*.3)+','+Math.round(b*.3)+',.66)';if(window._akt[i]){rm.style.setProperty('--cardbg',window._akt[i]);return}const m=/url\(["']?([^"')]+)/.exec(bg);if(m){set(mk(22,12,26),1);const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=12;const x=c.getContext('2d');x.drawImage(im,0,0,12,12);const d=x.getImageData(0,0,12,12).data;let r=0,g=0,b=0,n=0;for(let j=0;j<d.length;j+=4){r+=d[j];g+=d[j+1];b+=d[j+2];n++}set(mk(r/n,g/n,b/n),R&&(R.th||0)===i)}catch(e){}};im.src=m[1];return}const h=bg.match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g)||[];let r=0,g=0,b=0;h.forEach(x=>{if(x.length===4)x='#'+x[1]+x[1]+x[2]+x[2]+x[3]+x[3];r+=parseInt(x.slice(1,3),16);g+=parseInt(x.slice(3,5),16);b+=parseInt(x.slice(5,7),16)});const n=h.length||1;set(mk(r/n||20,g/n||12,b/n||24),1)}catch(e){}}
 function keepOn(p){p.on('disconnected',()=>setTimeout(()=>{if(P===p&&!p.destroyed&&p.disconnected)p.reconnect()},2000))}
 /* stay in the room until the user leaves: keep audio alive + reconnect every few seconds, screen on or off */
 setInterval(()=>{try{if(!P||!R)return;try{actx()}catch(e){}if(keep&&keep.paused)keep.play().catch(()=>{});$('raud').querySelectorAll('audio').forEach(a=>{if(a.paused)a.play().catch(()=>{})});if(P.disconnected&&!P.destroyed)P.reconnect()}catch(e){}},4000);
@@ -1458,7 +1459,7 @@ function adminMenu(){const it=[['🎨 Theme',()=>host?themeMenu():toast('Theme s
  ['🔇 Mute all',()=>adm({a:'muteall',v:1})],['🔊 Unmute all',()=>adm({a:'muteall',v:0})],['🧹 Clear chat',()=>adm({a:'clr'})]];
  if(hh()){it.push(['🛡 Admins (add by ID code)',adminListMenu]);it.push(['🚫 Blocked users',blockedMenu]);it.push(['🔒 Room password',async()=>{const p=await prompt('Password (empty = no lock)',pw||'');if(p!==null)adm({a:'pass',p})}]);}if(host){it.push(['🗑 Delete room',async()=>{if(await ask('Delete this room permanently?'))adm({a:'delete'})},1]);it.push(['\u274C Close room',async()=>{if(await ask('Close room for everyone?'))adm({a:'close'})},1])}
  pop(it)}
-function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').textContent+=(R.ev?' · 📅 '+R.ev:'')+(R.bt?' · ⚔ Battle till '+new Date(R.bt.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');$('rmore').style.display='';chestDraw();$('rm').style.background=(TH[R.th||0]||TH[0])[1];$('rm').classList.toggle('hd',!!(TH[R.th||0]||TH[0])[3]);if(R.mu&&R.mu[myId]&&mic)mic.getAudioTracks()[0].enabled=false;if(lkRoom)lkSyncMic();
+function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').textContent+=(R.ev?' · 📅 '+R.ev:'')+(R.bt?' · ⚔ Battle till '+new Date(R.bt.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');$('rmore').style.display='';chestDraw();$('rm').style.background=(TH[R.th||0]||TH[0])[1];akTint(R.th||0);$('rm').classList.toggle('hd',!!(TH[R.th||0]||TH[0])[3]);if(R.mu&&R.mu[myId]&&mic)mic.getAudioTracks()[0].enabled=false;if(lkRoom)lkSyncMic();
  const amA=isAdm(myId);
  for(let i=0;i<SEATS;i++){const ent=Object.entries(R.m).find(([k,x])=>x.seat===i),e=ent&&ent[1],id=ent&&ent[0],lk=(R.lk||[]).includes(i);
   const b=el('button','','seat'+(e?' full':'')),tag='';
@@ -2580,34 +2581,48 @@ window.akShieldFancy=function(n,size){var id='asf'+Math.random().toString(36).sl
 #rlog .cr .cg .gc{font-weight:800;font-style:italic;font-size:18px;color:#fff}
 </style>
 <style id="ak-chatfix">
-/* chat fix: theme background stays visible, every message stays readable */
-#rm #rlog .cr .cb{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:2px 0 6px!important;border-radius:0!important}
-#rm #rlog .cr .cn,#rm #rlog .cr .ct{text-shadow:0 1px 3px #000,0 0 8px #000c}
-#rm #rlog .cr .cx:not(.st):not([class*=" bb"]){display:inline-block!important;max-width:100%;background:rgba(0,0,0,.5)!important;padding:6px 12px!important;border-radius:4px 16px 16px 16px!important;color:#fff!important;text-shadow:0 1px 2px #000;box-shadow:0 1px 6px #0006}
-#rm #rlog .cr.t2 .cx:not(.st){color:#2b1a00!important;text-shadow:none}
-/* ShareChat-style compact bubbles: bubble hugs the text, every bubble style has the same size */
-#rm #rlog .cr .cb{flex:0 1 auto!important;max-width:80%}
-#rm #rlog .cr .ch{justify-content:flex-start!important;gap:6px!important}
-#rm #rlog .cr .cn{font-size:14px!important}
-#rm #rlog .cr .ct{margin-left:4px!important;font-size:11px!important;opacity:.85}
-#rm #rlog .cr .cx:not(.st){display:inline-block!important;min-width:0!important;max-width:100%;font-size:16px!important;line-height:1.3!important;padding:7px 12px!important;margin-top:3px!important;border-radius:4px 18px 18px 18px!important}
-#rm #rlog .cr .cx.bb1:not(.st){color:#fff!important;text-shadow:none}
-#rm #rlog .cr .cx.bb2:not(.st){color:#fff!important;text-shadow:none}
-#rm #rlog .cr .cx.bb3:not(.st){color:#fff!important;text-shadow:none}
-#rm #rlog .cr .cx.bb4:not(.st){color:#fff!important;text-shadow:none}
-#rm #rlog .cr .cx.bb5:not(.st){color:#012!important;text-shadow:none}
-#rm #rlog .cr .cx.bb6:not(.st){color:#fff!important;text-shadow:none}
-#rm #rlog .cr .cx.bb7:not(.st){color:#3a2200!important;text-shadow:none}
-#rm #rlog .cr .cx.bb8:not(.st){color:#fff!important;text-shadow:none}
-#rm #rlog .cr .cx.bb11:not(.st){color:#1b6b3a!important;text-shadow:none}
-#rm #rlog .cr .cx.bb12:not(.st){color:#7a5a10!important;text-shadow:none}
-#rm #rlog .cr .cx.bb13:not(.st){color:#a0204a!important;text-shadow:none}
-#rm #rlog .cr .cx.bb14:not(.st){color:#7a4a10!important;text-shadow:none}
-#rm #rlog .cr .cx.bb15:not(.st){color:#5a3ba0!important;text-shadow:none}
-#rm #rlog .cr .cx.bb16:not(.st){color:#1a5a9a!important;text-shadow:none}
-#rm #rlog .cr .cx.bb17:not(.st){color:#a0452a!important;text-shadow:none}
-#rm #rlog .cr .cx.bb18:not(.st){color:#7a6a00!important;text-shadow:none}
-#rm #rlog .cr .cx.bb19:not(.st){color:#4a3300!important;text-shadow:none}
+/* chat card: tinted from the room theme, full width like ShareChat; a bought bubble style becomes the whole card */
+#rm #rlog .cr .cb{position:relative;flex:1 1 auto!important;max-width:none!important;background:var(--cardbg,rgba(10,6,14,.6))!important;-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important;border-radius:4px 16px 16px 16px!important;padding:8px 14px 10px!important}
+#rm #rlog .cr .ch{justify-content:space-between!important;gap:8px!important}
+#rm #rlog .cr .cn{font-size:16px!important;text-shadow:0 1px 2px #0008}
+#rm #rlog .cr .ct{margin-left:auto!important;font-size:14px!important;opacity:.9;text-shadow:0 1px 2px #0008}
+#rm #rlog .cr .cx:not(.st){display:block!important;position:static!important;min-width:0!important;max-width:100%;background:none!important;box-shadow:none!important;border:0!important;animation:none!important;padding:0!important;border-radius:0!important;margin-top:4px!important;font-size:18px!important;line-height:1.3!important;color:#fff!important;text-shadow:0 1px 2px #0009}
+#rm #rlog .cr.t2 .cx:not(.st){color:#2b1a00!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx[class*=" bb"]) .cx{color:inherit!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx.bb1){background:#2e7d32!important;color:#fff!important}
+#rm #rlog .cr .cb:has(.cx.bb1) :is(.cn,.ct){color:#fff!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx.bb2){background:#ad1457!important;color:#fff!important}
+#rm #rlog .cr .cb:has(.cx.bb2) :is(.cn,.ct){color:#fff!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx.bb3){background:linear-gradient(135deg,#8e24aa,#ce93d8)!important;color:#fff!important}
+#rm #rlog .cr .cb:has(.cx.bb3) :is(.cn,.ct){color:#fff!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx.bb4){background:linear-gradient(135deg,#0288d1,#4fc3f7)!important;color:#fff!important}
+#rm #rlog .cr .cb:has(.cx.bb4) :is(.cn,.ct){color:#fff!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx.bb5){background:linear-gradient(135deg,#e0f7fa,#4fc3f7 50%,#0277bd)!important;box-shadow:0 0 8px #4fc3f7!important;color:#012!important}
+#rm #rlog .cr .cb:has(.cx.bb5) :is(.cn,.ct){color:#012!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx.bb6){background:linear-gradient(135deg,#d50000,#ff9100)!important;box-shadow:0 0 8px #ff7043!important;color:#fff!important}
+#rm #rlog .cr .cb:has(.cx.bb6) :is(.cn,.ct){color:#fff!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx.bb7){background:linear-gradient(135deg,#fff59d,#ffca28,#ff8f00)!important;box-shadow:0 0 8px #ffd54f!important;color:#3a2200!important}
+#rm #rlog .cr .cb:has(.cx.bb7) :is(.cn,.ct){color:#3a2200!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx.bb8){background:linear-gradient(120deg,#ffd54f,#ff4081,#7c4dff,#00e5ff,#ffd54f)!important;background-size:300% 100%!important;animation:akbb 4s linear infinite!important;box-shadow:0 0 10px #ffd54f!important;color:#fff!important;text-shadow:0 1px 2px #0008!important}
+#rm #rlog .cr .cb:has(.cx.bb8) :is(.cn,.ct){color:#fff!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx.bb11){background:#c8facc!important;color:#1b6b3a!important}
+#rm #rlog .cr .cb:has(.cx.bb11) :is(.cn,.ct){color:#1b6b3a!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx.bb12){background:#fdf0cf!important;color:#7a5a10!important}
+#rm #rlog .cr .cb:has(.cx.bb12) :is(.cn,.ct){color:#7a5a10!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx.bb13){background:#fde4ea!important;color:#a0204a!important}
+#rm #rlog .cr .cb:has(.cx.bb13) :is(.cn,.ct){color:#a0204a!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx.bb14){background:#fdf0cf!important;color:#7a4a10!important}
+#rm #rlog .cr .cb:has(.cx.bb14) :is(.cn,.ct){color:#7a4a10!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx.bb15){background:#e1d5fa!important;color:#5a3ba0!important}
+#rm #rlog .cr .cb:has(.cx.bb15) :is(.cn,.ct){color:#5a3ba0!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx.bb16){background:#d6ecff!important;color:#1a5a9a!important}
+#rm #rlog .cr .cb:has(.cx.bb16) :is(.cn,.ct){color:#1a5a9a!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx.bb17){background:#ffe0d2!important;color:#a0452a!important}
+#rm #rlog .cr .cb:has(.cx.bb17) :is(.cn,.ct){color:#a0452a!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx.bb18){background:#fff7b8!important;color:#7a6a00!important}
+#rm #rlog .cr .cb:has(.cx.bb18) :is(.cn,.ct){color:#7a6a00!important;text-shadow:none!important}
+#rm #rlog .cr .cb:has(.cx.bb19){background:#fff1c9!important;border:1px solid #e8c56a!important;color:#4a3300!important}
+#rm #rlog .cr .cb:has(.cx.bb19) :is(.cn,.ct){color:#4a3300!important;text-shadow:none!important}
 </style>
 </body>
 </html>

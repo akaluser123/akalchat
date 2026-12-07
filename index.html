@@ -1050,7 +1050,7 @@ if(!sess){
 #rlog{flex:1;min-height:90px;overflow-y:auto;font-size:14px;background:#0004;border-radius:10px;padding:8px}
 </style>
 <div id="rm">
- <div class="ln"><button id="rx">←</button><b id="rtitle">🎙️ Voice Room</b></div>
+ <div class="ln"><button id="rx">←</button><b id="rtitle">Voice Room</b></div>
  <div id="rlobby">
   <div class="ln"><input id="rname" maxlength="18" placeholder="ਆਪਣੇ room ਦਾ ਨਾਮ" style="flex:1"><button class="rb" id="rmk">Room ਬਣਾਓ</button></div>
   <div class="ln"><input id="rcode" placeholder="Room code" style="flex:1"><button class="rb" id="rjn">Join</button></div>
@@ -1196,7 +1196,7 @@ const clean=v=>String(v||'').slice(0,30);
 const rkey=()=>{let k=get('ak_rkey',null);if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);setLS('ak_rkey',k)}return k};
 const who=()=>({k:rkey(),cid:me.id,name:clean(me.name)||'User',xp:W.xp,h:clean(me.handle),s:W.sent||0,r:W.recv||0,pic:me.rt||'',fr:vf(frOk(W.fe)),bb:vf(W.be),cv:vc(W.ce),fx:efx(W.ef)});
 function lobby(){daily();const r=mineL()[0];if(r&&!$('rname').value)$('rname').value=r.name;$('rmine').textContent='🪙 '+W.c+' coins · User Lv '+lv(W.xp)+' · ਰੋਜ਼ 1000 ਮੁਫ਼ਤ coins'}
-function leave(){try{const c0=code;if(c0)['ak_joined','ak_rooms'].forEach(k=>{const a=get(k,null);if(Array.isArray(a)&&a.some(r=>r&&r.code===c0&&r.on))setLS(k,a.map(r=>r&&r.code===c0?{...r,on:0}:r))})}catch(e){}rec=null;noHand=false;recWin=0;keepAlive(false);stopMusic();if(lkRoom){try{lkRoom.disconnect()}catch(e){}lkRoom=null;lkRoomCode=''}lkStarting=null;const p=P;P=null;if(p)p.destroy();if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;micTry=false;calls={};meters={};Object.keys(auds).forEach(k=>delete auds[k]);R=null;hc=null;$('raud').replaceChildren();$('rlog').replaceChildren();$('rin').style.display='none';$('rlobby').style.display='';$('rtitle').textContent='🎙️ Voice Room';{const sb=$('akrs');if(sb)sb.style.display='none'}lobby()}
+function leave(){try{const c0=code;if(c0)['ak_joined','ak_rooms'].forEach(k=>{const a=get(k,null);if(Array.isArray(a)&&a.some(r=>r&&r.code===c0&&r.on))setLS(k,a.map(r=>r&&r.code===c0?{...r,on:0}:r))})}catch(e){}rec=null;noHand=false;recWin=0;keepAlive(false);stopMusic();if(lkRoom){try{lkRoom.disconnect()}catch(e){}lkRoom=null;lkRoomCode=''}lkStarting=null;const p=P;P=null;if(p)p.destroy();if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;micTry=false;calls={};meters={};Object.keys(auds).forEach(k=>delete auds[k]);R=null;hc=null;$('raud').replaceChildren();$('rlog').replaceChildren();$('rin').style.display='none';$('rlobby').style.display='';$('rtitle').textContent='Voice Room';{const sb=$('akrs');if(sb)sb.style.display='none'}lobby()}
 function enter(){keepAlive(true);$('rlobby').style.display='none';$('rin').style.display='flex';setTimeout(()=>{const p=P;setTimeout(()=>{if(p&&P===p&&!R)fail('Connect ਨਹੀਂ ਹੋਇਆ। File ਨੂੰ preview ਵਿੱਚ ਨਹੀਂ, https link ਤੋਂ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ ਅਤੇ internet check ਕਰੋ।')},15000)},0)}
 function fail(m){alert(m);leave()}
 function create(){
@@ -1289,7 +1289,7 @@ function seenSave(){try{if(!R)return;const S=seenAll();let ch=0;
  const ks=Object.keys(S);if(ks.length>150){ks.slice(0,ks.length-150).forEach(k=>delete S[k]);ch=1}if(ch)setLS('ak_rseen_'+code,S)}catch(e){}}
 function draw(){seenSave();
  if(!R)return;const mine=R.m[myId];if(!mine)return;
- $('rtitle').textContent='🎙️ '+String(R.name||'').slice(0,18);akShield();
+ $('rtitle').textContent=String(R.name||'').slice(0,18);akShield();
  $('rinfo').textContent=Object.keys(R.m).length+' online';
  const g=$('rseats');g.replaceChildren();
  drawSeats(g)
@@ -2407,19 +2407,13 @@ $$('#ak-gss').onclick=function(){
 })();
 </script>
 <style id="ak-green-glitter">
-/* Green glittery buttons (room header + bottom bar) */
-@keyframes akgSweep{0%{background-position:-120% 0,0 0,0 0,0 0}100%{background-position:220% 0,0 0,0 0,0 0}}
-@keyframes akgTwinkle{0%,100%{box-shadow:0 0 6px #00e676aa,0 0 14px #00e67655,inset 0 1px 0 #ffffff88}50%{box-shadow:0 0 10px #69f0aeee,0 0 22px #00e676aa,inset 0 1px 0 #fff}}
-#rm .rb,#rm .ln>button:not(#rx),#rtxrow button.rb{
- background:
-  linear-gradient(110deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%) -120% 0/60% 100% no-repeat,
-  radial-gradient(circle at 20% 25%,#fff 0 1px,transparent 1.6px),
-  radial-gradient(circle at 75% 35%,#fff 0 1px,transparent 1.6px),
-  linear-gradient(135deg,#00c853,#00e676 50%,#1de9b6)!important;
- background-size:60% 100%,14px 14px,11px 11px,100% 100%!important;
- background-repeat:no-repeat,repeat,repeat,no-repeat!important;
- color:#fff!important;text-shadow:0 1px 3px #004d20;border:1px solid #b9f6ca!important;
- animation:akgSweep 2.6s linear infinite,akgTwinkle 1.8s ease-in-out infinite}
+/* Green glossy buttons: simple natural shine, no dots */
+#rm .rb,#rm .ln>button:not(#rx):not(#ak-hm),#rtxrow button.rb{
+ background:linear-gradient(180deg,rgba(255,255,255,.38) 0,rgba(255,255,255,.08) 48%,rgba(255,255,255,0) 50%),linear-gradient(180deg,#2ee27a,#00b84d)!important;
+ background-size:100% 100%!important;background-repeat:no-repeat!important;
+ color:#fff!important;text-shadow:0 1px 2px #00501f;border:1px solid #7dffb0!important;
+ box-shadow:0 2px 6px #00e67655,inset 0 1px 0 #ffffffaa;animation:none!important}
+#rm .rb:active,#rtxrow button.rb:active{filter:brightness(.92)}
 </style>
 <style id="ak-quickgift-css">
 #ak-ludobox{flex-direction:row!important;align-items:center!important;gap:6px!important}

@@ -469,6 +469,8 @@ $('stvd').onclick=async()=>{const p=stL[stI];if(p&&p.owner===me.id&&await confir
 
 // ----- feed: photo posts + reels (video up to 1 min) -----
 let ffilter='you',rankOrder=null;
+// Facebook-style thumb like button: outline, blue when you liked
+function thumbBtn(b,on,n){b.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="'+(on?'#1877f2':'none')+'" stroke="'+(on?'#1877f2':'currentColor')+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7 11v9H3v-9zM7 11l4-8c1.700 0 2.700 1.200 2.400 3L13 9h6c1.300 0 2.200 1.200 1.900 2.400l-1.700 7c-.3 1-1.100 1.600-2.100 1.600H7"/></svg><span></span>';b.lastChild.textContent=n;b.setAttribute('aria-label','Like');b.setAttribute('aria-pressed',!!on);b.style.cssText='display:inline-flex;align-items:center;gap:6px'+(on?';color:#1877f2;font-weight:700':'')}
 const likes=()=>J('ak_likes',{}),mylikes=()=>J('ak_mylikes',{});
 async function postsAll(){const n=Date.now();return (await dbAll('stories')).filter(p=>p.kind==='post'&&p.exp>n&&(p.owner===me.id||(contacts[p.owner]&&!contacts[p.owner].blocked))).sort((a,b)=>b.ts-a.ts)}
 function rank(l){
@@ -498,14 +500,14 @@ async function rFeed(){
   mediaSrc(el,p.blob);m.append(el);c.append(m);
   const st=pStat(p),f=document.createElement('div');f.className='fa';const lb=document.createElement('button');
   const others=st.lk.filter(a=>a.u!==me.id),iLike=!own&&ml[p.id],nl=others.length+(iLike?1:0);
-  lb.textContent=(own||iLike?'❤️':'🤍')+' '+nl;
+  thumbBtn(lb,iLike,nl);
   lb.onclick=own?()=>likersMenu(p):()=>{const m2=mylikes();m2[p.id]=m2[p.id]?0:1;setLS('ak_mylikes',m2);const lo={t:'like',id:p.id,on:m2[p.id]};send(p.owner,lo,true).then(ok=>{if(!ok)pendAdd(p.owner,lo,'like')});rFeed()};
   f.append(lb);
   const cb=document.createElement('button');cb.textContent='💬 '+st.cm.length;cb.onclick=()=>openCm(p);f.append(cb);
   const sb=document.createElement('button');sb.textContent='📤';sb.onclick=()=>sharePost(p);f.append(sb);const db=document.createElement('button');db.textContent='⬇️';db.setAttribute('aria-label','Download');db.onclick=()=>dlPost(p);f.append(db);
   if(!own){const rb=document.createElement('button');rb.textContent='🚩';rb.onclick=()=>reportPost(p);f.append(rb)}
   const vs=document.createElement('small');vs.style.marginLeft='auto';vs.textContent='👁 '+st.vw;f.append(vs);c.append(f);
-  if(nl){const t=document.createElement('div');t.className='fcap';t.style.cssText='padding:0 12px 4px;font-size:13px;cursor:pointer';t.textContent='❤️ '+(iLike?['You',...others.map(a=>a.n||'Friend')]:others.map(a=>a.n||'Friend')).slice(0,3).join(', ')+(nl>3?' +'+(nl-3):'');t.onclick=()=>likersMenu(p);c.append(t)}
+  if(nl){const t=document.createElement('div');t.className='fcap';t.style.cssText='padding:0 12px 4px;font-size:13px;cursor:pointer';t.textContent='👍 '+(iLike?['You',...others.map(a=>a.n||'Friend')]:others.map(a=>a.n||'Friend')).slice(0,3).join(', ')+(nl>3?' +'+(nl-3):'');t.onclick=()=>likersMenu(p);c.append(t)}
   if(st.cm.length){if(st.cm.length>2){const t=document.createElement('div');t.className='mut';t.style.cssText='padding:0 12px 2px;cursor:pointer';t.textContent='💬 '+st.cm.length;t.onclick=()=>openCm(p);c.append(t)}
    st.cm.slice(-2).forEach(x=>{const t=document.createElement('div');t.className='fcap';t.style.cssText='padding:0 12px 4px;font-size:14px';const bb=document.createElement('b');bb.textContent=(x.u===me.id?'You':x.n||'Friend')+' ';t.append(bb,document.createTextNode(x.x));c.append(t)})}
   box.append(c);if(!own)markView(p);
@@ -540,7 +542,7 @@ function gotStats(d){const S2=v=>String(v||''),o=J('ak_stt',{});
  o[d.id]={lk:(Array.isArray(d.lk)?d.lk:[]).slice(0,300).map(a=>({u:S2(a.u).slice(0,40),n:S2(a.n).slice(0,30)})),vw:+d.vw|0,cm:(Array.isArray(d.cm)?d.cm:[]).slice(-50).map(c=>({c:S2(c.c).slice(0,20),u:S2(c.u).slice(0,40),n:S2(c.n).slice(0,30),x:S2(c.x).slice(0,300),ts:+c.ts||0}))};
  setLS('ak_stt',o);if(on('feed')||on('prof'))rFeed();refreshCm()}
 function markView(p){const v=J('ak_viewed',{});if(v[p.id])return;send(p.owner,{t:'view',id:p.id},true).then(ok=>{if(ok){v[p.id]=1;const k=Object.keys(v);if(k.length>800)delete v[k[0]];setLS('ak_viewed',v)}})}
-function likersMenu(p){const st=pStat(p),l=st.lk.map(a=>a.u===me.id?'You':a.n||'Friend');if(!l.length)return;pop(l.slice(0,30).map(n=>['❤️  '+n]))}
+function likersMenu(p){const st=pStat(p),l=st.lk.map(a=>a.u===me.id?'You':a.n||'Friend');if(!l.length)return;pop(l.slice(0,30).map(n=>['👍  '+n]))}
 let cmP=null;
 function openCm(p){cmP=p;$('cmi').value='';$('cmm').classList.add('on');rCm()}
 function rCm(){if(!cmP||!on('cmm'))return;const st=pStat(cmP),l=$('cml');l.innerHTML='';
@@ -923,7 +925,7 @@ $('peds').onclick=()=>{const n=$('pedn').value.trim();if(!n)return alert('ਨਾ
 $('ppic').addEventListener('change',()=>setTimeout(()=>{if(on('prof')){rProf();if(on('ped'))setAv($('pedav'),me.name,me.pic)}},500));
 function rProf(){
  const id=profOwner,own=id===me.id,k=own?me:contacts[id];if(!k)return go('inbox');
- const cov=own?me.cover:k.cov;$('pcov').style.background=cov?'center/cover url('+cov+')':'linear-gradient(#b5b5b5,#efefef)';
+ const cov=own?me.cover:k.cov;let sc='';try{if(own&&window.AKR)sc=coverBg(AKR.wallet().ce)}catch(e){}$('pcov').style.background=cov?'center/cover url('+cov+')':(sc||'linear-gradient(#b5b5b5,#efefef)');
  $('pcvb').style.display=own?'':'none';$('pmsg').style.display=$('pmore').style.display=own?'none':'';
  setAv($('pfav'),k.name,k.pic);$('pfn').textContent=k.name;const h=cleanH(k.handle),he=$('pfh');he.style.display='';he.textContent=(h?'@'+h:'ID: '+codeOf(id))+' ⧉';he.dataset.h=h?'@'+h:codeOf(id);
  const cs=Object.values(contacts).filter(c=>!c.blocked);
@@ -1107,7 +1109,9 @@ function lvTier(n){n=+n||1;return n>=50?3:n>=26?2:n>=20?1:0}
 let P=null,host=false,hc=null,R=null,mic=null,calls={},myId='',code='';let rec=null,noHand=false,recWin=0;
 let lkRoom=null,lkStarting=null,lkRoomCode='';
 const LK_API='https://akalchat-server.onrender.com';
+const LK_ON=false; // false: sab PeerJS te (bina login sab sunan)
 async function lkStart(roomCode){
+ if(!LK_ON)return false;
  if(lkRoom&&lkRoomCode===roomCode)return true;
  if(lkStarting)return lkStarting;
  if(!window.LivekitClient||!window.akAuth||!akAuth.currentUser){toast('LiveKit ਲਈ Email/Password login ਕਰੋ — ਹੁਣ PeerJS fallback ਵਰਤਿਆ ਜਾ ਰਿਹਾ ਹੈ');return false}
@@ -1119,18 +1123,18 @@ async function lkStart(roomCode){
   room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
   room.on(LivekitClient.RoomEvent.TrackSubscribed,(track)=>{if(track.kind===LivekitClient.Track.Kind.Audio){const el=track.attach();el.autoplay=true;el.playsInline=true;$('raud').append(el);el.play().catch(()=>toast('Audio ਸੁਣਨ ਲਈ screen ਤੇ tap ਕਰੋ'))}});
   room.on(LivekitClient.RoomEvent.TrackUnsubscribed,(track)=>{track.detach().forEach(e=>e.remove())});
-  room.on(LivekitClient.RoomEvent.Disconnected,()=>{if(lkRoom===room){lkRoom=null;lkRoomCode='';toast('LiveKit disconnect — room ਮੁੜ connect ਕਰੋ')}});
+  room.on(LivekitClient.RoomEvent.Disconnected,()=>{if(lkRoom===room){stopMusic();lkRoom=null;lkRoomCode='';toast('LiveKit disconnect — room ਮੁੜ connect ਕਰੋ')}});
   await room.connect(data.serverUrl,data.token);
   if(!R||code!==roomCode){await room.disconnect();return false}
   lkRoom=room;lkRoomCode=roomCode;
   Object.values(calls).forEach(c=>{try{c.close()}catch(e){}});calls={};
-  if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}
+  stopMusic();if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}
   await lkSyncMic();toast('LiveKit voice connected ✓');return true;
  }catch(e){try{if(room)await room.disconnect()}catch(_){}console.warn('LiveKit connection:',e);toast('LiveKit ਨਹੀਂ ਜੁੜਿਆ — PeerJS fallback ਚੱਲੇਗਾ');return false}
  })();
  try{return await lkStarting}finally{lkStarting=null}
 }
-async function lkSyncMic(){if(!lkRoom||!R||!R.m[myId])return;const enabled=R.m[myId].seat>=0&&!(R.mu&&R.mu[myId]);try{await lkRoom.localParticipant.setMicrophoneEnabled(!!enabled)}catch(e){console.warn('LiveKit mic:',e);toast('LiveKit mic permission check ਕਰੋ')}}
+async function lkSyncMic(){if(!lkRoom||!R||!R.m[myId])return;const enabled=R.m[myId].seat>=0&&!(R.mu&&R.mu[myId]);if(mix&&!enabled)stopMusic();try{await lkRoom.localParticipant.setMicrophoneEnabled(!!enabled)}catch(e){console.warn('LiveKit mic:',e);toast('LiveKit mic permission check ਕਰੋ')}}
 const el=(t,txt,c)=>{const e=document.createElement(t);e.textContent=txt||'';if(c)e.className=c;return e};
 const DAY3=2592e5;
 const HUES=['#ff8a65','#4dd0e1','#ba68c8','#81c784','#ffd54f','#7986cb','#f06292','#4fc3f7'];
@@ -1243,19 +1247,19 @@ const act=o=>{if(!R)return;if(!host){if(hc&&hc.open)hc.send(o);return}if(o.t==='
 let micP=null,micTry=false;
 function takeMic(){if(mic)return Promise.resolve(true);if(micP)return micP;const p=P;micP=(async()=>{try{const s=await navigator.mediaDevices.getUserMedia(MICC);if(P!==p){s.getTracks().forEach(t=>t.stop());return false}mic=s;watch(myId,s);mesh();return true}catch(e){alert('Mic ਦੀ permission ਦਿਓ');return false}finally{micP=null}})();return micP}
 // music from the phone gallery, mixed with the mic
-let mix=null,mctx=null,song=null,pl=[],pi=0;
+let mix=null,mctx=null,song=null,pl=[],pi=0,lkMus=null;
 const swap=tr=>Object.values(calls).forEach(c=>{try{const x=c.peerConnection&&c.peerConnection.getSenders().find(z=>z.track&&z.track.kind==='audio'||!z.track);if(x)x.replaceTrack(tr).catch(()=>{})}catch(e){}});
-function stopMusic(keep){if(!keep){pl=[];pi=0}if(mix){try{song.pause()}catch(e){}URL.revokeObjectURL(song.src);song=null;mix=null;if(mic)swap(mic.getAudioTracks()[0]);mctx=null}musicUI()}
+function stopMusic(keep){if(!keep){pl=[];pi=0}if(mix){try{song.pause()}catch(e){}URL.revokeObjectURL(song.src);song=null;mix=null;if(lkMus){const m=lkMus;lkMus=null;try{Promise.resolve(m.room.localParticipant.unpublishTrack(m.t)).catch(()=>{})}catch(e){}}if(mic)swap(mic.getAudioTracks()[0]);mctx=null}musicUI()}
 function musicUI(){let b=$('rmus');if(!b){b=el('div','','');b.id='rmus';b.innerHTML='<span id="rmn"></span><button id="rmp">\u23F8</button><button id="rmnx">\u23ED</button><button id="rms">\u23F9</button><div id="rmb"><i></i></div>';$('rlog').before(b);
  $('rmp').onclick=()=>{if(!song)return;if(song.paused)song.play().catch(()=>{});else song.pause();musicUI()};
  $('rmnx').onclick=()=>{if(pi+1<pl.length){pi++;playMusic(pl[pi])}};
  $('rms').onclick=()=>stopMusic()}
  const on=!!(mix&&song);b.style.display=on?'flex':'none';if(on){$('rmn').textContent='\uD83C\uDFB5 '+(pl[pi]?pl[pi].name:'')+(pl.length>1?' ('+(pi+1)+'/'+pl.length+')':'');$('rmp').textContent=song.paused?'\u25B6\uFE0F':'\u23F8';$('rmnx').style.display=pi+1<pl.length?'':'none'}}
 setInterval(()=>{const i=document.querySelector('#rmb i');if(i&&song&&song.duration)i.style.width=(song.currentTime/song.duration*100)+'%'},500);
-function playMusic(f){stopMusic(1);if(!R||!isAdm(myId))return toast('Only host / admin can play music');if(!mic||R.m[myId].seat<0)return toast('Take a seat first');if(R.mu&&R.mu[myId])return toast('You are muted');
- mctx=actx();if(!mctx)return toast('Audio not supported');mctx.resume();const out=mctx.createMediaStreamDestination();mctx.createMediaStreamSource(mic).connect(out);
+function playMusic(f){stopMusic(1);if(!R||!isAdm(myId))return toast('Only host / admin can play music');if((!mic&&!lkRoom)||R.m[myId].seat<0)return toast('Take a seat first');if(R.mu&&R.mu[myId])return toast('You are muted');
+ mctx=actx();if(!mctx)return toast('Audio not supported');mctx.resume();const out=mctx.createMediaStreamDestination();if(!lkRoom)mctx.createMediaStreamSource(mic).connect(out);
  song=new Audio(URL.createObjectURL(f));const src=mctx.createMediaElementSource(song),g=mctx.createGain();g.gain.value=.7;src.connect(g);g.connect(out);g.connect(mctx.destination);
- mix=out.stream;swap(mix.getAudioTracks()[0]);const mine=song;song.onended=()=>{if(song===mine){if(pi+1<pl.length){pi++;playMusic(pl[pi])}else stopMusic()}};song.play().then(()=>{toast('🎵 '+f.name);musicUI()},()=>{toast('Could not play this file');stopMusic()})}
+ mix=out.stream;if(lkRoom){const t=mix.getAudioTracks()[0];lkMus={room:lkRoom,t};lkRoom.localParticipant.publishTrack(t,{name:'music',dtx:false,red:false}).catch(e=>{console.warn('LiveKit music:',e);if(lkMus&&lkMus.t===t){toast('Music share nahi hoya');stopMusic()}})}else swap(mix.getAudioTracks()[0]);const mine=song;song.onended=()=>{if(song===mine){if(pi+1<pl.length){pi++;playMusic(pl[pi])}else stopMusic()}};song.play().then(()=>{toast('🎵 '+f.name);musicUI()},()=>{toast('Could not play this file');stopMusic()})}
 // every seated member calls every other member with their mic
 function mesh(){if(!P||!R||!R.m[myId]||(rec&&!rec.done))return;if(lkRoom){Object.keys(calls).forEach(k=>{try{calls[k].close()}catch(e){}delete calls[k]});lkSyncMic();return}if(R.m[myId].seat<0)micTry=false;else if(!mic&&!micTry){micTry=true;takeMic()}const on=mic&&R.m[myId].seat>=0;
  if(mix&&(!on||(R.mu&&R.mu[myId])))stopMusic();
@@ -1425,7 +1429,7 @@ function roomProf(m,dm,mid){
  if(cid)[1200,3000].forEach(t=>setTimeout(()=>{if($('rpc')===o)paint()},t))}
 function memberMenu(id){const m=R.m[id];if(!m||id===myId)return;
  const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('vt'+lvTier(lv(m.xp)));
- const kc=m.cid&&contacts[m.cid],cv=el('div','','rshc');if(kc&&kc.cov)cv.style.background='center/cover url('+kc.cov+')';
+ const kc=m.cid&&contacts[m.cid],cv=el('div','','rshc');if(m.cv&&CVN[m.cv])cv.style.background=coverBg(m.cv);else if(kc&&kc.cov)cv.style.background='center/cover url('+kc.cov+')';
  const row=el('div','','rshr'),nb=el('div','','nb');nb.append(el('b',m.name+(R.co===id?' ⭐':(R.ad||[]).includes(id)?' 🛡':'')),el('small',(m.h?'@'+m.h+' · ':'')+(m.cid?'ID '+codeOf(m.cid)+' · ':'')+'Lv '+lv(m.xp)));row.append(av,nb);h.append(cv,row);
  const st=el('div','','rsst');st.innerHTML='<div><b>'+fmtK(m.s)+'</b><small>Gifts Sent</small></div><div><b>'+fmtK(m.r)+'</b><small>Gifts Received</small></div>';h.append(st);
  const it=[['🎁','Send Gifts',()=>sheet(null,GIFTS.map((g,i)=>[g[0],(g[3]||g[0])+'  '+g[1]+' coins',()=>{if(W.c<g[1])return alert('Not enough coins');act({t:'gift',to:id,g:i,bal:W.c})}])),'','gold']];
@@ -1511,7 +1515,7 @@ function musicList(){
    const du=document.createElement('div');du.textContent='--:--';du.style.cssText='font-size:14px;color:#888;margin-top:4px';
    if(f._d)du.textContent=f._d;else{const a=new Audio(),u=URL.createObjectURL(f);a.preload='metadata';a.onloadedmetadata=()=>{f._d=isFinite(a.duration)?fmt(a.duration):'';du.textContent=f._d;URL.revokeObjectURL(u)};a.onerror=()=>URL.revokeObjectURL(u);a.src=u}
    tx.append(nm,du);const rm=document.createElement('button');rm.textContent='\u2715';rm.style.cssText='border:0;background:none;color:#999;font-size:18px;padding:8px;flex:none';rm.onclick=e=>{e.stopPropagation();lib=lib.filter(x=>x!==f);mdel(f);draw()};r.append(th,tx,rm);
-   r.onclick=()=>{if(!isAdm(myId))return toast('Only host / admin can play music');if(!mic||R.m[myId].seat<0)return toast('Take a seat first');pl=sh;pi=i;o.remove();playMusic(sh[i])};
+   r.onclick=()=>{if(!isAdm(myId))return toast('Only host / admin can play music');if((!mic&&!lkRoom)||R.m[myId].seat<0)return toast('Take a seat first');pl=sh;pi=i;o.remove();playMusic(sh[i])};
    ls.append(r)})};
  q.oninput=draw;o._draw=draw;draw()}
 function giftMenu(){const o=Object.entries(R.m).filter(([k])=>k!==myId);if(!o.length)return toast('No other user yet');
@@ -1532,13 +1536,13 @@ function linkIds(e){
  if(!hit)return;parts.push(document.createTextNode(txt.slice(last)));cx.replaceChildren(...parts)}
 $('rlog').addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.idl');if(t)roomDM(t.dataset.id)});
 function allMenu(){if(!R)return;const it=[];if(isAdm(myId))it.push(['⚙️','Admin power',adminMenu]);
- if(isAdm(myId))it.push(['🎵','Music list',()=>{if(!mic||R.m[myId].seat<0)return toast('Take a seat first');musicList()}]);if(mix)it.push(['⏹','Stop music',()=>stopMusic()]);
+ if(isAdm(myId))it.push(['🎵','Music list',()=>{if((!mic&&!lkRoom)||R.m[myId].seat<0)return toast('Take a seat first');musicList()}]);if(mix)it.push(['⏹','Stop music',()=>stopMusic()]);
  it.push(['🎁','Send gift',giftMenu],['😀','Stickers',()=>$('rstp').classList.add('on')],['🖼','My frame / chat bubble',styleMenu],['🎮','Games and sounds',actMenu],
  [mic&&!mic.getAudioTracks()[0].enabled?'🔊':'🎤','Mute / Unmute mic',()=>$('rmute').click()],['🚪','Leave seat',()=>act({t:'seat',n:-1})],['📋','Copy room code',()=>$('rcopy').click()],['⋮','More room options',roomMenu]);
  sheet(null,it)}
 const om=el('button','☰','rb');om.id='rall';om.setAttribute('aria-label','Room menu');$('rsm').after(om);om.onclick=allMenu;
 $('rmic').onclick=()=>{if(!R||!R.m[myId]||R.m[myId].seat<0)return toast('Take a seat first');if(!mic)return takeMic();$('rmute').click()};
-$('rmsc').onclick=()=>{if(!R||!isAdm(myId))return toast('Only host / admin can play music');if(!mic||!R.m[myId]||R.m[myId].seat<0)return toast('Take a seat first');musicList()};
+$('rmsc').onclick=()=>{if(!R||!isAdm(myId))return toast('Only host / admin can play music');if((!mic&&!lkRoom)||!R.m[myId]||R.m[myId].seat<0)return toast('Take a seat first');musicList()};
 setInterval(()=>{const b=$('rmic');if(!b)return;const seated=!!(R&&R.m[myId]&&R.m[myId].seat>=0);b.style.opacity=seated?1:.45;$('rmsc').style.opacity=seated?1:.45;const off=!mic||!mic.getAudioTracks()[0].enabled||!!(R&&R.mu&&R.mu[myId]);b.textContent=off?'🔇':'🎤'},400);
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{$('rm').style.height=visualViewport.height+'px';window.scrollTo(0,0)});
 // ===== v3: profile pics, keep-alive, minimize, host handover =====

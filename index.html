@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0b3fc4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-07-stay-v16";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-07-bubble-v17";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -2585,6 +2585,12 @@ window.akShieldFancy=function(n,size){var id='asf'+Math.random().toString(36).sl
 #rm #rlog .cr .cn,#rm #rlog .cr .ct{text-shadow:0 1px 3px #000,0 0 8px #000c}
 #rm #rlog .cr .cx:not(.st):not([class*=" bb"]){display:inline-block!important;max-width:100%;background:rgba(0,0,0,.5)!important;padding:6px 12px!important;border-radius:4px 16px 16px 16px!important;color:#fff!important;text-shadow:0 1px 2px #000;box-shadow:0 1px 6px #0006}
 #rm #rlog .cr.t2 .cx:not(.st){color:#2b1a00!important;text-shadow:none}
+/* ShareChat-style compact bubbles: bubble hugs the text, every bubble style has the same size */
+#rm #rlog .cr .cb{flex:0 1 auto!important;max-width:80%}
+#rm #rlog .cr .ch{justify-content:flex-start!important;gap:6px!important}
+#rm #rlog .cr .cn{font-size:14px!important}
+#rm #rlog .cr .ct{margin-left:4px!important;font-size:11px!important;opacity:.85}
+#rm #rlog .cr .cx:not(.st){display:inline-block!important;min-width:0!important;max-width:100%;font-size:16px!important;line-height:1.3!important;padding:7px 12px!important;margin-top:3px!important;border-radius:4px 18px 18px 18px!important}
 #rm #rlog .cr .cx.bb1:not(.st){color:#fff!important;text-shadow:none}
 #rm #rlog .cr .cx.bb2:not(.st){color:#fff!important;text-shadow:none}
 #rm #rlog .cr .cx.bb3:not(.st){color:#fff!important;text-shadow:none}

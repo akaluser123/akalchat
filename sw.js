@@ -1,9 +1,13 @@
-const C="akalchat-v2";
-const FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>c.add(new Request(f,{cache:"reload"})).catch(()=>{})))).then(()=>self.skipWaiting()))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener("fetch",e=>{
- const r=e.request,u=new URL(r.url);
- if(r.method!=="GET"||u.origin!==location.origin)return;
- e.respondWith(fetch(r,{cache:"no-cache"}).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match(r).then(m=>m||caches.match("./index.html"))));
+self.addEventListener('install',function(){self.skipWaiting()});
+self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
+self.addEventListener('fetch',function(){});
+self.addEventListener('notificationclick',function(e){
+  var d=e.notification.data||{},act=e.action;
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(list){
+    var msg=act==='answer'?{akcall:'answer'}:act==='decline'?{akcall:'decline'}:null;
+    if(act==='decline'&&list.length){list.forEach(function(c){c.postMessage(msg)});return}
+    if(list.length){var c=list[0];if(msg)c.postMessage(msg);return c.focus()}
+    return self.clients.openWindow(d.url||'./');
+  }));
 });

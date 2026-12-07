@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-07-back-v26";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-07-back-v30";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -1289,10 +1289,10 @@ const log=(t,ts)=>{const L=$('rlog'),nb=L.scrollHeight-L.scrollTop-L.clientHeigh
 {const st=document.createElement('style');st.textContent='@keyframes akup{from{transform:translateY(40px);opacity:.3}to{transform:none;opacity:1}}';document.head.append(st)}
 setInterval(()=>{if(!R)return;$('rlog').querySelectorAll('.cr').forEach(r=>{if(r._pp||!r._x)return;const p=picOf(clean(r._x.u),r._x.c);if(p){picApply(r.firstChild,p,2e6);r._pp=1}})},1500);
 $('rlog').addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.cr');if(!r||!r._x||!R)return;if(!e.target.closest('.cav,.cn,.lvb'))return;
- const nm=clean(r._x.u),en=Object.entries(R.m).find(([k,v])=>clean(v.name)===nm&&k!==myId);
- if(en)memberMenu(en[0]);else if(nm===clean((R.m[myId]||{}).name))profileSheet();else{let sn=seenGet(nm);if(!(sn&&sn.cid)&&/^akal-[a-z0-9]{3,20}$/.test(r._x.c||''))sn={name:nm,cid:r._x.c,pic:picOf(nm)||'',h:'',xp:0};
+ const nm=clean(r._x.u),en=Object.entries(R.m).find(([k,v])=>k!==myId&&((r._x.c&&v.cid===r._x.c)||clean(v.name)===nm));
+ if(en)memberMenu(en[0]);else if(nm===clean((R.m[myId]||{}).name)||(r._x.c&&r._x.c===me.id))profileSheet();else{let sn=seenGet(nm);if(!(sn&&sn.cid)&&/^akal-[a-z0-9]{3,20}$/.test(r._x.c||''))sn={name:nm,cid:r._x.c,pic:picOf(nm)||'',h:'',xp:0};
   if(!(sn&&sn.cid)){const kc=contactByName(nm);if(kc)sn={name:kc.name,cid:kc.id,pic:kc.pic||'',h:kc.handle||'',xp:0}}
-  roomProf(sn&&sn.cid?sn:{name:nm,cid:'',pic:picOf(nm)||'',h:'',xp:0},0,null)}});
+  absentMenu(sn&&sn.cid?sn:{name:nm,cid:'',pic:picOf(nm)||'',h:'',xp:0})}});
 
 const oldChat=()=>get('ak_rlog_'+code,[]).filter(o=>Date.now()-o.ts<DAY3);
 const keepChat=x=>setLS('ak_rlog_'+code,[...oldChat(),{x,ts:Date.now()}].slice(-200));
@@ -1556,6 +1556,17 @@ function roomProf(m,dm,mid){
  const xb=el('button','Close');xb.onclick=()=>o.remove();bx.append(xb);
  cd.append(cv,av,nm,sub,gf,...(cid?[idl]:[]),bx);o.append(cd);$('rm').append(o);
  if(cid)[1200,3000].forEach(t=>setTimeout(()=>{if($('rpc')===o)paint()},t))}
+/* same list as memberMenu, for a user who is not on a seat / not in the room now (no admin powers: Add to seat is only for Host / Co-host / Admin) */
+function absentMenu(m){const cid=m.cid;if(cid&&cid===me.id)return profileSheet();
+ const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);
+ const kc=cid&&contacts[cid],cv=el('div','','rshc');if(kc&&kc.cov)cv.style.background='center/cover url('+kc.cov+')';
+ const row=el('div','','rshr'),nb=el('div','','nb');nb.append(el('b',m.name||'User'),el('small',(m.h?'@'+m.h+' · ':'')+(cid?'ID '+codeOf(cid)+' · ':'')+'Lv '+lv(m.xp||0)));row.append(av,nb);h.append(cv,row);
+ const noId=()=>toast('Is member ne app update nahi kiti — ohda ID nahi mil reha');
+ const it=[['👤','View Profile',()=>cid?roomProf(m,2,null):noId()]];
+ if(cid){const kk=contacts[cid];it.push(['➕',kk&&kk.fol?'Following':'Follow',()=>{let k=contacts[cid];if(!k){k=contacts[cid]={id:cid,name:m.name||'Friend',un:0,custom:false,bio:'',pic:m.pic||'',handle:m.h||'',blocked:false,fol:false,fby:false}}k.fol=!k.fol;sv();getConn(cid).then(sendHi).catch(()=>{});toast(k.fol?'Followed ✓':'Unfollowed')}]);
+  it.push(['🆔','Copy ID: '+codeOf(cid),async()=>{try{await navigator.clipboard.writeText(codeOf(cid));toast('Copied ✓')}catch(e){prompt('ID:',codeOf(cid))}}])}
+ it.push(['💬','Message',()=>cid?roomProf(m,1,null):noId()]);
+ sheet(h,it)}
 function memberMenu(id){const m=R.m[id];if(!m||id===myId)return;
  const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('vt'+lvTier(lv(m.xp)));
  const kc=m.cid&&contacts[m.cid],cv=el('div','','rshc');if(m.cv&&CVN[m.cv])cv.style.background=coverBg(m.cv);else if(kc&&kc.cov)cv.style.background='center/cover url('+kc.cov+')';
@@ -1589,15 +1600,18 @@ function adminListMenu(){if(!R||!hh())return;
  const it=[['➕ Add admin by ID code',async()=>{const c=await prompt('User ID code (jiven J3ZD8B)');if(c&&c.trim())adm({a:'admc',c:c.trim()})}]];
  [...known.entries()].filter(([c])=>c!==me.id).slice(0,40).forEach(([c,x])=>it.push([(isA(c,x)?'🛡 ':'')+(x.name||'User')+' · ID '+codeOf(c)+' · Lv '+lv(x.xp)+(x.on?' 🟢':''),()=>adm({a:'admc',c:codeOf(c)})]));
  setTimeout(()=>pop(it),50)}
-function adminMenu(){const it=[['🎨 Theme',()=>host?themeMenu():toast('Theme sirf Admin (room owner) badal sakda hai')],['👥 Members',()=>setTimeout(()=>pop(Object.entries(R.m).filter(([k])=>k!==myId).map(([k,v])=>[v.name+(R.co===k?' \u2B50':'')+((R.mu&&R.mu[k])?' 🔇':''),()=>setTimeout(()=>memberMenu(k),50)])),50)],
+function adminMenu(){const it=[...(isAdm(myId)?[['🙋 Seat Requests ('+rqList().length+')',()=>setTimeout(rqMenu,50)]]:[]),['🎨 Theme',()=>host?themeMenu():toast('Theme sirf Admin (room owner) badal sakda hai')],['👥 Members',()=>setTimeout(()=>pop(Object.entries(R.m).filter(([k])=>k!==myId).map(([k,v])=>[v.name+(R.co===k?' \u2B50':'')+((R.mu&&R.mu[k])?' 🔇':''),()=>setTimeout(()=>memberMenu(k),50)])),50)],
  ['🔇 Mute all',()=>adm({a:'muteall',v:1})],['🔊 Unmute all',()=>adm({a:'muteall',v:0})],['🧹 Clear chat',()=>adm({a:'clr'})]];
  if(isOwn()&&(R.coc||R.co))it.push(['👑 Remove Co-host',()=>adm({a:'coclr'})]);
  if(hh()){it.push(['🛡 Admins (add by ID code)',adminListMenu]);it.push(['🚫 Blocked users',blockedMenu]);it.push(['🔒 Room password',async()=>{const p=await prompt('Password (empty = no lock)',pw||'');if(p!==null)adm({a:'pass',p})}]);}if(host){it.push(['🗑 Delete room',async()=>{if(await ask('Delete this room permanently?'))adm({a:'delete'})},1]);it.push(['\u274C Close room',async()=>{if(await ask('Close room for everyone?'))adm({a:'close'})},1])}
  pop(it)}
 let rqN=0;
 function rqList(){return Object.entries((R&&R.rq)||{}).filter(([k])=>R.m[k]&&R.m[k].seat<0)}
-function rqDraw(){let b=$('akrq');if(!b){b=el('button','','');b.id='akrq';b.onclick=rqMenu;$('rm').append(b);const st=document.createElement('style');st.textContent='#akrq{position:fixed;right:8px;top:calc(42% + 62px);z-index:65;width:52px;height:52px;min-width:0;padding:0;border-radius:50%;border:2px solid #fff8;background:#000a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}#akrq b{font-size:18px}#akrq small{font-size:9px}#akrq.on{background:#d84315;border-color:#ffd54f}';document.head.append(st)}
- const a=isAdm(myId),n=a?rqList().length:0;b.style.display=a?'':'none';b.classList.toggle('on',n>0);b.replaceChildren(el('b',String(n)),el('small','Request'));if(n>rqN)toast('🙋 '+R.m[rqList()[n-1][0]].name+' seat mang reha hai');rqN=n}
+function rqDraw(g){
+ const old=$('akrq');if(old)old.remove();
+ if(!document.getElementById('akrqst')){const st=document.createElement('style');st.id='akrqst';st.textContent='#rseats .seat{position:relative}#rseats .rqbd{position:absolute;top:-2px;right:4px;min-width:20px;height:20px;border-radius:10px;background:#d84315;color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center;padding:0 5px;border:1.5px solid #ffd54f;z-index:4;pointer-events:none}';document.head.append(st)}
+ const a=isAdm(myId),n=a?rqList().length:0;
+ if(n>rqN)toast('🙋 '+R.m[rqList()[n-1][0]].name+' seat mang reha hai');rqN=n}
 function rqMenu(){if(!R||!isAdm(myId))return;const L=rqList();if(!L.length)return toast('Koi request nahi');
  sheet(el('b','Seat requests ('+L.length+')'),L.map(([k,n])=>['🙋',R.m[k].name+' · Seat '+(n+1),()=>sheet(el('b',R.m[k]?R.m[k].name:'User'),[['➕','Add to seat',()=>seatAdd(k,n)],['❌','Reject',()=>adm({a:'rqno',to:k})],['👤','View Profile',()=>memberMenu(k)]])]))}
 function seatAdd(k,want){if(!R||!R.m[k])return toast('User chala gaya');const free=want>1&&!(R.lk||[]).includes(want)&&!Object.values(R.m).some(x=>x.seat===want),n=free?want:freeSeat();if(n<0)return toast('No free seat');adm({a:'seat',to:k,n})}
@@ -1607,13 +1621,14 @@ function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').te
   const b=el('button','','seat'+(e?' full':'')),tag='';
   if(e){b.dataset.id=id;const mm=(R.mu&&R.mu[id])||(id===myId&&mic&&!mic.getAudioTracks()[0].enabled);b.append(seatAv(e),el('span',e.name),el('span',mm?'🔇':'','mk off'))}else b.append(el('i',lk?'🔒':'+'),el('span',''));
   b.append(el('span',e?(tag||'')+(e.got?(tag?' \u00B7 ':'')+'🪙'+fmtK(e.got):''):''));
+  if(i===6&&amA){const nq=rqList().length;if(nq>0)b.append(el('span',String(nq),'rqbd'))}
   b.onclick=async()=>{
    if(e){if(id===myId)profileSheet();else memberMenu(id);return}
    const sitHere=async()=>{if(!seatOk(myId,i)){const c=R.m[myId]&&R.m[myId].seat;return toast(c>=0&&c!==i?'Leave your seat first':myId===R.co||host?'This is not your seat':i===0?'Host seat':i===1?'Only Co-host':'Seat locked')}if(!host&&!canSit(myId)&&R.m[myId].seat<0){act({t:'seat',n:i});return toast('🙋 Request bheji — admin / co-host add karega')}if(await takeMic())act({t:'seat',n:i})};
    const addHere=()=>{const w=Object.entries(R.m).filter(([k,v])=>k!==myId&&v.seat<0);if(!w.length)return toast('Nobody is waiting for a seat');setTimeout(()=>pop(w.map(([k,v])=>[v.name,()=>adm({a:'seat',to:k,n:i})])),50)};
-   if(amA&&i>1)pop([['🪑 Sit here',sitHere],['👤 Add member here',addHere],[lk?'🔓 Unlock seat':'🔒 Lock seat',()=>adm({a:'lock',n:i})]]);else sitHere()};
+   if(amA&&i>1)pop([...(i===6?[['🙋 Seat Requests ('+rqList().length+')',()=>setTimeout(rqMenu,50)]]:[]),['🪑 Sit here',sitHere],['👤 Add member here',addHere],[lk?'🔓 Unlock seat':'🔒 Lock seat',()=>adm({a:'lock',n:i})]]);else sitHere()};
   g.append(b)}
- rqDraw();
+ rqDraw(g);
  let ol=$('ronl');if(!ol){ol=el('div','','');ol.id='ronl';ol.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;align-items:center';g.after(ol)}
  ol.replaceChildren();ol.style.display='none'}
 // chat box + stickers + admin button

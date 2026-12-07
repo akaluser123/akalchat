@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-07-back-v32";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-07-back-v35";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -141,6 +141,12 @@ select{padding:6px;border-radius:8px;background:var(--bg);border:1px solid var(-
 .fm img,.fm video{width:100%;max-height:75dvh;object-fit:contain;background:#000;display:block}
 .fcap{padding:8px 12px;white-space:pre-wrap;word-wrap:break-word}.fa{display:flex;gap:10px;padding:4px 12px 10px;align-items:center;flex-wrap:wrap}.fa button{padding:6px 8px;font-size:18px}
 .chips{display:flex;gap:8px;padding:0 12px 8px;flex:none}.chip{padding:8px 16px;border-radius:20px;background:var(--bub);font-size:15px}.chip.on{background:var(--ac);color:#fff}
+/* Feed screen: light / white look for pictures & videos */
+#feed{--bg:#f6fbf7;--fg:#14211a;--mut:#5f6f65;--bub:#e4f1e8;--line:#dcebe0;--card:#e9f4ed;background:var(--bg);color:var(--fg)}
+#feed header{background:#fff;border-bottom:1px solid var(--line)}
+#feed .fc{background:#fff;margin:10px 10px 0;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(20,80,40,.08)}
+#feed .fm img,#feed .fm video{background:#eef5f0}
+#feed .fcap{color:var(--fg)}
 #rules{z-index:80}#rtxt h3{margin:14px 0 4px;font-size:16px}#rtxt p,#rtxt li{margin:3px 0}#rtxt ol,#rtxt ul{padding-left:20px;margin:4px 0}
 #pscr{flex:1;overflow:auto}#pcov{height:190px;position:relative;background:var(--ac)}
 #pcov button{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));background:rgba(0,0,0,.4);color:#fff}#pbk{left:12px}#pcvb{right:12px}
@@ -317,7 +323,7 @@ input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked::
 const CFG={GOOGLE_CLIENT_ID:'',EMAILJS_SERVICE:'',EMAILJS_TEMPLATE:'',EMAILJS_KEY:'',CONTACT:''};
 const FIREBASE_CONFIG={apiKey:'AIzaSyBaFiPvbrQ0VvJv4Os9vpuQQOJ3dGnWg7A',authDomain:'akalchat.firebaseapp.com',projectId:'akalchat',storageBucket:'akalchat.firebasestorage.app',messagingSenderId:'865182252758',appId:'1:865182252758:web:db9412bc5ebafdb3915377',measurementId:'G-HSCJLZCYMT'};
 let akFirebase=null,akAuth=null,akDb=null,akUser=null,akRoomsUnsub=null;
-try{if(window.firebase&&firebase.apps){if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);akFirebase=firebase;akAuth=firebase.auth();akDb=firebase.firestore();akAuth.onAuthStateChanged(u=>{akUser=u||null;if(u)setTimeout(akCleanPrivate,2500);document.documentElement.dataset.firebaseAuth=u?'on':'off';});}}catch(e){console.error('Firebase init:',e);}
+try{if(window.firebase&&firebase.apps){if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);akFirebase=firebase;akAuth=firebase.auth();akDb=firebase.firestore();akAuth.onAuthStateChanged(u=>{akUser=u||null;try{if(on('feed')&&ffilter==='world')setTimeout(()=>rWorld(),50)}catch(e){}if(u)setTimeout(akCleanPrivate,2500);document.documentElement.dataset.firebaseAuth=u?'on':'off';});}}catch(e){console.error('Firebase init:',e);}
 const akCloudReady=()=>!!(akAuth&&akDb&&akUser);
 async function akSaveProfile(){if(!akCloudReady())return;try{await akDb.collection('users').doc(akUser.uid).set({uid:akUser.uid,email:akUser.email||'',name:$('lname')?.value?.trim()||akUser.displayName||((akUser.email||'').split('@')[0]),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}catch(e){console.warn('Profile sync:',e)}}
 async function akPublishRoom(room){if(!akCloudReady()||!room||!room.code)return;const visibility=(room.visibility||(room.pass?'private':'public'));if(visibility!=='public')return;try{await akDb.collection('publicRooms').doc(String(room.code)).set({code:String(room.code),name:String(room.name||'Room').slice(0,50),ownerUid:akUser.uid,visibility:'public',updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}catch(e){console.warn('Room publish:',e);toast('Cloud room save ਨਹੀਂ ਹੋਇਆ — Firestore Rules check ਕਰੋ')}}
@@ -545,53 +551,82 @@ async function rFeed(){
  box.scrollTop=y;
 }
 
-/* ===== 🌍 Everyone: public posts for all users (Firestore + Storage) ===== */
-const AKW='publicPosts';
+/* ===== 🌍 Everyone: public posts for all users (Firestore + Storage) =====
+   safe for many users: pages of 10, 30-day expiry, report auto-hide (3 reports), admin / owner delete, 10 public posts per day per phone */
+const AKW='publicPosts',AKW_PAGE=10,AKW_DAYS=30,AKW_HIDE=3;
+let akWLast=null;
+const akIsAdmin=async()=>{if(!akCloudReady())return false;try{return (await akDb.collection('admins').doc(akUser.uid).get()).exists}catch(e){return false}};
 const akBlobData=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(b)});
+function akPubOk(){try{const k=new Date().toISOString().slice(0,10),o=JSON.parse(localStorage.getItem('ak_pubcnt')||'{}');if(o.d!==k){o.d=k;o.n=0}if(o.n>=10)return false;o.n++;localStorage.setItem('ak_pubcnt',JSON.stringify(o));return true}catch(e){return true}}
+const akDayKey=()=>{const t=new Date();return akUser.uid+'_'+t.getUTCFullYear()+'-'+(t.getUTCMonth()+1)+'-'+t.getUTCDate()};
 async function akPubPost(p){
  if(!akCloudReady()){toast('🌍 Sab nu dikhaun layi login karo');return}
+ if(!akPubOk()){toast('🌍 Rozana sirf 10 public posts ho sakdiyan ne');return}
+ const ck=akDb.collection('postCount').doc(akDayKey());
+ try{const cs=await ck.get();if(cs.exists&&(cs.data().n|0)>=10){toast('🌍 Aaj de 10 public posts poore ho gaye');return}}catch(e){}
+ let vref=null;
  try{
-  const d={id:p.id,uid:akUser.uid,owner:me.id,name:me.name||'Friend',type:p.type,cap:p.cap||'',cat:p.cat||'',ts:p.ts,lk:[],cm:[]};
+  const ts=Date.now();
+  const d={id:p.id,uid:akUser.uid,owner:me.id,name:String(me.name||'Friend').slice(0,40),type:p.type,cap:(p.cap||'').slice(0,500),cat:String(p.cat||'').slice(0,40),ts,lk:[],cm:[],rp:[],expAt:firebase.firestore.Timestamp.fromMillis(ts+AKW_DAYS*864e5)};
   if(p.type==='video'){
    if(!firebase.storage)throw new Error('Storage load nahi hoya');
-   const r=firebase.storage().ref('publicPosts/'+akUser.uid+'/'+p.id+'.mp4');
-   await r.put(p.blob,{contentType:p.blob.type||'video/mp4'});d.url=await r.getDownloadURL();
+   if(p.blob.size>40e6)throw new Error('Video 40MB ton vaddi hai');
+   vref=firebase.storage().ref('publicPosts/'+akUser.uid+'/'+p.id+'.mp4');
+   await vref.put(p.blob,{contentType:p.blob.type||'video/mp4'});
   }else{
-   let b=p.blob;if(b.size>650e3){try{const s=await shrink(b,1000,.7);if(s&&s.size)b=s}catch(e){}}
-   if(b.size>900e3)throw new Error('photo bahut vaddi');
+   let b=p.blob;
+   for(const [m,q] of [[1000,.7],[800,.6],[640,.5]]){if(b.size<=690e3)break;try{const s=await shrink(p.blob,m,q);if(s&&s.size)b=s}catch(e){}}
+   if(b.size>690e3)throw new Error('photo bahut vaddi');
    d.img=await akBlobData(b);
   }
-  await akDb.collection(AKW).doc(p.id).set(d);toast('🌍 Post sab nu dikhan lag pai');
- }catch(e){toast('🌍 Sab layi post nahi gayi: '+(e&&e.message||e))}}
-function akWCard(d){
+  const bt=akDb.batch();
+  bt.set(akDb.collection(AKW).doc(p.id),d);
+  bt.set(ck,{n:firebase.firestore.FieldValue.increment(1)},{merge:true});
+  await bt.commit();toast('🌍 Post sab nu dikhan lag pai');
+ }catch(e){
+  if(vref)vref.delete().catch(()=>{});
+  toast('🌍 Sab layi post nahi gayi: '+(e&&e.code==='permission-denied'?'aaj di limit poori ya Firebase rules update nahi':(e&&e.message||e)))}}
+function akWCard(d,adm,hidden){
  const c=document.createElement('div');c.className='fc';
  const h=document.createElement('div');h.className='fh';const a=document.createElement('div');a.className='av';setAv(a,d.name,'');
  const hn=document.createElement('div');hn.className='hn';const b=document.createElement('b'),s=document.createElement('small');
- b.textContent=d.uid===(akUser&&akUser.uid)?'You':d.name;s.textContent=ago(d.ts)+(d.type==='video'?' · 🎬 Reel':'');hn.append(b,s);h.append(a,hn);c.append(h);
+ const mine=!!akUser&&d.uid===akUser.uid;
+ b.textContent=mine?'You':d.name;s.textContent=ago(d.ts)+(d.type==='video'?' · 🎬 Reel':'');hn.append(b,s);h.append(a,hn);c.append(h);
+ if(hidden){const w=document.createElement('div');w.className='fcap';w.style.cssText='padding:6px 12px;color:#d84315;font-weight:700';w.textContent='⚠ Reported '+(d.rp||[]).length+' vaar — dusrean nu nahi dikhdi';c.append(w)}
  if(d.cap||d.cat){const t=document.createElement('div');t.className='fcap';t.textContent=[d.cap,d.cat?'📂 '+d.cat:''].filter(Boolean).join(' · ');c.append(t)}
  const m=document.createElement('div');m.className='fm';let el;
- if(d.type==='video'){el=document.createElement('video');el.controls=true;el.playsInline=true;el.preload='metadata';el.src=d.url||''}else{el=document.createElement('img');el.src=d.img||''}
+ if(d.type==='video'){if(!akUser){el=document.createElement('div');el.style.cssText='padding:50px 16px;text-align:center;font-weight:700;background:#eef5f0;color:#2f4a38';el.textContent='🔒 Video dekhan layi login karo'}else{el=document.createElement('video');el.controls=true;el.playsInline=true;el.preload='none';if(d.url)el.src=d.url;else if(firebase.storage)firebase.storage().ref('publicPosts/'+d.uid+'/'+d.id+'.mp4').getDownloadURL().then(u=>{d._u=u;el.src=u}).catch(()=>{})}}else{el=document.createElement('img');el.loading='lazy';el.src=d.img||''}
  m.append(el);c.append(m);
- const me_=akUser.uid,ref=akDb.collection(AKW).doc(d.id);d.lk=d.lk||[];d.cm=d.cm||[];
- const sb=document.createElement('div');sb.className='sbar';
+ const me_=akUser?akUser.uid:'',ref=akDb.collection(AKW).doc(d.id);d.lk=d.lk||[];d.cm=d.cm||[];d.rp=d.rp||[];
+ const need=()=>{if(akUser)return false;toast('🌍 Pehla login karo');return true};const sb=document.createElement('div');sb.className='sbar';
  const lb=document.createElement('button'),cb=document.createElement('button'),sh=document.createElement('button'),dl=document.createElement('button');
  const cmBox=document.createElement('div');
  const paint=()=>{const on_=d.lk.includes(me_);lb.innerHTML=(on_?'❤️':'🤍')+'<span>'+d.lk.length+'</span>';cb.innerHTML='💬<span>'+d.cm.length+'</span>';sh.innerHTML='📤<span>Share</span>';dl.innerHTML='⬇️<span>Save</span>';
   cmBox.innerHTML='';d.cm.slice(-3).forEach(x=>{const t=document.createElement('div');t.className='fcap';t.style.cssText='padding:0 12px 4px;font-size:14px';const bb=document.createElement('b');bb.textContent=(x.u===me_?'You':x.n||'Friend')+' ';t.append(bb,document.createTextNode(x.x));cmBox.append(t)})};
- lb.onclick=async()=>{const has=d.lk.includes(me_);d.lk=has?d.lk.filter(u=>u!==me_):d.lk.concat(me_);paint();try{await ref.update({lk:has?firebase.firestore.FieldValue.arrayRemove(me_):firebase.firestore.FieldValue.arrayUnion(me_)})}catch(e){toast('Like nahi hoya')}};
- cb.onclick=async()=>{const x=await prompt('💬 Comment likho','');if(!x||!x.trim())return;const o={u:me_,n:me.name||'Friend',x:x.trim().slice(0,300),ts:Date.now()};d.cm=d.cm.concat(o);paint();try{await ref.update({cm:firebase.firestore.FieldValue.arrayUnion(o)})}catch(e){toast('Comment nahi gaya')}};
- sh.onclick=()=>{const tx='Akal Chat: '+d.name+' di post'+(d.cap?' — '+d.cap:'');const u=d.url||'';if(navigator.share)navigator.share({text:tx,url:u||undefined}).catch(()=>{});else prompt('Copy:',tx+(u?'\n'+u:''))};
- dl.onclick=()=>{try{const a=document.createElement('a');a.href=d.url||d.img;a.target='_blank';a.download='akal_'+d.ts;document.body.append(a);a.click();a.remove()}catch(e){}};
- sb.append(lb,cb,sh,dl);m.append(sb);paint();c.append(cmBox);return c}
-async function rWorld(){
+ lb.onclick=async()=>{if(need())return;const has=d.lk.includes(me_);d.lk=has?d.lk.filter(u=>u!==me_):d.lk.concat(me_);paint();try{await ref.update({lk:has?firebase.firestore.FieldValue.arrayRemove(me_):firebase.firestore.FieldValue.arrayUnion(me_)})}catch(e){toast('Like nahi hoya')}};
+ cb.onclick=async()=>{if(need())return;const x=await prompt('💬 Comment likho','');if(!x||!x.trim())return;const o={u:me_,n:String(me.name||'Friend').slice(0,30),x:x.trim().slice(0,300),ts:Date.now()};d.cm=d.cm.concat(o);paint();try{await ref.update({cm:firebase.firestore.FieldValue.arrayUnion(o)})}catch(e){toast('Comment nahi gaya')}};
+ sh.onclick=()=>{const tx='Akal Chat: '+d.name+' di post'+(d.cap?' — '+d.cap:'');const u='';if(navigator.share)navigator.share({text:tx,url:u||undefined}).catch(()=>{});else prompt('Copy:',tx+(u?'\n'+u:''))};
+ dl.onclick=()=>{try{if(d.type==='video'&&!akUser)return toast('🌍 Pehla login karo');const a=document.createElement('a');a.href=d._u||d.url||d.img||'';a.target='_blank';a.download='akal_'+d.ts;document.body.append(a);a.click();a.remove()}catch(e){}};
+ sb.append(lb,cb,sh,dl);
+ if(!mine){const rp=document.createElement('button');rp.innerHTML='🚩<span>Report</span>';rp.onclick=async()=>{if(need())return;if(!await ask('Eh post galat / ਅਸ਼ਲੀਲ / ਠੱਗੀ wali hai? Report karni?'))return;try{await ref.update({rp:firebase.firestore.FieldValue.arrayUnion(me_)});c.remove();toast('🚩 Report ho gayi, post hata ditti')}catch(e){toast('Report nahi gayi')}};sb.append(rp)}
+ if(mine||adm){const dd=document.createElement('button');dd.innerHTML='🗑<span>Delete</span>';dd.onclick=async()=>{if(!await ask('Eh post sab layi pakki delete karni?'))return;try{if(d.type==='video'&&firebase.storage)await firebase.storage().ref('publicPosts/'+d.uid+'/'+d.id+'.mp4').delete().catch(()=>{});await ref.delete();c.remove();toast('🗑 Delete ho gayi')}catch(e){toast('Delete nahi hoyi: '+(e&&e.message||e))}};sb.append(dd)}
+ m.append(sb);paint();c.append(cmBox);return c}
+async function rWorld(more){
  const box=$('fbody');
  const msg=x=>{box.innerHTML='';const e=document.createElement('div');e.style.cssText='padding:30px;text-align:center;color:var(--mut);line-height:1.6';e.textContent=x;box.append(e)};
- if(!akCloudReady())return msg('🌍 Sab di posts dekhan layi pehla login karo');
- msg('⏳ ...');let snap;
- try{snap=await akDb.collection(AKW).orderBy('ts','desc').limit(30).get()}catch(e){return msg('Load nahi hoya: '+(e&&e.message||e))}
+ if(!akDb)return msg('🌍 Net check karo, posts load nahi hoyian');
+ if(!more){akWLast=null;msg('⏳ ...')}
+ let q=akDb.collection(AKW).where('ts','>',Date.now()-AKW_DAYS*864e5).orderBy('ts','desc').limit(AKW_PAGE);
+ if(more&&akWLast)q=q.startAfter(akWLast);
+ let snap;try{snap=await q.get()}catch(e){return more?toast('Load nahi hoya'):msg('Load nahi hoya: '+(e&&e.message||e))}
  if(ffilter!=='world')return;
- if(snap.empty)return msg('Hale koi public post nahi. ➕ naal pao!');
- box.innerHTML='';snap.forEach(doc=>box.append(akWCard(doc.data())))}
+ const adm=await akIsAdmin();
+ if(!more)box.innerHTML='';
+ const om=box.querySelector('.akmore');if(om)om.remove();
+ if(snap.empty&&!more)return msg('Hale koi public post nahi. ➕ naal pao!');
+ snap.forEach(doc=>{const d=doc.data(),hid=(d.rp||[]).length>=AKW_HIDE;if(hid&&!adm&&!(akUser&&d.uid===akUser.uid))return;box.append(akWCard(d,adm,hid))});
+ if(snap.docs.length)akWLast=snap.docs[snap.docs.length-1];
+ if(snap.docs.length===AKW_PAGE){const b=document.createElement('button');b.className='akmore';b.textContent='⬇️ Aur dekho';b.style.cssText='display:block;margin:14px auto;padding:10px 24px';b.onclick=()=>{b.disabled=true;b.textContent='⏳';rWorld(true)};box.append(b)}}
 const rmSet=()=>new Set(J('ak_rm',[]));
 function reportPost(p){
  const nm=(contacts[p.owner]||{}).name||'Friend';
@@ -663,7 +698,7 @@ $('fpost').onchange=async e=>{
    if(!f.type.startsWith('video/'))blob=new Blob([f],{type:/\.webm$/i.test(f.name)?'video/webm':'video/mp4'});
    const d=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.muted=true;v.playsInline=true;const t=setTimeout(()=>r(-1),5000);v.onloadedmetadata=()=>{clearTimeout(t);r(v.duration)};v.onerror=()=>{clearTimeout(t);r(-1)};v.src=URL.createObjectURL(blob)});
    if(d===-1&&f.size<=80e6&&!await ask('⚠ ਇਹ video ਇੱਥੇ ਚੱਲ ਨਹੀਂ ਰਹੀ। App ਨੂੰ https link ਤੋਂ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ, ਜਾਂ MP4 (H.264) video ਚੁਣੋ। ਫਿਰ ਵੀ post ਕਰਨੀ ਹੈ?'))return;
-   if(d>61)return fail('Reel 1 ਮਿੰਟ ਤੋਂ ਵੱਧ ਨਹੀਂ ਹੋ ਸਕਦੀ');
+   if(d>60.5)return fail('Reel 1 ਮਿੰਟ ਤੋਂ ਵੱਧ ਨਹੀਂ ਹੋ ਸਕਦੀ (max 60 sec)');
    if(f.size>80e6)return fail('Video 80MB ਤੋਂ ਵੱਡੀ ਹੈ — 720p ਵਿੱਚ record ਕਰੋ');
   }else blob=await shrink(f,1440,.82);
   postPend={type,blob};

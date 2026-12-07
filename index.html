@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-07-back-v22";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-07-back-v23";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -145,9 +145,9 @@ select{padding:6px;border-radius:8px;background:var(--bg);border:1px solid var(-
 #psheet{margin-top:-24px;position:relative;background:var(--bg);border-radius:26px 26px 0 0;padding:0 14px 6px}
 #phead{display:flex;gap:14px;align-items:flex-start}#pfav{width:92px;height:92px;font-size:36px;margin-top:-46px;box-shadow:0 0 0 4px var(--bg),0 0 0 7px #9a9a9a}
 #phead .hn{padding-top:14px}#phead .hn b{font-size:24px}.btn.fb{background:#09a03b}.btn.gr{background:var(--bub);color:var(--fg)}
-input[type=checkbox]{-webkit-appearance:none;appearance:none;width:50px;height:30px;border-radius:15px;background:#8e8e93;position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
-input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
-input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked::after{transform:translateX(20px)}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:34px;height:20px;border-radius:10px;background:#8e8e93;position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
+input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked::after{transform:translateX(14px)}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:95;opacity:0;pointer-events:none;transition:opacity .2s;max-width:88%;text-align:center}#toast.on{opacity:1}
 
 #pmenu{right:64px}
@@ -2692,13 +2692,22 @@ window.akShieldFancy=function(n,size){var id='asf'+Math.random().toString(36).sl
   var s={chat:'back',set:'sback',prof:'pbk',feed:'fback'};
   for(var n in s)if(isOn(n)){tap(s[n]);return true}
   return false}
+ function onBack(again){
+  var closed=false;try{closed=closeOne()}catch(err){}
+  if(closed){again();return}
+  toast('Press back again to exit · ਬਾਹਰ ਜਾਣ ਲਈ ਦੁਬਾਰਾ Back ਦਬਾਓ');
+  timer=setTimeout(again,2200)}
+ if('CloseWatcher' in window){
+  var w=null;
+  var watch=function(){
+   if(w)return;clearTimeout(timer);
+   w=new CloseWatcher();w.onclose=function(){w=null;onBack(watch)}};
+  watch();
+  ['pointerup','touchend','keydown'].forEach(function(t){addEventListener(t,function(e){if(e.key!=='Escape')watch()},true)});
+  return}
  addEventListener('popstate',function(e){
   if(!armed||(e.state&&e.state.akb==='top'))return;
-  armed=false;
-  var closed=false;try{closed=closeOne()}catch(err){}
-  if(closed){arm();return}
-  toast('Press back again to exit · ਬਾਹਰ ਜਾਣ ਲਈ ਦੁਬਾਰਾ Back ਦਬਾਓ');
-  timer=setTimeout(arm,2200)});
+  armed=false;onBack(arm)});
  ['pointerup','touchend','keydown'].forEach(function(t){addEventListener(t,arm,true)});
 })();
 </script>

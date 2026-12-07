@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0b3fc4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-07-ludo-side-v11";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-07-frames-v12";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -1707,7 +1707,7 @@ const needF=n=>700+150*n;
 /* Treasure box levels: Box 1-4 wood+gold, 5 purple, 10 diamond, 15 fire-gold, 20 star-gold-diamond */
 const boxTier=L=>L>=20?4:L>=15?3:L>=10?2:L>=5?1:0,BMUL=[1,1.5,2,3,5];
 const boxReward=L=>Math.round(Math.min(5000,(50+10*L)*BMUL[boxTier(L)]));
-function vf(n){n=+n||0;return n>=0&&n<=30?n:0}
+function vf(n){n=+n||0;return n>=0&&n<=60?n:0}
 const FRN=[null,{n:'Green frame',t:0},{n:'Pink frame',t:0},{n:'Purple glow frame',t:1},{n:'Sky frame',t:1},{n:'Diamond frame',t:2},{n:'Fire frame',t:3},{n:'Star gold frame',t:4},{n:'Rainbow gold frame',t:4}];
 /* ===== Store frames: stylish SVG frames, coins per day, visible to everyone in the room ===== */
 (function(){
@@ -1735,6 +1735,56 @@ const st=document.createElement('style');st.textContent=css;document.head.append
 window.frFx=function(el,k){k=vf(k);if(k>=9&&el&&!el.querySelector(':scope>.fxo')){el.classList.add('fxh');const b=document.createElement('b');b.className='fxo f'+k;el.append(b)}};
 window.frOk=function(k){k=+k||0;return(!FRN[k]||!FRN[k].price||(W.fx&&W.fx[k]>Date.now()))?k:0};
 })();
+/* ===== Premium animated frames v2 (ids 18-41): visible to every user, coins per day ===== */
+(function(){
+const DEFS='<defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#e0a800"/><stop offset="1" stop-color="#8a5a00"/></linearGradient><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff176"/><stop offset=".5" stop-color="#ff9100"/><stop offset="1" stop-color="#d50000"/></linearGradient><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff1744"/><stop offset=".2" stop-color="#ffea00"/><stop offset=".4" stop-color="#00e676"/><stop offset=".6" stop-color="#00e5ff"/><stop offset=".8" stop-color="#651fff"/><stop offset="1" stop-color="#ff1744"/></linearGradient><linearGradient id="tc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9933"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#138808"/></linearGradient></defs>';
+const F=b=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+DEFS+b+'</svg>')+'") center/100% 100% no-repeat';
+const ring=(c,w,x)=>'<circle cx="50" cy="50" r="33" fill="none" stroke="'+c+'" stroke-width="'+w+'" '+(x||'')+'/>';
+const pol=(n,r,f)=>{let o='';for(let i=0;i<n;i++){const a=i/n*6.2832;o+=f(50+r*Math.cos(a),50+r*Math.sin(a),a*57.3,i)}return o};
+const A=(a,v,d,x)=>'<animate attributeName="'+a+'" values="'+v+'" dur="'+d+'s" repeatCount="indefinite"'+(x||'')+'/>';
+const spin=(b,d,rev,cx,cy)=>{cx=cx||50;cy=cy||50;return '<g>'+b+'<animateTransform attributeName="transform" type="rotate" from="'+(rev?360:0)+' '+cx+' '+cy+'" to="'+(rev?0:360)+' '+cx+' '+cy+'" dur="'+d+'s" repeatCount="indefinite"/></g>'};
+const swing=(b,deg,cx,cy,d,ph)=>'<g>'+b+'<animateTransform attributeName="transform" type="rotate" values="'+(-deg*ph)+' '+cx+' '+cy+';'+(deg*ph)+' '+cx+' '+cy+';'+(-deg*ph)+' '+cx+' '+cy+'" dur="'+d+'s" repeatCount="indefinite"/></g>';
+const bob=(b,dy,d)=>'<g>'+b+'<animateTransform attributeName="transform" type="translate" values="0 0;0 '+dy+';0 0" dur="'+d+'s" repeatCount="indefinite"/></g>';
+const tw=(b,d,del)=>'<g>'+b+A('opacity','1;.2;1',d,' begin="'+(del||0)+'s"')+'</g>';
+const star=(x,y,s)=>'<path transform="translate('+x+' '+y+') scale('+s+')" d="M0-6L1.8-1.8 6-1.5 2.8 1.3 3.7 5.5 0 3.3-3.7 5.5-2.8 1.3-6-1.5-1.8-1.8z" fill="url(#gd)" stroke="#8a2000" stroke-width=".5"/>';
+const heart=(x,y,s,c)=>'<path transform="translate('+x+' '+y+') scale('+s+')" d="M0 0C-9-8-12 2-6 7L0 13 6 7C12 2 9-8 0 0z" fill="'+c+'"/>';
+const flame=(x,y,a)=>'<path transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+(a+90).toFixed(0)+') scale(.36)" d="M0 0C-9-10-6-20 0-30 3-20 11-10 0 0z" fill="url(#fg)"/>';
+const rose=(x,y,s)=>'<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M0 0Q8 -2 9 6Q2 6 0 0z" fill="#66bb6a"/><circle r="4.4" fill="#e91e63"/><circle r="2.8" fill="#f06292"/><circle r="1.2" fill="#c2185b"/></g>';
+const crown=(c)=>'<path d="M34 18L36 6 43 12 50 3 57 12 64 6 66 18z" fill="'+c+'" stroke="#8a5a00" stroke-width=".8"/>';
+const wing=()=>'<path d="M44 12Q30 0 18 6Q28 7 30 11Q22 11 20 16Q32 14 44 17z" fill="#e0a800" stroke="#8a5a00" stroke-width=".5"/>';
+const dove=()=>'<ellipse rx="6" ry="3" fill="#fff" stroke="#9e9e9e" stroke-width=".4"/><circle cx="6" cy="-2" r="2" fill="#fff" stroke="#9e9e9e" stroke-width=".4"/><path d="M7.6 -2L10.5 -1.4 7.6 -.8z" fill="#ff9800"/>'+swing('<path d="M-2 -1Q-6 -10 -13 -7Q-6 -4 -4 0z" fill="#fff" stroke="#9e9e9e" stroke-width=".4"/>',14,-2,-1,.8,1);
+const D={
+18:spin(ring('url(#rb)',5),3)+ring('#fff',1,'opacity=".55"'),
+19:ring('#0288d1',5)+ring('#b3e5fc',1.4)+spin(ring('#e1f5fe',2.6,'stroke-dasharray="6 12" stroke-linecap="round"'),5,1)+tw('<circle cx="22" cy="24" r="2" fill="#81d4fa"/><circle cx="80" cy="74" r="2.4" fill="#81d4fa"/><circle cx="76" cy="22" r="1.6" fill="#e1f5fe"/>',1.6),
+20:ring('#e65100',5)+ring('#ffd54f',1.4)+'<g>'+pol(14,35,flame)+A('opacity','1;.5;1','.8')+'</g><g opacity=".6">'+pol(14,36.5,(x,y,a)=>flame(x,y,a+13))+A('opacity','.2;.9;.2','.8')+'</g>',
+21:ring('#43a047',5)+ring('#c8e6c9',3,'stroke-dasharray="1 9" stroke-linecap="round"')+bob('<circle cx="44" cy="10" r="2.6" fill="#222"/><circle cx="56" cy="10" r="2.6" fill="#222"/><circle cx="50" cy="15" r="6.5" fill="#fff" stroke="#222" stroke-width=".8"/><ellipse cx="47.5" cy="14" rx="1.7" ry="2.2" fill="#222"/><ellipse cx="52.5" cy="14" rx="1.7" ry="2.2" fill="#222"/><circle cx="50" cy="17" r="1" fill="#222"/>',-1.8,1.4),
+22:ring('#7b1fa2',5)+ring('#ffd600',2)+swing([-40,-20,0,20,40].map((a,i)=>'<g transform="rotate('+a+' 50 22)"><ellipse cx="50" cy="9" rx="3" ry="9" fill="'+['#e91e63','#00bcd4','#ffd600','#00e676','#ff5722'][i]+'"/></g>').join(''),6,50,22,1.6,1),
+23:ring('#1a237e',5)+ring('#7986cb',1.2)+'<path d="M72 14a11 11 0 1 0 9 16a9 9 0 1 1-9-16z" fill="#fff59d"/>'+tw(star(24,22,.9),1.4)+tw(star(82,66,.8),1.9,.4)+tw(star(30,82,.7),1.6,.8)+tw('<circle cx="52" cy="14" r="1.2" fill="#fff"/><circle cx="14" cy="50" r="1.2" fill="#fff"/>',2.2),
+24:ring('#2e7d32',4.5)+ring('#ffd54f',1.4)+spin('<g stroke="#ff9800" stroke-width="2" stroke-linecap="round">'+pol(8,10,(x,y,a)=>'<line x1="'+(x-28).toFixed(1)+'" y1="'+(y-28).toFixed(1)+'" x2="'+(x-28+Math.cos(a/57.3)*5).toFixed(1)+'" y2="'+(y-28+Math.sin(a/57.3)*5).toFixed(1)+'"/>')+'</g>',8,0,22,22)+'<circle cx="22" cy="22" r="6" fill="#ffca28" stroke="#ff8f00" stroke-width="1"/><path d="M70 82Q82 78 84 66Q72 68 70 82zM30 84Q18 80 16 68Q28 70 30 84z" fill="#66bb6a"/>',
+25:ring('#c2185b',4)+ring('#f8bbd0',1.2)+tw(rose(26,22,1)+rose(76,80,1)+rose(50,84,.8),1.5)+tw(rose(18,40,.8)+rose(84,62,.9)+rose(74,22,.7),1.5,.7),
+26:ring('#3e2723',5)+ring('url(#gd)',1.6)+'<path d="M38 18Q38 4 50 4Q62 4 62 18L58 18 58 12 54 12 54 20 46 20 46 12 42 12 42 18z" fill="url(#gd)" stroke="#6a3a00" stroke-width=".6"/>'+swing('<path d="M50 4Q56 -2 55 7" fill="none" stroke="#c62828" stroke-width="2.6"/>',8,50,5,1.2,1)+spin(ring('#fff',1.6,'stroke-dasharray="6 201" opacity=".85"'),3)+tw('<circle cx="17" cy="50" r="2" fill="#ffd54f"/><circle cx="83" cy="50" r="2" fill="#ffd54f"/>',1.3),
+27:ring('#8d5a2b',5)+ring('#d7a86e',1.4)+swing(wing(),10,44,14,1,1)+swing('<g transform="translate(100 0) scale(-1 1)">'+wing()+'</g>',10,56,14,1,-1)+tw('<path d="M50 21C38 13 42 4 50 10 58 4 62 13 50 21z" fill="url(#gd)" stroke="#8a5a00" stroke-width=".6"/>',.9),
+28:ring('#2e7d32',6)+ring('#66bb6a',1,'stroke-dasharray="2 3"')+'<g>'+pol(12,33,(x,y,a,i)=>i%2?'':'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.9" fill="'+['#ff1744','#ffea00','#40c4ff'][i%3]+'"/>')+A('opacity','1;.2;1','1')+'</g><g>'+pol(12,33,(x,y,a,i)=>i%2?'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.9" fill="'+['#ffea00','#ff1744','#76ff03'][i%3]+'"/>':'')+A('opacity','.2;1;.2','1')+'</g><path d="M34 17Q42 -2 62 6Q60 12 66 17z" fill="#d32f2f"/><rect x="31" y="14" width="36" height="6" rx="3" fill="#fff"/>'+swing('<circle cx="64" cy="7" r="3.6" fill="#fff"/>',14,60,10,1.2,1),
+29:ring('#6d4c41',5)+ring('#ffcc80',1.2)+swing('<g stroke="#6d4c41" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M34 20L28 6M30 12L22 10M31 9L28 2"/><path d="M66 20L72 6M70 12L78 10M69 9L72 2"/></g>',4,50,22,1.8,1)+'<path d="M50 84L40 78V90zM50 84L60 78V90z" fill="#d32f2f"/>'+swing('<circle cx="50" cy="86" r="3" fill="#ffd54f" stroke="#8a5a00" stroke-width=".6"/>',16,50,82,.7,1)+tw('<circle cx="18" cy="62" r="1.6" fill="#ffea00"/><circle cx="82" cy="62" r="1.6" fill="#ffea00"/>',1),
+30:ring('#ffc107',5)+ring('#ff6f00',1)+swing('<path d="M20 28Q6 52 14 76Q26 68 30 58z" fill="#d32f2f"/>',3,24,30,1.6,1)+swing('<path d="M80 28Q94 52 86 76Q74 68 70 58z" fill="#d32f2f"/>',3,76,30,1.6,-1)+'<rect x="26" y="80" width="48" height="11" rx="2" fill="#212121" stroke="#ffc107" stroke-width=".8"/><text x="50" y="88.2" font-size="6.2" font-weight="900" text-anchor="middle" fill="#ffc107" font-family="Arial Black,Arial,sans-serif">SUPER WOMAN</text>'+spin(ring('#fff',1.6,'stroke-dasharray="6 201" opacity=".8"'),3),
+31:ring('#00897b',5)+ring('#4fc3f7',1.2)+spin(pol(9,38,(x,y,a)=>'<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+(a+90).toFixed(0)+')"><ellipse rx="2.4" ry="4.4" fill="#1565c0"/><ellipse rx="1.4" ry="2.6" fill="#43a047"/><circle cy="-.5" r=".9" fill="#ffd54f"/></g>'),18)+'<circle cx="22" cy="24" r="3.4" fill="#0d47a1"/><path d="M20 22L17 16M23 21L22 15" stroke="#0d47a1" stroke-width=".9"/>',
+32:ring('url(#gd)',5)+ring('#8a5a00',1)+crown('url(#gd)')+tw('<circle cx="50" cy="11" r="2" fill="#e53935"/><circle cx="40" cy="13" r="1.6" fill="#29b6f6"/><circle cx="60" cy="13" r="1.6" fill="#29b6f6"/>',1)+spin(ring('#fff',1.6,'stroke-dasharray="6 201" opacity=".9"'),2.6)+tw(star(18,70,.8),1.4)+tw(star(84,70,.8),1.4,.6),
+33:ring('#0277bd',5)+ring('#80deea',1.2)+tw([-60,-30,0,30,60].map((a,i)=>'<ellipse cx="50" cy="8" rx="3.6" ry="8.5" fill="'+(i%2?'#f8bbd0':'#f48fb1')+'" transform="rotate('+a+' 50 18)"/>').join(''),1.8)+'<ellipse cx="22" cy="76" rx="6" ry="2.6" fill="#43a047"/><ellipse cx="80" cy="78" rx="6" ry="2.6" fill="#43a047"/>'+tw('<circle cx="22" cy="74" r="2.2" fill="#f48fb1"/><circle cx="80" cy="76" r="2.2" fill="#f48fb1"/>',1.8,.6),
+34:ring('url(#gd)',3.5)+bob('<g transform="translate(34 15)">'+dove()+'</g>',-1.5,1.2)+bob('<g transform="translate(66 15) scale(-1 1)">'+dove()+'</g>',-1.5,1.2)+tw(rose(80,74,.9)+rose(72,84,.7),1.8),
+35:ring('#1a237e',5)+ring('url(#gd)',1.5)+'<rect x="26" y="8" width="48" height="10" rx="3" fill="#c62828" stroke="#ffd54f" stroke-width=".8"/><text x="50" y="15.4" font-size="5.2" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">BIRTHDAY BOY</text>'+bob('<ellipse cx="18" cy="30" rx="5" ry="6.4" fill="#29b6f6"/><path d="M18 36.4L18 48" stroke="#999" stroke-width=".6"/>',-3,1.8)+bob('<ellipse cx="83" cy="32" rx="5" ry="6.4" fill="#ffd600"/><path d="M83 38.4L83 50" stroke="#999" stroke-width=".6"/>',-3,2.2)+tw('<circle cx="30" cy="30" r="1.4" fill="#ff4081"/><circle cx="72" cy="26" r="1.4" fill="#76ff03"/><circle cx="24" cy="74" r="1.4" fill="#ffea00"/><circle cx="78" cy="72" r="1.4" fill="#ff4081"/>',.9)+'<rect x="43" y="84" width="14" height="9" fill="#e53935"/><rect x="48.5" y="84" width="3" height="9" fill="#ffd54f"/>',
+36:ring('#ff9800',6)+ring('#ffe082',1.5)+crown('url(#gd)')+tw('<circle cx="50" cy="11" r="2" fill="#e53935"/>',1)+'<path d="M30 80H70L66 93H34z" fill="#e65100" stroke="#ffd54f" stroke-width=".8"/><text x="50" y="90.6" font-size="9" font-weight="900" text-anchor="middle" fill="#ffd54f" font-family="Arial Black,Arial,sans-serif">MOM</text>'+bob(heart(20,30,.9,'#ec407a'),-3,1.6)+bob(heart(80,34,.8,'#e53935'),-3,2),
+37:spin(ring('url(#tc)',5.5),6)+ring('#fff',1,'opacity=".5"')+'<circle cx="50" cy="86" r="5.4" fill="#fff" stroke="#1a237e" stroke-width=".8"/>'+spin('<g stroke="#1a237e" stroke-width=".6">'+pol(8,5,(x,y)=>'<line x1="50" y1="86" x2="'+(x).toFixed(1)+'" y2="'+(y+36).toFixed(1)+'"/>')+'</g>',3,0,50,86)+tw(star(18,30,.8),1.3)+tw(star(82,30,.8),1.3,.5),
+38:ring('#37474f',6)+ring('#90a4ae',1.4,'stroke-dasharray="3 4"')+'<path d="M36 20Q36 4 50 4Q64 4 64 20z" fill="#78909c" stroke="#263238" stroke-width=".8"/><rect x="36" y="16" width="28" height="3.5" fill="#455a64"/><path d="M36 14Q26 12 24 2Q32 6 38 8zM64 14Q74 12 76 2Q68 6 62 8z" fill="#fff8e1" stroke="#a1887f" stroke-width=".6"/>'+pol(12,33,(x,y)=>'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1" fill="#cfd8dc"/>')+spin(ring('#fff',1.8,'stroke-dasharray="8 199" opacity=".85"'),3),
+39:ring('#c8a24a',5)+ring('#7a5a1a',1.2,'stroke-dasharray="2 3"')+'<path d="M30 20Q30 3 50 3Q70 3 70 20Q50 13 30 20z" fill="#212121"/><path d="M27 22Q50 11 73 22" fill="none" stroke="#ffd54f" stroke-width="1.6"/><circle cx="50" cy="11" r="3.2" fill="#fff"/><rect x="48" y="13.4" width="4" height="2" fill="#fff"/><circle cx="48.9" cy="10.6" r=".8"/><circle cx="51.1" cy="10.6" r=".8"/>'+bob('<path d="M68 80H90L86 90H72z" fill="#5d4037"/><path d="M79 80V66" stroke="#3e2723" stroke-width="1"/><path d="M79 79V67L88 78z" fill="#fff"/>',-2,1.6),
+40:ring('#fff3e0',5)+spin(ring('#f06292',3,'stroke-dasharray="1 7" stroke-linecap="round"'),20)+'<rect x="34" y="12" width="32" height="9" rx="2" fill="#6d4c41"/><path d="M34 14Q38 20 42 14Q46 20 50 14Q54 20 58 14Q62 20 66 14V12H34z" fill="#f8bbd0"/>'+[40,50,60].map((x,i)=>'<rect x="'+(x-1)+'" y="5" width="2" height="7" fill="'+['#29b6f6','#ffd600','#e91e63'][i]+'"/><g><ellipse cx="'+x+'" cy="3" rx="1.5" ry="2.6" fill="#ff9100"/>'+A('opacity','1;.35;1',.5+i*.17)+'</g>').join(''),
+41:spin(pol(24,37,(x,y,a)=>'<path transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+(a+90).toFixed(0)+')" d="M0 -4L2.2 3 -2.2 3z" fill="url(#gd)"/>'),14)+ring('url(#gd)',6.5)+ring('#fff8c4',1.4)+spin(ring('#fff',2.2,'stroke-dasharray="12 195" opacity=".95"'),2.2)+star(50,12,1.9)+tw(star(24,26,1.1),1.2)+tw(star(76,26,1.1),1.2,.4)+tw(star(24,76,.9),1.5,.7)+tw(star(76,76,.9),1.5,.2)
+};
+const P={18:49,19:49,20:49,21:59,22:59,23:79,24:89,25:89,26:99,27:99,28:99,29:99,30:119,31:139,32:149,33:169,34:179,35:199,36:239,37:299,38:299,39:599,40:699,41:899},N={18:'Rainbow Spin',19:'Water Wave',20:'Lava Flame',21:'Panda Bamboo',22:'Carnival Feather',23:'Moon & Stars',24:'Sun Garden',25:'Rose Wreath',26:'Spartan Gold',27:'Winged Heart',28:'Santa Wreath',29:'Reindeer',30:'Super Woman',31:'Peacock',32:'Crown Gems',33:'Lotus Bloom',34:'Peace Doves',35:'Birthday Boy',36:'Mom Crown',37:'Tiranga Glow',38:'Viking Helm',39:'Pirate Hat',40:'Birthday Cake',41:'Golden Sun'};
+let css='';
+for(const k in D){FRN[k]={n:N[k],t:-1,price:P[k]};css+='.fxo.f'+k+'{background:'+F(D[k])+'}'}
+const st=document.createElement('style');st.textContent=css;document.head.append(st);
+})();
+
 const BBN=[null,{n:'Green bubble',t:0},{n:'Pink bubble',t:0},{n:'Purple bubble',t:1},{n:'Sky bubble',t:1},{n:'Diamond bubble',t:2},{n:'Fire bubble',t:3},{n:'Gold star bubble',t:4},{n:'Rainbow gold bubble',t:4}];
 BBN[11]={n:'Mint bubble',t:-1,free:1,bg:'#c8facc',fg:'#1b6b3a',st:'🌿'};BBN[12]={n:'Cream bubble',t:-1,free:1,bg:'#fdf0cf',fg:'#7a5a10',st:'🕊️'};BBN[13]={n:'Pink bubble',t:-1,free:1,bg:'#fde4ea',fg:'#a0204a',st:'💘'};BBN[14]={n:'Chai bubble',t:-1,free:1,bg:'#fdf0cf',fg:'#7a4a10',st:'☕'};BBN[15]={n:'Lavender bubble',t:-1,free:1,bg:'#e1d5fa',fg:'#5a3ba0',st:'🎲'};BBN[16]={n:'Sky bubble',t:-1,free:1,bg:'#d6ecff',fg:'#1a5a9a',st:'🦋'};BBN[17]={n:'Peach bubble',t:-1,free:1,bg:'#ffe0d2',fg:'#a0452a',st:'🌸'};BBN[18]={n:'Lemon bubble',t:-1,free:1,bg:'#fff7b8',fg:'#7a6a00',st:'⭐'};BBN[19]={n:'Royal cream bubble',t:-1,free:1,bg:'#fff1c9',fg:'#4a3300',st:'✦'};
 
@@ -2505,6 +2555,24 @@ window.akShieldFancy=function(n,size){var id='asf'+Math.random().toString(36).sl
 #rm>.ln:first-child #rtitle{flex:1 1 auto!important;min-width:0}
 #rm>.ln:first-child #akrs{margin-left:6px!important;margin-right:0!important;flex:none}
 #rm>.ln:first-child>#ak-hm,#rm .ln>button#ak-hm{width:32px!important;height:32px!important;font-size:16px!important;border-radius:10px!important;margin-left:6px!important;margin-right:0!important;box-shadow:0 0 4px #fff6!important}
+</style>
+<style id="ak-chat-cards">
+/* chat message cards: dark glass bubble, name left + time right, gift as inner card */
+#rlog .cr{align-items:flex-start;padding:6px 2px}
+#rlog .cr .cb{flex:1;min-width:0;background:rgba(10,6,14,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:4px 16px 16px 16px;padding:8px 14px 10px}
+#rlog .cr .ch{flex-wrap:nowrap;gap:8px}
+#rlog .cr .cn{text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#rlog .cr .ct{margin-left:auto!important;font-size:13px;opacity:.9;color:#fff;white-space:nowrap;flex:none}
+#rlog .cr .cx:not(.st):not([class*=" bb"]){background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;border-radius:0!important;margin-top:4px;font-size:18px;line-height:1.3;color:#fff!important}
+#rlog .cr .cx[class*=" bb"]{margin-top:6px;display:inline-block;max-width:100%}
+#rlog .cr .cx.st{margin-top:2px}
+#rlog .cr .cg{position:relative;display:block!important;margin-top:6px;padding:8px 12px!important;border-radius:8px;background:rgba(255,255,255,.24)!important;min-width:0!important;color:#fff;font-size:18px;overflow:hidden}
+#rlog .cr .cg::after{content:'\1F381';position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:46px;line-height:1;opacity:.3;filter:grayscale(1) brightness(2);pointer-events:none}
+#rlog .cr .cg b{color:#fff;font-weight:800}
+#rlog .cr .cg .giftBubbleImg{width:42px!important;height:46px!important;background:none!important;padding:0!important;box-shadow:none!important;border-radius:0!important}
+#rlog .cr .cg .giftBubbleName{display:none!important}
+#rlog .cr .cg .gl{margin-top:2px;gap:10px}
+#rlog .cr .cg .gc{font-weight:800;font-style:italic;font-size:18px;color:#fff}
 </style>
 </body>
 </html>

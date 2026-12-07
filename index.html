@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-07-green-v21";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-07-back-v22";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -2663,5 +2663,44 @@ window.akShieldFancy=function(n,size){var id='asf'+Math.random().toString(36).sl
 .fxo.f40{inset:-29.4%}
 .fxo.f41{inset:-30.5%}
 </style>
+<script>
+/* Back button: close what is open first, then "press back again to exit" */
+(function(){
+ var armed=!!(history.state&&history.state.akb==='top'),timer;
+ function arm(){
+  if(armed)return;clearTimeout(timer);
+  if(!history.state||!history.state.akb)history.replaceState({akb:'base'},'');
+  history.pushState({akb:'top'},'');armed=true}
+ var el=function(id){return document.getElementById(id)};
+ var isOn=function(id){var e=el(id);return !!e&&e.classList.contains('on')};
+ var tap=function(id){el(id).click()};
+ function closeOne(){
+  var d=document.querySelector('.akd-o');if(d){d.click();return true}
+  if(el('rpc')){el('rpc').remove();return true}
+  var x=['rsh','rth'];for(var i=0;i<x.length;i++)if(isOn(x[i])){el(x[i]).classList.remove('on');return true}
+  if(isOn('ask')){tap('askn');return true}
+  if(isOn('pmb')){tap('pmb');return true}
+  if(isOn('callscr')||isOn('incoming'))return true;
+  if(isOn('rm')){tap('rx');return true}
+  if(isOn('acs')){tap('acx');return true}
+  if(isOn('dr')){el('dr').classList.remove('on');return true}
+  var o={stv:'stvx',iv:'iv',cmm:'cmx',pcm:'pcmx',ped:'pedx',sheet:'cl'};
+  for(var k in o)if(isOn(k)){tap(o[k]);return true}
+  if(isOn('login'))return false;
+  if(isOn('rules')){try{if(localStorage.getItem('ak_rules')){el('rules').classList.remove('on');return true}}catch(e){}return false}
+  if(isOn('exp')||isOn('wal')){var b=document.querySelector('#nav [data-k=chat]');if(b){b.click();return true}}
+  var s={chat:'back',set:'sback',prof:'pbk',feed:'fback'};
+  for(var n in s)if(isOn(n)){tap(s[n]);return true}
+  return false}
+ addEventListener('popstate',function(e){
+  if(!armed||(e.state&&e.state.akb==='top'))return;
+  armed=false;
+  var closed=false;try{closed=closeOne()}catch(err){}
+  if(closed){arm();return}
+  toast('Press back again to exit · ਬਾਹਰ ਜਾਣ ਲਈ ਦੁਬਾਰਾ Back ਦਬਾਓ');
+  timer=setTimeout(arm,2200)});
+ ['pointerup','touchend','keydown'].forEach(function(t){addEventListener(t,arm,true)});
+})();
+</script>
 </body>
 </html>

@@ -41,6 +41,57 @@ match /admins/{u} {
   allow write: if false;            // add admins by hand in the console only
 }
 
+match /config/{d} {
+  allow read: if true;
+  allow write: if isAdmin();               // only YOU (admin) can change the gem rate
+}
+
+// GEMS: balance of each user. Only that user and the app ADMIN can read it.
+// No other user, no room co-host/admin can read it. Writes: admin, or the payment SERVER (service account bypasses rules).
+match /gems/{uid} {
+  allow get: if request.auth != null && (request.auth.uid == uid || isAdmin());
+  allow list: if isAdmin();
+  allow create, update: if isAdmin();
+  allow delete: if false;
+}
+
+// KYC: PAN + UPI/bank. Only the user and the admin can read it. NEVER store Aadhaar.
+match /kyc/{uid} {
+  allow get: if request.auth != null && (request.auth.uid == uid || isAdmin());
+  allow list: if isAdmin();
+  allow create, update: if (request.auth != null && request.auth.uid == uid
+      && (resource == null || resource.data.status == 'rejected')
+      && request.resource.data.keys().hasOnly(['uid','name','pan','upi','acc','ifsc','status','ts'])
+      && request.resource.data.keys().hasAll(['uid','name','pan','upi','acc','ifsc','status','ts'])
+      && request.resource.data.uid == uid
+      && request.resource.data.status == 'pending'
+      && request.resource.data.pan.matches('[A-Z]{5}[0-9]{4}[A-Z]')
+      && request.resource.data.name.size() >= 3 && request.resource.data.name.size() <= 80
+      && request.resource.data.upi.size() <= 60 && request.resource.data.acc.size() <= 25 && request.resource.data.ifsc.size() <= 15
+      && (request.resource.data.upi.size() >= 5 || request.resource.data.acc.size() >= 6))
+    || isAdmin();
+  allow delete: if false;
+}
+
+// WITHDRAW: one request per user; only after KYC is approved; cannot ask for more than the unpaid gems.
+// (the gems doc must contain a number field 'paid' - the server should create it with paid: 0)
+match /withdrawals/{uid} {
+  allow get: if request.auth != null && (request.auth.uid == uid || isAdmin());
+  allow list: if isAdmin();
+  allow create, update: if (request.auth != null && request.auth.uid == uid
+      && (resource == null || resource.data.status != 'pending')
+      && request.resource.data.keys().hasOnly(['uid','gems','status','ts'])
+      && request.resource.data.uid == uid
+      && request.resource.data.status == 'pending'
+      && request.resource.data.gems is int
+      && request.resource.data.gems >= get(/databases/$(database)/documents/config/gems).data.get('minGems', 1000)
+      && get(/databases/$(database)/documents/kyc/$(uid)).data.status == 'approved'
+      && request.resource.data.gems <= get(/databases/$(database)/documents/gems/$(uid)).data.gems
+                                       - get(/databases/$(database)/documents/gems/$(uid)).data.get('paid', 0))
+    || isAdmin();
+  allow delete: if false;
+}
+
 match /postCount/{cid} {
   allow read: if request.auth != null && cid == dayKey();
   allow create: if request.auth != null && cid == dayKey()

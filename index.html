@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-07-back-v39";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-07-lang-v41";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -211,6 +211,7 @@ input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked::
 .drl{height:1px;background:var(--line);margin:8px 0}
 #acs{display:none;position:fixed;inset:0;z-index:60;background:var(--bg);flex-direction:column}#acs.on{display:flex}
 #acb{flex:1;overflow:auto;padding:0 16px 30px}#acb .fld{background:var(--card);border-radius:6px;padding:8px 14px;margin:12px 0}#acb .fld label{display:block;font-size:13px;color:var(--mut)}#acb .fld input{width:100%;border:0;background:none;font-size:18px;padding:4px 0;outline:0}
+#acloc{width:100%;border:0;background:var(--card);font-size:18px;padding:4px 0;outline:0}
 #zod{display:flex;flex-wrap:wrap;gap:8px;background:var(--card);padding:12px}#zod button{width:56px;height:56px;border-radius:50%;background:#5c5c5c;color:#fff;font-size:26px;padding:0}#zod button.on{background:#07a13a}
 </style>
 </head>
@@ -223,7 +224,7 @@ input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked::
 <div id="acb">
 <h4 style="margin:10px 0 6px">Zodiac</h4><div id="zod"></div>
 <div class="fld"><label>Age</label><input id="acage" type="number" min="13" max="120" inputmode="numeric"></div>
-<div class="fld"><label>Location</label><input id="acloc" maxlength="40"></div>
+<div class="fld"><label>Country</label><select id="acloc"></select></div>
 <h3 style="margin:26px 0 4px">Private Information</h3>
 <div class="mut">This information is used for account creation. It is not shared with anyone and remains private.</div>
 <div class="fld"><label>Mobile number</label><input id="acph" type="tel" inputmode="tel" maxlength="15"></div>
@@ -402,8 +403,14 @@ const toId=c=>{c=String(c).toLowerCase().replace(/[^a-z0-9-]/g,'');return c?(c.s
 
 const DEF={entryFx:true,theme:'auto',accent:'#16a145',sound:true,vibrate:true,notify:false,showActive:true,lang:'en',priv:false,storyHrs:24,snapSec:10,turnUrl:'',turnUser:'',turnPass:''};
 let S=Object.assign({},DEF,J('ak_set',{}));const saveS=()=>setLS('ak_set',S);
-// one time: start in English; the user's later choice is kept
-if(!LS.getItem('ak_en1')){S.lang='en';saveS();setLS('ak_en1','1')}
+// new install: pick the language from the phone / country; the user's later choice is kept
+function akAutoLang(){const have=['pa','hi','ur','bn','mr','gu','ta','te','kn','ml','or','as','ne','ks','kok'];
+ // 1) an app language set on the phone (English is skipped: most phones ship with it)
+ for(const x of (navigator.languages||[navigator.language||''])){const t=String(x).toLowerCase(),c=t.split('-')[0];if(c==='pa'&&/-(pk|arab)\b/.test(t))return 'ur';if(have.includes(c))return c}
+ // 2) the country, read from the phone's time zone (no location permission needed)
+ let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ return {'Asia/Kolkata':'hi','Asia/Calcutta':'hi','Asia/Karachi':'ur','Asia/Dhaka':'bn','Asia/Dacca':'bn','Asia/Kathmandu':'ne','Asia/Katmandu':'ne'}[z]||'en'}
+if(!LS.getItem('ak_en1')){S.lang=akAutoLang();saveS();setLS('ak_en1','1')}
 function applyTheme(){const d=S.theme==='dark'||(S.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.style.setProperty('--ac',S.accent)}
 applyTheme();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.theme==='auto')applyTheme()})}catch(e){}
 
@@ -1638,7 +1645,7 @@ function roomProf(m,dm,mid){
  if(dm===2&&cid){const o0=$('rpc');if(o0)o0.remove();popClose();const sh0=$('rsh');if(sh0)sh0.classList.remove('on');$('rm').classList.remove('on');window.__akBackRoom=1;return openProf(cid)}
  if(dm&&dm!==2){if(!cid)return alert('Is member ne app update nahi kiti — ohda ID nahi mil reha');return goChat()}
  let o=$('rpc');if(o)o.remove();o=el('div','','');o.id='rpc';o.onclick=e=>{if(e.target===o)o.remove()};
- const cd=el('div','',''),cv=el('div','','rpcv'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('rpav');av.classList.add('vt'+lvTier(lv(m.xp)));
+ const cd=el('div','',''),cv=el('div','','rpcv'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('rpav');av.classList.add('vt'+lvTier(lv(m.xp)));akLv(av,lv(m.xp));
  const paint=()=>{const k=cid&&contacts[cid];cv.style.background=(m.cv&&CVN[m.cv])?coverBg(m.cv):(k&&k.cov?'center/cover url('+k.cov+')':'linear-gradient(135deg,#16a145,#0eb847)')};paint();
  const nm=el('b',m.name||'User'),sub=el('small',(m.h?'@'+m.h+' · ':'')+'Lv '+lv(m.xp)),gf=el('small','🎁 Sent '+fmtK(m.s||0)+' · Received '+fmtK(m.r||0));
  const idl=el('div',cid?'ID: '+codeOf(cid)+'  ⧉':'','rpid');
@@ -1652,7 +1659,7 @@ function roomProf(m,dm,mid){
  if(cid)[1200,3000].forEach(t=>setTimeout(()=>{if($('rpc')===o)paint()},t))}
 /* same list as memberMenu, for a user who is not on a seat / not in the room now (no admin powers: Add to seat is only for Host / Co-host / Admin) */
 function absentMenu(m){const cid=m.cid;if(cid&&cid===me.id)return profileSheet();
- const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);
+ const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);akLv(av,lv(m.xp||0));
  const kc=cid&&contacts[cid],cv=el('div','','rshc');if(kc&&kc.cov)cv.style.background='center/cover url('+kc.cov+')';
  const row=el('div','','rshr'),nb=el('div','','nb');nb.append(el('b',m.name||'User'),el('small',(m.h?'@'+m.h+' · ':'')+(cid?'ID '+codeOf(cid)+' · ':'')+'Lv '+lv(m.xp||0)));row.append(av,nb);h.append(cv,row);
  const noId=()=>toast('Is member ne app update nahi kiti — ohda ID nahi mil reha');
@@ -1666,7 +1673,7 @@ function inviteSeat(){if(!R||!isAdm(myId)||!cid)return;adm({a:'inv',c:cid});
  it.push(['💬','Message',()=>cid?roomProf(m,1,null):noId()]);
  sheet(h,it)}
 function memberMenu(id){const m=R.m[id];if(!m||id===myId)return;
- const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('vt'+lvTier(lv(m.xp)));
+ const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('vt'+lvTier(lv(m.xp)));akLv(av,lv(m.xp));
  const kc=m.cid&&contacts[m.cid],cv=el('div','','rshc');if(m.cv&&CVN[m.cv])cv.style.background=coverBg(m.cv);else if(kc&&kc.cov)cv.style.background='center/cover url('+kc.cov+')';
  const row=el('div','','rshr'),nb=el('div','','nb');nb.append(el('b',m.name+(R.co===id?' ⭐':(R.ad||[]).includes(id)?' 🛡':'')),el('small',(m.h?'@'+m.h+' · ':'')+(m.cid?'ID '+codeOf(m.cid)+' · ':'')+'Lv '+lv(m.xp)));row.append(av,nb);h.append(cv,row);
  const st=el('div','','rsst');st.innerHTML='<div><b>'+fmtK(m.s)+'</b><small>Gifts Sent</small></div><div><b>'+fmtK(m.r)+'</b><small>Gifts Received</small></div>';h.append(st);
@@ -2007,7 +2014,7 @@ function supSheet(id){const m=R&&R.m[id];if(!m)return;const L=Object.entries((R.
  h.append(el('b','👥 Top Supporters — '+m.name),el('small',L.length?'Total 🪙 '+tot+' · '+L.length+' users':'Haje kise ne gift nahi bheja'));
  sheet(h,L.slice(0,20).map(([n,c],i)=>[['🥇','🥈','🥉'][i]||String(i+1),n+' — 🪙 '+c,()=>{const e=Object.entries(R.m).find(([k,v])=>v.name===n);if(e&&e[0]!==myId)memberMenu(e[0])}]))}
 function profileSheet(){if(!R)return;const h=el('div','','rshh'),L=lv(W.xp);
- h.innerHTML='';const av0=el('div',(me.name||'U')[0].toUpperCase(),'rsav');picApply(av0,me.pic,1e7);av0.classList.add('vt'+lvTier(L));if(W.ce&&CVN[W.ce]){const cd0=el('div','','rpcv');cd0.style.background=coverBg(W.ce);cd0.style.borderRadius='12px';cd0.style.marginBottom='8px';h.append(cd0)}h.append(av0,el('b',me.name||'User'),el('small',(me.handle?'@'+me.handle+' · ':'')+'Lv '+L+' · 🪙 '+W.c+' · 🛡 '+rlv(R.xp)));
+ h.innerHTML='';const av0=el('div',(me.name||'U')[0].toUpperCase(),'rsav');picApply(av0,me.pic,1e7);av0.classList.add('vt'+lvTier(L));akLv(av0,L);if(W.ce&&CVN[W.ce]){const cd0=el('div','','rpcv');cd0.style.background=coverBg(W.ce);cd0.style.borderRadius='12px';cd0.style.marginBottom='8px';h.append(cd0)}h.append(av0,el('b',me.name||'User'),el('small',(me.handle?'@'+me.handle+' · ':'')+'Lv '+L+' · 🪙 '+W.c+' · 🛡 '+rlv(R.xp)));
  const st=el('div','','rsst');st.innerHTML='<div><b>'+fmtK(W.sent)+'</b><small>Gifts Sent</small></div><div><b>'+fmtK(W.recv)+'</b><small>Gifts Received</small></div>';h.append(st);
  sheet(h,[['📈','Chatroom host hub',adminOnly(adminMenu),'NEW'],['🏅','My level',()=>{const I=lvInfo(W.xp);alert('Level '+L+'\n'+(I.need?I.cur+' / '+I.need+' coins spent for next level':'Max level reached'))}],
   ['👥','My Supporters',()=>supSheet(myId)],
@@ -2572,7 +2579,13 @@ pb.onclick=()=>{dr();$('dr').classList.add('on')};
 $('dr').onclick=e=>{if(e.target===$('dr'))$('dr').classList.remove('on')};
 let zs=null;
 function zr(){$('zod').innerHTML='';Z.forEach((z,i)=>{const b=document.createElement('button');b.textContent=z;b.className=zs===i?'on':'';b.onclick=()=>{zs=i;zr()};$('zod').append(b)})}
-function acOpen(){const a=A();zs=a.zod==null?null:a.zod;zr();$('acage').value=a.age||'';$('acloc').value=a.loc||'';$('acph').value=a.ph||'';$('acem').value=me.email&&me.email!=='guest@local'?me.email:'Guest account';$('acs').classList.add('on')}
+/* every country, with flag (names come from the browser) */
+function acCountries(saved){const s=$('acloc');let dn=null;try{dn=new Intl.DisplayNames(['en'],{type:'region'})}catch(e){}
+ const L='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ').map(c=>[(dn&&dn.of(c))||c,String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0)))]).sort((a,b)=>a[0].localeCompare(b[0]));
+ s.replaceChildren(new Option('Select country',''),...L.map(([n,f])=>new Option(f+' '+n,n)));
+ if(saved&&!L.some(x=>x[0]===saved))s.add(new Option(saved,saved),1);
+ s.value=saved||''}
+function acOpen(){const a=A();zs=a.zod==null?null:a.zod;zr();$('acage').value=a.age||'';acCountries(a.loc||'');$('acph').value=a.ph||'';$('acem').value=me.email&&me.email!=='guest@local'?me.email:'Guest account';$('acs').classList.add('on')}
 $('acx').onclick=()=>$('acs').classList.remove('on');
 $('acsv').onclick=()=>{const g=+$('acage').value;if($('acage').value&&(g<13||g>120))return alert('Age 13+');
  try{localStorage.setItem('ak_acct',JSON.stringify({zod:zs,age:g||'',loc:$('acloc').value.trim(),ph:$('acph').value.trim()}))}catch(e){}
@@ -3130,6 +3143,18 @@ window.akShieldFancy=function(n,size){var id='asf'+Math.random().toString(36).sl
 .fxo.f40{inset:-29.4%}
 .fxo.f41{inset:-30.5%}
 </style>
+<style id="ak-lvbadge">
+/* hexagon level badge on avatar (bottom-right) */
+.rsav[data-lv],.rpav[data-lv]{position:relative}
+.rsav[data-lv]::after,.rpav[data-lv]::after{content:attr(data-lv);position:absolute;right:-6px;bottom:-4px;width:34px;height:38px;display:grid;place-items:center;
+ clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+ background:linear-gradient(160deg,#cfd8dc,#78909c 55%,#455a64);color:#fff;font:800 14px/1 system-ui,Arial,sans-serif;text-shadow:0 1px 2px #0007;pointer-events:none;z-index:2}
+.rsav[data-lt="1"]::after,.rpav[data-lt="1"]::after{background:linear-gradient(160deg,#9dffc0,#00c853 55%,#00762f)}
+.rsav[data-lt="2"]::after,.rpav[data-lt="2"]::after{background:linear-gradient(160deg,#fff3b0,#ffc107 55%,#b8860b);color:#5a3a00;text-shadow:none}
+.rsav[data-lt="3"]::after,.rpav[data-lt="3"]::after{background:linear-gradient(160deg,#ffab91,#ff1744 55%,#b71c1c)}
+.rpav[data-lv]::after{width:28px;height:32px;font-size:12px;right:-8px}
+</style>
+<script>function akLv(a,n){try{n=+n||1;a.dataset.lv=n;a.dataset.lt=lvTier(n)}catch(e){}}</script>
 <script>
 /* Back button: close what is open first, then "press back again to exit" */
 (function(){

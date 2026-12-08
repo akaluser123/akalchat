@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-08-room-v58";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-08-room-v61";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -1416,7 +1416,7 @@ function entryBanner(t){const fm=/^👋 .+ entered the room\u200B(1[0-2]|[1-9])$
 const log=(t,ts)=>{const L=$('rlog'),nb=L.scrollHeight-L.scrollTop-L.clientHeight<80,tv=ts||Date.now();let e;
  if(t&&typeof t==='object'){
   e=mkRow(t,tv);linkIds(e);e._x=t;if(!ts&&R&&(document.hidden||!$('rm').classList.contains('on'))&&clean(t.u)!==clean((R.m[myId]||{}).name))akNotify(clean(t.u)+' · '+(R.name||'Room'),t.g?'🎁 '+clean(t.to)+' nu gift':String(t.x||''),t.g?'akgift':'')}
- else{e=el('div',String(t),'cs');e._x=String(t);if(!ts)entryBanner(String(t))}
+ else{e=el('div',String(t).replace(/\u200B\d+$/,''),'cs');e._x=String(t);if(!ts)entryBanner(String(t))}
  e.dataset.ts=tv;L.append(e);while(L.children.length>200)L.firstChild.remove();const gf=t&&t.g,down=()=>{L.scrollTop=L.scrollHeight};if(gf&&!ts)e.style.animation='akup .18s ease-out';if(nb||gf){down();const im=e.querySelector('img');if(im)im.onload=down}};
 {const st=document.createElement('style');st.textContent='@keyframes akup{from{transform:translateY(40px);opacity:.3}to{transform:none;opacity:1}}';document.head.append(st)}
 setInterval(()=>{if(!R)return;$('rlog').querySelectorAll('.cr').forEach(r=>{if(r._pp||!r._x)return;const p=picOf(clean(r._x.u),r._x.c);if(p){picApply(r.firstChild,p,2e6);r._pp=1}})},1500);
@@ -3528,6 +3528,22 @@ var m=new Image();m.src=P[k];m.style.animationName='akr'+k;o.appendChild(m);docu
 /* smaller seat frame, name visible below it */
 html body #rm#rm#rm#rm #rseats .fxo{transform:scale(.72)!important}
 html body #rm#rm#rm#rm #rseats .seat span:not(.mk){position:relative!important;z-index:6!important;display:block!important;margin-top:2px!important;color:#fff!important;font-weight:700!important;text-shadow:0 1px 3px #000,0 0 4px #000!important}
+</style>
+<style id="akframe-face">
+/* picture frames: same size as the golden host frame, open round centre so the photo shows */
+html body #rm#rm#rm#rm#rm #rseats .seat.full>i.fxh{width:48px!important;height:48px!important}
+html body #rm#rm#rm#rm#rm #rseats .seat.full>i.fxh>.fxo{inset:auto!important;left:50%!important;top:50%!important;width:81px!important;height:81px!important;transform:translate(-50%,-50%)!important;-webkit-mask:radial-gradient(circle closest-side,transparent 55%,#000 60%);mask:radial-gradient(circle closest-side,transparent 55%,#000 60%)}
+</style>
+<style id="akframe-small2">
+/* both seat frames a bit smaller */
+html body #rm#rm#rm#rm#rm#rm #rseats .seat.full>i.fxh,html body #rm#rm#rm#rm#rm#rm #rseats .seat.full>i.rhost,html body #rm#rm#rm#rm#rm#rm #rseats .seat.full>i.rcoh{width:42px!important;height:42px!important}
+html body #rm#rm#rm#rm#rm#rm #rseats .seat.full>i.fxh>.fxo{width:70px!important;height:70px!important}
+html body #rm#rm#rm#rm#rm#rm #rseats .seat.full>i.rhost::after,html body #rm#rm#rm#rm#rm#rm #rseats .seat.full>i.rcoh::after{left:-17px!important;top:-18px!important;width:70px!important;height:70px!important}
+</style>
+<style id="akframe-anim">
+/* both seat frames: wing-beat and golden glow */
+html body #rm#rm#rm#rm#rm#rm #rseats .seat.full>i.fxh>.fxo,html body #rm#rm#rm#rm#rm#rm #rseats .seat.full>i.rhost::after,html body #rm#rm#rm#rm#rm#rm #rseats .seat.full>i.rcoh::after{animation:akbeat 1s ease-in-out infinite alternate!important}
+@keyframes akbeat{from{scale:1 1;filter:drop-shadow(0 0 1px #ffd54f) brightness(1)}to{scale:1.1 1.03;filter:drop-shadow(0 0 8px #ffd54f) brightness(1.25)}}
 </style>
 </body>
 </html>

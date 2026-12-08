@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-08-room-v68";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-08-room-v69-cover";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -1156,7 +1156,7 @@ $('peds').onclick=()=>{const n=$('pedn').value.trim();if(!n)return alert('ਨਾ
 $('ppic').addEventListener('change',()=>setTimeout(()=>{if(on('prof')){rProf();if(on('ped'))setAv($('pedav'),me.name,me.pic)}},500));
 function rProf(){
  const id=profOwner,own=id===me.id,k=own?me:contacts[id];if(!k)return go('inbox');
- const cov=own?me.cover:k.cov;let sc='';try{if(own&&window.AKR)sc=coverBg(AKR.wallet().ce)}catch(e){}$('pcov').style.background=cov?'center/cover url('+cov+')':(sc||'linear-gradient(#b5b5b5,#efefef)');
+ let cov=own?me.cover:k.cov;if(!cov&&!own&&typeof R!=='undefined'&&R&&R.m){const rm=Object.values(R.m).find(v=>v&&v.cid===id&&v.cov);if(rm)cov=rm.cov}let sc='';try{if(own&&window.AKR)sc=coverBg(AKR.wallet().ce)}catch(e){}$('pcov').style.background=cov?'center/cover url('+cov+')':(sc||'linear-gradient(#b5b5b5,#efefef)');
  $('pcvb').style.display=own?'':'none';$('pmsg').style.display=$('pmore').style.display=own?'none':'';
  setAv($('pfav'),k.name,k.pic);$('pfn').textContent=k.name;const h=cleanH(k.handle),he=$('pfh');he.style.display='';he.textContent=(h?'@'+h:'ID: '+codeOf(id))+' ⧉';he.dataset.h=h?'@'+h:codeOf(id);
  const cs=Object.values(contacts).filter(c=>!c.blocked);
@@ -1445,7 +1445,7 @@ const admL=()=>get('ak_radm_'+code,[]);
 setInterval(()=>{$('rlog').querySelectorAll('[data-ts]').forEach(e=>{if(Date.now()-e.dataset.ts>=DAY3)e.remove()});if(host&&R)setLS('ak_rlog_'+code,oldChat())},60000);
 const clean=v=>Array.from(String(v||'').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,'')).slice(0,30).join('');
 const rkey=()=>{let k=get('ak_rkey',null);if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);setLS('ak_rkey',k)}return k};
-const who=()=>({k:rkey(),cid:me.id,name:clean(me.name)||'User',xp:W.xp,h:clean(me.handle),s:W.sent||0,r:W.recv||0,pic:me.rt||'',fr:vf(frOk(W.fe)),bb:vf(W.be),cv:vc(W.ce),fx:efx(W.ef)});
+const who=()=>({k:rkey(),cid:me.id,name:clean(me.name)||'User',xp:W.xp,h:clean(me.handle),s:W.sent||0,r:W.recv||0,pic:me.rt||'',cov:(S.priv?'':(me.rc||'')),fr:vf(frOk(W.fe)),bb:vf(W.be),cv:vc(W.ce),fx:efx(W.ef)});
 function lobby(){daily();const r=mineL()[0];if(r&&!$('rname').value)$('rname').value=r.name;$('rmine').textContent='🪙 '+W.c+' coins · User Lv '+lv(W.xp)+' · ਰੋਜ਼ 1000 ਮੁਫ਼ਤ coins'}
 function leave(){try{const c0=code;if(c0)['ak_joined','ak_rooms'].forEach(k=>{const a=get(k,null);if(Array.isArray(a)&&a.some(r=>r&&r.code===c0&&r.on))setLS(k,a.map(r=>r&&r.code===c0?{...r,on:0}:r))})}catch(e){}rec=null;noHand=false;recWin=0;keepAlive(false);stopMusic();if(lkRoom){try{lkRoom.disconnect()}catch(e){}lkRoom=null;lkRoomCode=''}lkStarting=null;const p=P;P=null;let bye1=false;try{if(!host&&hc&&hc.open){hc.send({t:'leave'});bye1=true}}catch(e){}if(p){if(bye1)setTimeout(()=>p.destroy(),250);else p.destroy()}if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;micTry=false;calls={};meters={};Object.keys(auds).forEach(k=>delete auds[k]);R=null;hc=null;$('raud').replaceChildren();$('rlog').replaceChildren();$('rin').style.display='none';$('rlobby').style.display='';$('rtitle').textContent='Voice Room';{const sb=$('akrs');if(sb)sb.style.display='none'}lobby()}
 function enter(){keepAlive(true);$('rlobby').style.display='none';$('rin').style.display='flex';setTimeout(()=>{const p=P;setTimeout(()=>{if(p&&P===p&&!R)fail('Connect ਨਹੀਂ ਹੋਇਆ। File ਨੂੰ preview ਵਿੱਚ ਨਹੀਂ, https link ਤੋਂ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ ਅਤੇ internet check ਕਰੋ।')},15000)},0)}
@@ -1477,10 +1477,10 @@ function dropOld(id,d){let od=null;const cid=/^akal-[a-z0-9]{3,20}$/.test(d.cid)
  return od}
 function hostGot(c,d){
  if(!R)return;const id=c.peer;let m=R.m[id];
- if(d.t==='join'){if((R.ban||[]).includes(clean(d.name))){try{c.send({t:'banned'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},300);return}if(R.pv){if(!R.iv)R.iv=Math.random().toString(36).slice(2,10);if(!(d.iv&&d.iv===R.iv)&&!(typeof d.po==='string'&&d.po&&R.m[d.po])){try{c.send({t:'priv'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},300);return}}if(pw&&d.pass!==pw&&!(R.pv&&d.iv&&d.iv===R.iv)){c.send({t:'locked'});return}if(Object.keys(R.m).length>=30){c.send({t:'full'});return}const po=typeof d.po==='string'?d.po:'',gh=po&&Date.now()<recWin&&R.m[po]&&!(R.m[po].conn&&R.m[po].conn.open)&&R.m[po].name===clean(d.name)?R.m[po]:null;if(gh){delete R.m[po];R.ad=(R.ad||[]).map(k=>k===po?id:k);if(R.co===po)R.co=id;if(R.mu&&R.mu[po]){R.mu[id]=true;delete R.mu[po]}}const od=dropOld(id,d);R.m[id]={k:String(d.k||'').slice(0,40),name:uniqN(d.name,d.cid),xp:+d.xp||0,h:clean(d.h),s:+d.s||0,r:+d.r||0,pic:okPic(d.pic),fr:vf(d.fr),bb:vf(d.bb),cv:vc(d.cv),fx:efx(d.fx),cid:/^akal-[a-z0-9]{3,20}$/.test(d.cid)?d.cid:'',seat:gh?gh.seat:-1,got:gh?gh.got:0,conn:c};if(R.m[id].k&&admL().includes(R.m[id].k)&&!R.ad.includes(id))R.ad.push(id);if(R.m[id].cid&&get('ak_radc_'+code,[]).includes(R.m[id].cid)&&!R.ad.includes(id))R.ad.push(id);if(od){R.m[id].seat=od.seat;R.m[id].got=od.got}else if(!gh&&(R.ad.includes(id)||akInv(R.m[id].cid)))R.m[id].seat=freeSeat();if(R.own&&R.m[id].cid===R.own&&!Object.entries(R.m).some(([k,v])=>k!==id&&v.seat===0))R.m[id].seat=0;if(gh){push();return}oldChat().forEach(o=>c.send({t:'log',x:o.x,ts:o.ts}));say('👋 '+R.m[id].name+' entered the room'+(R.m[id].fx?'\u200B'+R.m[id].fx:''))}
+ if(d.t==='join'){if((R.ban||[]).includes(clean(d.name))){try{c.send({t:'banned'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},300);return}if(R.pv){if(!R.iv)R.iv=Math.random().toString(36).slice(2,10);if(!(d.iv&&d.iv===R.iv)&&!(typeof d.po==='string'&&d.po&&R.m[d.po])){try{c.send({t:'priv'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},300);return}}if(pw&&d.pass!==pw&&!(R.pv&&d.iv&&d.iv===R.iv)){c.send({t:'locked'});return}if(Object.keys(R.m).length>=30){c.send({t:'full'});return}const po=typeof d.po==='string'?d.po:'',gh=po&&Date.now()<recWin&&R.m[po]&&!(R.m[po].conn&&R.m[po].conn.open)&&R.m[po].name===clean(d.name)?R.m[po]:null;if(gh){delete R.m[po];R.ad=(R.ad||[]).map(k=>k===po?id:k);if(R.co===po)R.co=id;if(R.mu&&R.mu[po]){R.mu[id]=true;delete R.mu[po]}}const od=dropOld(id,d);R.m[id]={k:String(d.k||'').slice(0,40),name:uniqN(d.name,d.cid),xp:+d.xp||0,h:clean(d.h),s:+d.s||0,r:+d.r||0,pic:okPic(d.pic),cov:okPic(d.cov,12000),fr:vf(d.fr),bb:vf(d.bb),cv:vc(d.cv),fx:efx(d.fx),cid:/^akal-[a-z0-9]{3,20}$/.test(d.cid)?d.cid:'',seat:gh?gh.seat:-1,got:gh?gh.got:0,conn:c};if(R.m[id].k&&admL().includes(R.m[id].k)&&!R.ad.includes(id))R.ad.push(id);if(R.m[id].cid&&get('ak_radc_'+code,[]).includes(R.m[id].cid)&&!R.ad.includes(id))R.ad.push(id);if(od){R.m[id].seat=od.seat;R.m[id].got=od.got}else if(!gh&&(R.ad.includes(id)||akInv(R.m[id].cid)))R.m[id].seat=freeSeat();if(R.own&&R.m[id].cid===R.own&&!Object.entries(R.m).some(([k,v])=>k!==id&&v.seat===0))R.m[id].seat=0;if(gh){push();return}oldChat().forEach(o=>c.send({t:'log',x:o.x,ts:o.ts}));say('👋 '+R.m[id].name+' entered the room'+(R.m[id].fx?'\u200B'+R.m[id].fx:''))}
  else if(!m)return;
  else if(d.t==='ping'){m.hb=Date.now();return}
- else if(d.t==='me'){m.name=uniqN(d.name,m.cid);m.xp=+d.xp||0;m.h=clean(d.h);m.s=+d.s||0;m.r=+d.r||0;m.pic=okPic(d.pic);m.fr=vf(d.fr);m.bb=vf(d.bb);m.cv=vc(d.cv);m.fx=efx(d.fx)}
+ else if(d.t==='me'){m.name=uniqN(d.name,m.cid);m.xp=+d.xp||0;m.h=clean(d.h);m.s=+d.s||0;m.r=+d.r||0;m.pic=okPic(d.pic);m.cov=okPic(d.cov,12000);m.fr=vf(d.fr);m.bb=vf(d.bb);m.cv=vc(d.cv);m.fx=efx(d.fx)}
  else if(d.t==='leave'){delete R.m[id];if(R.co===id)R.co='';say(m.name+' left 👋')}
  else if(d.t==='seat')seatReq(id,d.n)
  else if(d.t==='gift')gift(id,d.to,d.g,d.bal)
@@ -1512,7 +1512,7 @@ function gift(from,to,g,bal){const a=R.m[from],b=R.m[to],G=GIFTS[g];if(!a||!b||!
  if(a.conn)a.conn.send({t:'paid',n:G[1]});else{hist(G[0]+' '+b.name+' ਨੂੰ · -'+G[1]+' coins');W.c-=G[1];W.xp+=G[1];W.sent=(W.sent||0)+G[1];saveW();a.xp=W.xp}
  const ck=from+'|'+to+'|'+g,lg=(window.__lg=window.__lg||{}),cb=lg[ck]&&Date.now()-lg[ck].t<8000?lg[ck].n+1:1;lg[ck]={n:cb,t:Date.now()};say({u:a.name,c:a.cid||'',l:lv(a.conn?a.xp+G[1]:a.xp),g:G[0],gn:G[3]||G[0],src:G[2]||'',to:b.name,n:cb})}
 function say(x){log(x);Object.values(R.m).forEach(m=>{if(m.conn&&m.conn.open)m.conn.send({t:'log',x})})}
-function view(){return{sn:host?Object.values(seenAll()).slice(-100).map(o=>({name:o.name,cid:o.cid,h:o.h,xp:o.xp})):(R.sn||[]),name:R.name,pv:R.pv||0,iv:R.iv||'',xp:R.xp,th:R.th||0,cb:R.cb||0,cc:R.cc||0,tag:R.tag||'',sup:R.sup||{},gl:R.gl||{},rq:R.rq||{},ev:R.ev||'',bt:R.bt?{end:R.bt.end}:null,co:R.co||'',coc:R.coc||'',own:R.own||'',ad:R.ad||[],adc:host?get('ak_radc_'+code,[]):(R.adc||[]),lk:R.lk||[],mu:R.mu||{},ban:R.ban||[],m:Object.fromEntries(Object.entries(R.m).map(([k,v])=>[k,{name:v.name,xp:v.xp,seat:v.seat,got:v.got,h:v.h,s:v.s,r:v.r,pic:v.pic||'',fr:v.fr||0,bb:v.bb||0,cv:v.cv||0,cid:v.cid||''}]))}}
+function view(){return{sn:host?Object.values(seenAll()).slice(-100).map(o=>({name:o.name,cid:o.cid,h:o.h,xp:o.xp})):(R.sn||[]),name:R.name,pv:R.pv||0,iv:R.iv||'',xp:R.xp,th:R.th||0,cb:R.cb||0,cc:R.cc||0,tag:R.tag||'',sup:R.sup||{},gl:R.gl||{},rq:R.rq||{},ev:R.ev||'',bt:R.bt?{end:R.bt.end}:null,co:R.co||'',coc:R.coc||'',own:R.own||'',ad:R.ad||[],adc:host?get('ak_radc_'+code,[]):(R.adc||[]),lk:R.lk||[],mu:R.mu||{},ban:R.ban||[],m:Object.fromEntries(Object.entries(R.m).map(([k,v])=>[k,{name:v.name,xp:v.xp,seat:v.seat,got:v.got,h:v.h,s:v.s,r:v.r,pic:v.pic||'',cov:v.cov||'',fr:v.fr||0,bb:v.bb||0,cv:v.cv||0,cid:v.cid||''}]))}}
 const isOwn=()=>!!R&&(R.own?R.own===me.id:host);
 /* co-host stays until the room owner removes it: give the role back whenever that user is in the room */
 function coSync(){if(!R||!host||!R.coc)return;const f=Object.entries(R.m).reverse().find(([k,v])=>k!==myId&&v.cid===R.coc),id=f?f[0]:'';if(id===R.co)return;R.co=id;if(id){const m=R.m[id],o=Object.values(R.m).find(x=>x.seat===1);if(o!==m){if(o)o.seat=freeSeat();m.seat=1}}}
@@ -1706,7 +1706,7 @@ function roomProf(m,dm,mid){
  if(dm&&dm!==2){if(!cid)return alert('Is member ne app update nahi kiti — ohda ID nahi mil reha');return goChat()}
  let o=$('rpc');if(o)o.remove();o=el('div','','');o.id='rpc';o.onclick=e=>{if(e.target===o)o.remove()};
  const cd=el('div','',''),cv=el('div','','rpcv'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('rpav');av.classList.add('vt'+lvTier(lv(m.xp)));av.append(akLvBadge(lv(m.xp)));
- const paint=()=>{const k=cid&&contacts[cid];cv.style.background=(m.cv&&CVN[m.cv])?coverBg(m.cv):(k&&k.cov?'center/cover url('+k.cov+')':'linear-gradient(135deg,#16a145,#0eb847)')};paint();
+ const paint=()=>{const k=cid&&contacts[cid];cv.style.background=akCov(m,k)};paint();
  const nm=el('b',m.name||'User'),sub=el('small',(m.h?'@'+m.h+' · ':'')+'Lv '+lv(m.xp)),gf=el('small','🎁 Sent '+fmtK(m.s||0)+' · Received '+fmtK(m.r||0));
  const idl=el('div',cid?'ID: '+codeOf(cid)+'  ⧉':'','rpid');
  if(cid)idl.onclick=async()=>{try{await navigator.clipboard.writeText(codeOf(cid));toast('Copied ✓')}catch(e){prompt('ID:',codeOf(cid))}};
@@ -1720,7 +1720,7 @@ function roomProf(m,dm,mid){
 /* same list as memberMenu, for a user who is not on a seat / not in the room now (no admin powers: Add to seat is only for Host / Co-host / Admin) */
 function absentMenu(m){const cid=m.cid;if(cid&&cid===me.id)return profileSheet();
  const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.append(akLvBadge(lv(m.xp||0)));
- const kc=cid&&contacts[cid],cv=el('div','','rshc');if(kc&&kc.cov)cv.style.background='center/cover url('+kc.cov+')';
+ const kc=cid&&contacts[cid],cv=el('div','','rshc');cv.style.background=akCov(m,kc);
  const row=el('div','','rshr'),nb=el('div','','nb');nb.append(el('b',m.name||'User'),el('small',(m.h?'@'+m.h+' · ':'')+(cid?'ID '+codeOf(cid)+' · ':'')+'Lv '+lv(m.xp||0)));row.append(av,nb);h.append(cv,row);
  const noId=()=>toast('Is member ne app update nahi kiti — ohda ID nahi mil reha');
 function inviteSeat(){if(!R||!isAdm(myId)||!cid)return;adm({a:'inv',c:cid});
@@ -1734,7 +1734,7 @@ function inviteSeat(){if(!R||!isAdm(myId)||!cid)return;adm({a:'inv',c:cid});
  sheet(h,it)}
 function memberMenu(id){const m=R.m[id];if(!m||id===myId)return;
  const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('vt'+lvTier(lv(m.xp)));av.append(akLvBadge(lv(m.xp)));
- const kc=m.cid&&contacts[m.cid],cv=el('div','','rshc');if(m.cv&&CVN[m.cv])cv.style.background=coverBg(m.cv);else if(kc&&kc.cov)cv.style.background='center/cover url('+kc.cov+')';
+ const kc=m.cid&&contacts[m.cid],cv=el('div','','rshc');cv.style.background=akCov(m,kc);
  const row=el('div','','rshr'),nb=el('div','','nb');nb.append(el('b',m.name+(R.co===id?' ⭐':(R.ad||[]).includes(id)?' 🛡':'')),el('small',(m.h?'@'+m.h+' · ':'')+(m.cid?'ID '+codeOf(m.cid)+' · ':'')+'Lv '+lv(m.xp)));row.append(av,nb);h.append(cv,row);
  const st=el('div','','rsst');st.innerHTML='<div><b>'+fmtK(m.s)+'</b><small>Gifts Sent</small></div><div><b>'+fmtK(m.r)+'</b><small>Gifts Received</small></div>';h.append(st);
  const it=[...(isAdm(myId)&&m.seat<0?[['➕','Add to seat',()=>seatAdd(id,(R.rq||{})[id])]]:[]),['🎁','Send Gifts',()=>sheet(null,GIFTS.map((g,i)=>[g[0],(g[3]||g[0])+'  '+g[1]+' coins',()=>{if(W.c<g[1])return alert('Not enough coins');act({t:'gift',to:id,g:i,bal:W.c})}])),'','gold']];
@@ -1922,8 +1922,13 @@ const okPic=(s,mx)=>typeof s==='string'&&s.length<(mx||9000)&&/^data:image\/(jpe
 const picI=(pic,name)=>{const ok=okPic(pic),i=el('i',ok?'':((name||'?')[0]||'?').toUpperCase());if(ok){i.style.backgroundImage='url('+pic+')';i.style.backgroundSize='cover';i.style.backgroundPosition='center'}return i};
 const picApply=(av,pic,mx)=>{if(okPic(pic,mx)){av.textContent='';av.style.backgroundImage='url('+pic+')';av.style.backgroundSize='cover';av.style.backgroundPosition='center'}};
 const mkThumb=src=>new Promise(r=>{const i=new Image();i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),q=Math.min(i.width,i.height);x.drawImage(i,(i.width-q)/2,(i.height-q)/2,q,q,0,0,64,64);r(c.toDataURL('image/jpeg',.6))}catch(e){r('')}};i.onerror=()=>r('');i.src=src});
+const mkCovThumb=src=>new Promise(r=>{const i=new Image();i.onload=()=>{try{const W=260,H=96,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=Math.max(W/i.width,H/i.height),sw=W/k,sh=H/k;x.drawImage(i,(i.width-sw)/2,(i.height-sh)/2,sw,sh,0,0,W,H);let q=.55,u=c.toDataURL('image/jpeg',q);while(u.length>11000&&q>.15){q-=.1;u=c.toDataURL('image/jpeg',q)}r(u.length>11000?'':u)}catch(e){r('')}};i.onerror=()=>r('');i.src=src});
+async function ensureCovThumb(){if(!me.cover){me.rc='';return}if(me.rc&&me.rck===me.cover.length)return;me.rc=await mkCovThumb(me.cover);me.rck=me.cover.length;setLS('ak_me',me)}
+/* back cover: uploaded photo first, else store cover, else green */
+const akCov=(m,k)=>{const u=(k&&k.cov)||(m&&m.cov)||'';return u?'center/cover url('+u+')':((m&&m.cv&&CVN[m.cv])?coverBg(m.cv):'linear-gradient(135deg,#16a145,#0eb847)')};
 async function ensureThumb(){if(!me.pic){me.rt='';return}if(me.rt&&me.rk===me.pic.length)return;me.rt=await mkThumb(me.pic);me.rk=me.pic.length;setLS('ak_me',me)}
-const syncMe=()=>{if(!R)return;if(host){if(R.m[myId]){R.m[myId].pic=me.rt||'';const w=who();Object.assign(R.m[myId],{fr:w.fr,bb:w.bb,cv:w.cv,fx:w.fx});push()}}else if(hc&&hc.open)hc.send({t:'me',...who()})};
+const syncMe=()=>{if(!R)return;if(host){if(R.m[myId]){R.m[myId].pic=me.rt||'';R.m[myId].cov=S.priv?'':(me.rc||'');const w=who();Object.assign(R.m[myId],{fr:w.fr,bb:w.bb,cv:w.cv,fx:w.fx});push()}}else if(hc&&hc.open)hc.send({t:'me',...who()})};
+let cvK=-1;setInterval(()=>{const k=me.cover?me.cover.length:0;if(k===cvK)return;cvK=k;ensureCovThumb().then(syncMe)},2000);
 let thK=-1;setInterval(()=>{const k=me.pic?me.pic.length:0;if(k===thK)return;thK=k;ensureThumb().then(syncMe)},2000);
 // keep voice alive when screen is off: silent looping audio + media session
 const SIL=(()=>{const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)b[44+i]=128;let t='';for(let i=0;i<b.length;i++)t+=String.fromCharCode(b[i]);return'data:audio/wav;base64,'+btoa(t)})();
@@ -2074,7 +2079,7 @@ function supSheet(id){const m=R&&R.m[id];if(!m)return;const L=Object.entries((R.
  h.append(el('b','👥 Top Supporters — '+m.name),el('small',L.length?'Total 🪙 '+tot+' · '+L.length+' users':'Haje kise ne gift nahi bheja'));
  sheet(h,L.slice(0,20).map(([n,c],i)=>[['🥇','🥈','🥉'][i]||String(i+1),n+' — 🪙 '+c,()=>{const e=Object.entries(R.m).find(([k,v])=>v.name===n);if(e&&e[0]!==myId)memberMenu(e[0])}]))}
 function profileSheet(){if(!R)return;const h=el('div','','rshh'),L=lv(W.xp);
- h.innerHTML='';const av0=el('div',(me.name||'U')[0].toUpperCase(),'rsav');picApply(av0,me.pic,1e7);av0.classList.add('vt'+lvTier(L));av0.append(akLvBadge(L));if(W.ce&&CVN[W.ce]){const cd0=el('div','','rpcv');cd0.style.background=coverBg(W.ce);cd0.style.borderRadius='12px';cd0.style.marginBottom='8px';h.append(cd0)}h.append(av0,el('b',me.name||'User'),el('small',(me.handle?'@'+me.handle+' · ':'')+'Lv '+L+' · 🪙 '+W.c+' · 🛡 '+rlv(R.xp)));
+ h.innerHTML='';const av0=el('div',(me.name||'U')[0].toUpperCase(),'rsav');picApply(av0,me.pic,1e7);av0.classList.add('vt'+lvTier(L));av0.append(akLvBadge(L));{const cd0=el('div','','rshc');cd0.style.background=me.cover?'center/cover url('+me.cover+')':(W.ce&&CVN[W.ce]?coverBg(W.ce):'linear-gradient(135deg,#16a145,#0eb847)');cd0.style.height='120px';h.append(cd0);av0.style.marginTop='-52px';av0.style.border='4px solid #fff'}h.append(av0,el('b',me.name||'User'),el('small',(me.handle?'@'+me.handle+' · ':'')+'Lv '+L+' · 🪙 '+W.c+' · 🛡 '+rlv(R.xp)));
  const st=el('div','','rsst');st.innerHTML='<div><b>'+fmtK(W.sent)+'</b><small>Gifts Sent</small></div><div><b>'+fmtK(W.recv)+'</b><small>Gifts Received</small></div>';h.append(st);
  sheet(h,[['📈','Chatroom host hub',adminOnly(adminMenu),'NEW'],['🏅','My level',()=>{const I=lvInfo(W.xp);alert('Level '+L+'\n'+(I.need?I.cur+' / '+I.need+' coins spent for next level':'Max level reached'))}],
   ['👥','My Supporters',()=>supSheet(myId)],

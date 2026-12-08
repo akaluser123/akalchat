@@ -3607,6 +3607,15 @@ html body #rm#rm#rm#rm#rm#rm #rseats .seat.full>i.fxh>.fxo,html body #rm#rm#rm#r
 #rm #rlog .cr .cn,#rlog .cr .cn{flex:0 1 auto!important;min-width:0!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 #rm #rlog .cr .ct{flex:none!important;white-space:nowrap!important}
 </style>
+<style id="ak-animnobub">
+/* ANIMATED room themes only: chat shows plain text lines, no bubble at all
+   (glass card AND bought bubble styles bb1..bb19 are hidden). */
+html body #rm.akanim #rlog .cr .cb.cb.cb.cb{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:3px 6px!important;animation:none!important}
+html body #rm.akanim #rlog .cr .cb.cb.cb.cb .cx:not(.st){background:none!important;border:0!important;box-shadow:none!important;animation:none!important;color:#fff!important;text-shadow:0 1px 3px #000,0 0 6px #000!important}
+html body #rm.akanim #rlog .cr .cb.cb.cb.cb :is(.cn,.ct){text-shadow:0 1px 3px #000,0 0 6px #000!important}
+html body #rm.akanim #rlog .cr .cb.cb.cb.cb:has(.cx[class*=" bb"]) :is(.cn,.ct){color:#fff!important}
+html body #rm.akanim #rlog .cr .cb.cb.cb.cb .cx[class*=" bb"]::before,html body #rm.akanim #rlog .cr .cb.cb.cb.cb .cx[class*=" bb"]::after{content:none!important;display:none!important}
+</style>
 <script id="ak-autoupdate">
 /* AUTO UPDATE: new index.html upload hote hi sab phones khud update ho jaate hain (version badalne ki zarurat nahi) */
 (function(){

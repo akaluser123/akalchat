@@ -2190,7 +2190,8 @@ function boxPanel(){if(!R)return;boxQ=boxQ.filter(q=>q.end>Date.now()&&q.code===
   h.append(el('p','Treasure box khul gaya! 🪙 '+q.c+' coins + frame + chat bubble'));cd.append(h,btn,left,el('b','Winning Items','akbt'),boxItems(q.tr));tick();return}
  const n=R.cb||0,L=n+1,nd=needF(n),h=boxHead(L,Math.min(100,(R.cc||0)/nd*100));h.append(el('p','Hor gifts bhejo te treasure box kholo ('+(R.cc||0)+' / '+nd+')'));
  const qm=el('button','?','akbq');qm.onclick=()=>alert('Gift bhejan naal bar bharda hai. Bar poori hon te box khulda hai. '+BOXSEC+' second de andar box nu touch karo te '+boxReward(L)+' coins, ik frame te ik chat bubble lao.');
- cd.append(qm,h,el('b','Winning Items','akbt'),boxItems(boxTier(L)))}
+ cd.append(qm,h,el('b','Winning Items','akbt'),boxItems(boxTier(L)));
+ const cu=el('div','','akbcu'),ct=el('span','✨ Customize your box'),ed=el('button','Edit','akbed');ed.onclick=()=>{const b=$('akbox');if(b)b.remove();try{styleMenu('f')}catch(e){console.warn(e)}};cu.append(ct,ed);cd.append(cu)}
 function boxMark(){CH.classList.toggle('ready',boxQ.some(q=>q.end>Date.now()&&q.code===code))}
 function boxOffer(c,tr,L){boxQ.push({c,tr:Math.max(0,Math.min(4,+tr||0)),L:+L||1,code,end:Date.now()+BOXSEC*1000});boxMark();clearTimeout(boxT);boxT=setTimeout(boxMark,BOXSEC*1000+200);boxPanel()}
 {const st=document.createElement('style');st.textContent=`#akbox{position:fixed;inset:0;z-index:2147481000;background:#0008;display:flex;align-items:flex-end;justify-content:center}
@@ -3268,6 +3269,70 @@ window.akShieldFancy=function(n,size){var id='asf'+Math.random().toString(36).sl
 #rm #rseats .seat.full i.rhost::after{display:none!important}
 #rm #rseats .seat.spk.shost i{box-shadow:0 0 0 3px #b8860b,0 0 18px #2ecc71!important}
 #rm #rseats .seat.spk.scoh i{box-shadow:0 0 0 3px #b0bec5,0 0 18px #2ecc71!important}
+</style>
+<style id="akfixframe">
+/* "N online" text: smaller and higher */
+#rm #rinfo{font-size:12px!important;line-height:1.1!important;margin:-6px 0 0!important;padding:0 2px!important;opacity:.9}
+/* golden frame was clipped at the top: let seats/frames overflow and leave room above */
+#rm #rin{overflow:visible!important}
+#rm #rseats{overflow:visible!important;padding-top:14px!important;margin-top:2px!important}
+#rm #rseats .seat{overflow:visible!important}
+#rm #rseats .seat i{overflow:visible!important}
+/* bottom blue strip: room must cover the full screen so only the group theme background shows */
+#rm{top:0!important;bottom:0!important;height:auto!important;min-height:100%!important}
+html:has(#rm.on),body:has(#rm.on){background:#241014!important}
+#rm #rtxrow,#rm #ak-ludobox{background-clip:padding-box}
+</style>
+<style id="akbox-layout">
+/* Treasure box popup: cream header, big chest row, thick bar, 6 winning items, "Customize your box" row */
+#akbox .akbc{padding:0 0 calc(0px + env(safe-area-inset-bottom,0px))!important;gap:0!important;border-radius:20px 20px 0 0!important;overflow:auto}
+#akbox .akbx{display:none!important}
+#akbox .akbq{left:auto!important;right:14px!important;top:14px!important;width:38px!important;height:38px!important;font-size:22px!important}
+#akbox .akbh{padding:44px 16px 14px!important;gap:6px!important}
+#akbox .akbi svg{width:118px!important;height:106px!important}
+#akbox .akbk span{font-size:40px!important}#akbox .akbk b{font-size:20px!important}
+#akbox .akbp{height:24px!important;border-radius:14px!important;border:3px solid #f5b301!important;background:linear-gradient(180deg,#1a0500,#5a1200)!important;margin-top:10px}
+#akbox .akbh p{margin:10px 0 0!important;font-size:20px!important;color:#b98a2b!important;font-weight:400}
+#akbox .akbt{align-self:flex-start!important;padding:22px 18px 4px!important;font-size:22px!important;font-weight:400!important;color:#333!important}
+#akbox .akbg{gap:20px 10px!important;padding:8px 14px 20px!important}
+#akbox .akbg .akbf{width:84px!important;height:84px!important;margin:0!important}
+#akbox .akbg .cx{padding:20px 26px!important;border-radius:20px 20px 20px 4px!important;font-size:17px!important}
+#akbox .akbg small{display:none}
+#akbox .akbcu{align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 18px;border-top:1px solid #e5e5e5;font-size:19px;color:#444}
+#akbox .akbed{border:0;border-radius:8px;background:#4b6bfb;color:#fff;font-size:19px;padding:10px 24px}
+</style>
+<style id="akbox-pro">
+/* Treasure box popup: extra polish on top of the layout */
+#akbox .akbc{animation:akbup .35s cubic-bezier(.2,.9,.3,1) both;box-shadow:0 -12px 40px #0009;background:linear-gradient(180deg,#fffdf7,#fff)!important}
+@keyframes akbup{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+#akbox .akbc::before{content:"";position:absolute;top:8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#b98a2b66;z-index:5}
+#akbox .akbh{position:relative;background:radial-gradient(120% 90% at 50% 0%,#fffbe8 0,#ffeab2 55%,#ffd985 100%)!important;color:#8a5a00!important;border-bottom:2px solid #f5b30055;overflow:hidden}
+#akbox .akbh::before{content:"✦";position:absolute;left:18%;top:46px;font-size:16px;color:#fff;text-shadow:0 0 8px #ffb300;animation:akbtw 2.2s ease-in-out infinite}
+#akbox .akbh::after{content:"✦";position:absolute;right:20%;top:78px;font-size:12px;color:#fff;text-shadow:0 0 8px #ffb300;animation:akbtw 2.2s ease-in-out .9s infinite}
+@keyframes akbtw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
+#akbox .akbw{background:#fff8;border:1px solid #f5b30055;border-radius:22px;padding:10px 6px;box-shadow:0 6px 16px #b98a2b22,inset 0 1px 0 #fff}
+#akbox .akbw .akbi:first-child svg{animation:akbfl 2.6s ease-in-out infinite;filter:drop-shadow(0 8px 6px #8a5a0044)}
+#akbox .akbw .akbi:last-child svg{animation:akbgl 1.8s ease-in-out infinite}
+@keyframes akbfl{50%{transform:translateY(-5px)}}
+@keyframes akbgl{0%,100%{filter:drop-shadow(0 0 2px #ffb30088)}50%{filter:drop-shadow(0 0 14px #ffb300)}}
+#akbox .akbw>i{animation:akbar 1.4s ease-in-out infinite}
+@keyframes akbar{0%,100%{opacity:.4;transform:translateX(-3px)}50%{opacity:1;transform:translateX(3px)}}
+#akbox .akbk span{filter:drop-shadow(0 2px 4px #b98a2b88);animation:akbfl 2s ease-in-out infinite}
+#akbox .akbk b{background:linear-gradient(180deg,#a56a00,#6b3f00);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+#akbox .akbp{position:relative;box-shadow:inset 0 3px 6px #000a,0 3px 10px #f5b30055}
+#akbox .akbp i{border-radius:12px;background:linear-gradient(180deg,#fff3b0,#ffb300 55%,#ff7a00)!important;box-shadow:0 0 10px #ffb300}
+#akbox .akbp::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#0000 30%,#ffffff66 50%,#0000 70%);transform:translateX(-100%);animation:akbsh 2.4s ease-in-out infinite}
+@keyframes akbsh{to{transform:translateX(100%)}}
+#akbox .akbh p{color:#8a5a00!important;font-weight:600!important;font-size:18px!important}
+#akbox .akbq{background:linear-gradient(180deg,#ffe082,#ffb300)!important;color:#5a3500!important;border:2px solid #fff!important;box-shadow:0 2px 8px #b98a2b88}
+#akbox .akbt{color:#3a2a10!important;font-weight:800!important}
+#akbox .akbt::before{content:"🏆";font-size:20px;margin-right:8px}
+#akbox .akbg>div{background:#fff;border:1px solid #f0dca4;border-radius:20px;padding:12px 6px;box-shadow:0 4px 12px #b98a2b1f;justify-content:center!important}
+#akbox .akbg .akbf{background:radial-gradient(circle,#fff,#eefaf0)!important;box-shadow:0 0 0 3px #fff,0 4px 10px #0002}
+#akbox .akbg .cx{box-shadow:0 4px 10px #0002}
+#akbox .akbcu{background:linear-gradient(180deg,#fffaf0,#fff3d6);border-top:1px solid #f0dca4;color:#6b4a10;font-weight:600}
+#akbox .akbed{position:relative;overflow:hidden;background:linear-gradient(180deg,#6c86ff,#3c58e8)!important;box-shadow:0 4px 12px #3c58e866,inset 0 1px 0 #ffffff88;font-weight:700}
+#akbox .akbed::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#0000 35%,#ffffff55 50%,#0000 65%);transform:translateX(-100%);animation:akbsh 3s ease-in-out infinite}
 </style>
 </body>
 </html>

@@ -234,15 +234,15 @@ input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked::
 #pfav::after,#rshp .rsav::after,#rpc .rpav::after{content:"";position:absolute;left:50%;top:-18px;width:13px;height:13px;margin-left:-7px;transform:rotate(45deg);z-index:3;pointer-events:none;
  background:linear-gradient(135deg,#fff6c2,#f2b72f 60%,#a96a0b);border:1px solid #7d4f05;border-radius:3px;box-shadow:0 0 6px #f2b72fcc}
 #rpc .rpav{position:relative;overflow:visible!important}
-.aklvh{position:absolute;right:-8px;bottom:-8px;width:36px;height:40px;z-index:4;pointer-events:none;filter:drop-shadow(0 2px 3px #0006);font-size:15px}
-.aklvh i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff;line-height:1;text-shadow:0 1px 2px #0008;
- clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#90a4ae,#546e7a)}
-.aklvh.t1 i{background:linear-gradient(160deg,#3ddc6f,#00903a)}
-.aklvh.t2 i{background:linear-gradient(160deg,#ffd75e,#c58a00);color:#3a2200;text-shadow:none}
-.aklvh.t3 i{background:linear-gradient(160deg,#ff5a5f,#ff8f00)}
-.aklvh.big{font-size:12px}
+.aklvh{position:absolute;left:50%;bottom:-16px;width:50px;height:26px;margin-left:-25px;z-index:4;pointer-events:none;filter:drop-shadow(0 2px 4px #0008) drop-shadow(0 0 6px #f2b72f99);font-size:13px}
+.aklvh i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:3px;font-style:normal;font-weight:800;line-height:1;color:#3a2200;overflow:hidden;
+ clip-path:polygon(0 0,100% 0,100% 64%,50% 100%,0 64%);background:linear-gradient(160deg,#fff6c2,#f2b72f 50%,#b87a0c);padding-bottom:5px;box-shadow:inset 0 0 0 1.5px #7d4f05}
+.aklvh i small{font-size:8px;font-weight:800;letter-spacing:.5px;opacity:.8}
+.aklvh i::after{content:"";position:absolute;top:0;bottom:0;width:18px;left:-24px;background:linear-gradient(100deg,#fff0,#fffc,#fff0);transform:skewX(-20deg);animation:aklvsh 2.6s ease-in-out infinite}
+@keyframes aklvsh{0%,55%{left:-24px}100%{left:64px}}
+.aklvh.big{font-size:11px}
 </style>
-<script>window.akLvBadge=function(l){l=+l||1;const t=l>=50?3:l>=26?2:l>=20?1:0,w=document.createElement('span');w.className='aklvh t'+t+(l>99?' big':'');const i=document.createElement('i');i.textContent=l;w.append(i);return w}</script>
+<script>window.akLvBadge=function(l){l=+l||1;const t=l>=50?3:l>=26?2:l>=20?1:0,w=document.createElement('span');w.className='aklvh t'+t+(l>99?' big':'');const i=document.createElement('i'),sm=document.createElement('small');sm.textContent='LV';i.append(sm,String(l));w.append(i);return w}</script>
 </head>
 <body>
 <div id="err" hidden></div><div id="toast"></div>
@@ -1688,7 +1688,7 @@ function roomProf(m,dm,mid){
  if(cid)[1200,3000].forEach(t=>setTimeout(()=>{if($('rpc')===o)paint()},t))}
 /* same list as memberMenu, for a user who is not on a seat / not in the room now (no admin powers: Add to seat is only for Host / Co-host / Admin) */
 function absentMenu(m){const cid=m.cid;if(cid&&cid===me.id)return profileSheet();
- const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);
+ const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.append(akLvBadge(lv(m.xp||0)));
  const kc=cid&&contacts[cid],cv=el('div','','rshc');if(kc&&kc.cov)cv.style.background='center/cover url('+kc.cov+')';
  const row=el('div','','rshr'),nb=el('div','','nb');nb.append(el('b',m.name||'User'),el('small',(m.h?'@'+m.h+' · ':'')+(cid?'ID '+codeOf(cid)+' · ':'')+'Lv '+lv(m.xp||0)));row.append(av,nb);h.append(cv,row);
  const noId=()=>toast('Is member ne app update nahi kiti — ohda ID nahi mil reha');

@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-08-room-v52";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-08-room-v53";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -3479,5 +3479,23 @@ window.akShieldHTML=function(n,size){n=Math.max(0,parseInt(n,10)||0);size=+size|
  +'<text x="50" y="66" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="'+(n>99?22:28)+'" fill="#fff">'+n+'</text></svg>'};
 </script>
 <style>.akfh .fl{transform-origin:50px 95px;animation:akfhf .8s ease-in-out infinite alternate}@keyframes akfhf{to{transform:scale(1.04,1.09)}}</style>
+<style id="akwing">
+/* room frames: smaller, rounder, side wings flap */
+html body #rm #rseats .fxo{transform:scale(.85)!important;animation:none!important;clip-path:circle(51% at 50% 50%)}
+#rseats .fxo.akw{background:none!important}
+.akw>u{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;text-decoration:none}
+.akw>.m{clip-path:polygon(27% 0,73% 0,73% 74%,100% 74%,100% 100%,0 100%,0 74%,27% 74%);z-index:1}
+.akw>.l{clip-path:polygon(0 0,29% 0,29% 75%,0 75%);transform-origin:29% 55%;animation:akwl .9s ease-in-out infinite alternate}
+.akw>.r{clip-path:polygon(71% 0,100% 0,100% 75%,71% 75%);transform-origin:71% 55%;animation:akwr .9s ease-in-out infinite alternate}
+@keyframes akwl{from{transform:rotate(7deg) scaleX(1)}to{transform:rotate(-9deg) scaleX(.9)}}
+@keyframes akwr{from{transform:rotate(-7deg) scaleX(1)}to{transform:rotate(9deg) scaleX(.9)}}
+</style>
+<script id="akwing-js">
+(function(){function run(){document.querySelectorAll('#rseats .fxo:not(.akw)').forEach(function(b){
+ var img=getComputedStyle(b).backgroundImage;if(!img||img.indexOf('url(')!==0)return;
+ ['l','r','m'].forEach(function(c){var u=document.createElement('u');u.className=c;u.style.backgroundImage=img;b.appendChild(u)});
+ b.classList.add('akw')})}
+setInterval(run,700)})();
+</script>
 </body>
 </html>

@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-08-room-v51";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-08-room-v52";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -3421,7 +3421,7 @@ html body #rm #rseats .seat.full.shost i.rhost{animation:akfrsh 3s ease-in-out i
 <script id="akbuild-note">
 /* one-time "updated" note, so you can see the new file really loaded */
 (function(){try{if(localStorage.getItem('ak_upd')!=='1')return;localStorage.removeItem('ak_upd');
- const d=document.createElement('div');d.textContent='✅ App updated · v51';d.style.cssText='position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483600;background:#0b7a35;color:#fff;font:700 14px system-ui,sans-serif;padding:9px 16px;border-radius:20px;box-shadow:0 4px 14px #0006;pointer-events:none;transition:opacity .5s';
+ const d=document.createElement('div');d.textContent='✅ App updated · v52';d.style.cssText='position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483600;background:#0b7a35;color:#fff;font:700 14px system-ui,sans-serif;padding:9px 16px;border-radius:20px;box-shadow:0 4px 14px #0006;pointer-events:none;transition:opacity .5s';
  const add=()=>{document.body.append(d);setTimeout(()=>{d.style.opacity='0'},3200);setTimeout(()=>d.remove(),3800)};
  if(document.body)add();else addEventListener('DOMContentLoaded',add)}catch(e){}})();
 </script>
@@ -3465,5 +3465,16 @@ html body #rm#rm#rm#rm #rseats .seat>i{margin:19px 0 18px!important}
 html body #rm#rm#rm#rm #rseats .seat.full>i.rhost,html body #rm#rm#rm#rm #rseats .seat.full>i.rcoh{width:48px!important;height:48px!important}
 html body #rm#rm#rm#rm #rseats .seat.full>i.rhost::after,html body #rm#rm#rm#rm #rseats .seat.full>i.rcoh::after{left:-19px!important;top:-21px!important;width:81px!important;height:81px!important}
 </style>
+<script id="akheart-badge">
+/* room level badge: flaming heart (own drawing) instead of the shield */
+window.akShieldHTML=function(n,size){n=Math.max(0,parseInt(n,10)||0);size=+size||34;
+ const c=n>=50?'#e0006c':n>=20?'#d99000':n>=10?'#8e24aa':'#d81b10';
+ return '<svg class="akfh" width="'+size+'" height="'+size+'" viewBox="0 0 100 100" style="display:block;overflow:visible">'
+ +'<g class="fl"><path d="M50 98C20 88 6 66 12 46C15 34 24 36 27 26C32 32 30 40 36 38C46 30 34 16 46 0C49 18 62 20 62 34C70 32 68 18 76 10C75 30 94 40 89 62C85 82 70 92 50 98Z" fill="#ff7a00"/>'
+ +'<path d="M50 95C27 86 16 68 20 52C23 42 31 46 35 38C42 44 50 32 48 18C58 28 56 40 66 40C73 38 74 30 76 26C77 40 86 48 82 64C78 82 65 90 50 95Z" fill="#ffd23f"/></g>'
+ +'<path d="M50 90C28 74 18 62 18 50C18 40 26 33 35 33C42 33 47 37 50 43C53 37 58 33 65 33C74 33 82 40 82 50C82 62 72 74 50 90Z" fill="'+c+'" stroke="#fff3b0" stroke-width="2.5"/>'
+ +'<text x="50" y="66" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="'+(n>99?22:28)+'" fill="#fff">'+n+'</text></svg>'};
+</script>
+<style>.akfh .fl{transform-origin:50px 95px;animation:akfhf .8s ease-in-out infinite alternate}@keyframes akfhf{to{transform:scale(1.04,1.09)}}</style>
 </body>
 </html>

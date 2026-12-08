@@ -1812,7 +1812,7 @@ function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').te
  const amA=isAdm(myId);
  for(let i=0;i<SEATS;i++){const ent=Object.entries(R.m).find(([k,x])=>x.seat===i),e=ent&&ent[1],id=ent&&ent[0],lk=(R.lk||[]).includes(i);
   const b=el('button','','seat'+(e?' full':'')),tag='';
-  if(e){b.dataset.id=id;const mm=(R.mu&&R.mu[id])||(id===myId&&mic&&!mic.getAudioTracks()[0].enabled);b.append(seatAv(e),el('span',e.name),el('span',mm?'🔇':'','mk off'));if(!(+e.fr>0)){const av=b.firstChild;if(i===0)av.classList.add('rhost');else if(id===R.co||(R.ad||[]).includes(id))av.classList.add('rcoh')}}else b.append(el('i',lk?'🔒':'+'),el('span',''));
+  if(e){b.dataset.id=id;const mm=(R.mu&&R.mu[id])||(id===myId&&mic&&!mic.getAudioTracks()[0].enabled);b.append(seatAv(e),el('span',e.name),el('span',mm?'🔇':'','mk off'));if(!(+e.fr>0)){const av=b.firstChild;if(i===0){av.classList.add('rhost');b.classList.add('shost')}else if(id===R.co||(R.ad||[]).includes(id)){av.classList.add('rcoh');b.classList.add('scoh')}}}else b.append(el('i',lk?'🔒':'+'),el('span',''));
   b.append(el('span',e?(tag||'')+(e.got?(tag?' \u00B7 ':'')+'🪙'+fmtK(e.got):''):''));
   if(i===6&&amA){const nq=rqList().length;if(nq>0)b.append(el('span',String(nq),'rqbd'))}
   b.onclick=async()=>{
@@ -3254,6 +3254,20 @@ window.akShieldFancy=function(n,size){var id='asf'+Math.random().toString(36).sl
 #ak-gsg button.sel{background:linear-gradient(160deg,#fff6c2,#ffd75e)!important;color:#3a2200!important;border-color:#ffd75e!important;box-shadow:0 0 14px #ffd75e88}
 #ak-gsg span{color:#ffe27a}#ak-gsg button.sel span{color:#3a2200}
 #ak-gss{background:linear-gradient(160deg,#ffe27a,#f2a900)!important;color:#3a2200!important;box-shadow:0 0 14px #ffc10788}
+</style>
+<style id="ak-royal-seats">
+/* host = golden royal card with crown, co-host = white royal card (a chosen frame removes the card) */
+#rm #rseats .seat.full.shost,#rm #rseats .seat.full.scoh{position:relative;border-radius:18px;padding:17px 2px 5px!important;overflow:visible}
+#rm #rseats .seat.full.shost{background:linear-gradient(160deg,#fff1b0cc,#e0a800b3 45%,#7a4d06cc)!important;border:2px solid #ffd54f!important;box-shadow:0 0 18px #ffc107aa,inset 0 0 14px #fff3b066}
+#rm #rseats .seat.full.scoh{background:linear-gradient(160deg,#ffffffe0,#cfd8dcb8 50%,#78909ccc)!important;border:2px solid #fff!important;box-shadow:0 0 18px #ffffffaa,inset 0 0 14px #ffffff88}
+#rm #rseats .seat.full.shost::before,#rm #rseats .seat.full.scoh::before{position:absolute;top:1px;left:50%;transform:translateX(-50%);font-size:15px;line-height:1;pointer-events:none;z-index:3}
+#rm #rseats .seat.full.shost::before{content:"👑";filter:drop-shadow(0 1px 2px #0008)}
+#rm #rseats .seat.full.scoh::before{content:"♛";color:#fff;font-size:17px;text-shadow:0 0 6px #fff,0 1px 2px #0009}
+#rm #rseats .seat.full.shost span:not(.mk){color:#3a2200!important;font-weight:800;text-shadow:none!important}
+#rm #rseats .seat.full.scoh span:not(.mk){color:#263238!important;font-weight:800;text-shadow:none!important}
+#rm #rseats .seat.full i.rhost::after{display:none!important}
+#rm #rseats .seat.spk.shost i{box-shadow:0 0 0 3px #b8860b,0 0 18px #2ecc71!important}
+#rm #rseats .seat.spk.scoh i{box-shadow:0 0 0 3px #b0bec5,0 0 18px #2ecc71!important}
 </style>
 </body>
 </html>

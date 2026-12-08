@@ -241,6 +241,12 @@ input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked::
 .aklvh i::after{content:"";position:absolute;top:0;bottom:0;width:18px;left:-24px;background:linear-gradient(100deg,#fff0,#fffc,#fff0);transform:skewX(-20deg);animation:aklvsh 2.6s ease-in-out infinite}
 @keyframes aklvsh{0%,55%{left:-24px}100%{left:64px}}
 .aklvh.big{font-size:11px}
+#rseats .seat .sl,#rseats .sl{display:none!important}
+/* host = golden seat, co-host = white seat (a chosen frame replaces them) */
+#rm #rseats .seat.full i.rhost{border:3px solid #ffd54f!important;box-shadow:0 0 0 3px #b8860b,0 0 16px #ffc107,inset 0 0 8px #ffe08288!important}
+#rm #rseats .seat.full i.rhost::after{content:"👑";position:absolute;left:50%;top:-13px;transform:translateX(-50%);font-size:15px;line-height:1;filter:drop-shadow(0 1px 2px #0008);pointer-events:none}
+#rm #rseats .seat.full i.rcoh{border:3px solid #fff!important;box-shadow:0 0 0 3px #b0bec5,0 0 14px #ffffffcc,inset 0 0 8px #ffffff66!important}
+#rm #rseats .seat.full i.rhost::before,#rm #rseats .seat.full i.rcoh::before{display:none!important}
 </style>
 <script>window.akLvBadge=function(l){l=+l||1;const t=l>=50?3:l>=26?2:l>=20?1:0,w=document.createElement('span');w.className='aklvh t'+t+(l>99?' big':'');const i=document.createElement('i'),sm=document.createElement('small');sm.textContent='LV';i.append(sm,String(l));w.append(i);return w}</script>
 </head>
@@ -1806,7 +1812,7 @@ function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').te
  const amA=isAdm(myId);
  for(let i=0;i<SEATS;i++){const ent=Object.entries(R.m).find(([k,x])=>x.seat===i),e=ent&&ent[1],id=ent&&ent[0],lk=(R.lk||[]).includes(i);
   const b=el('button','','seat'+(e?' full':'')),tag='';
-  if(e){b.dataset.id=id;const mm=(R.mu&&R.mu[id])||(id===myId&&mic&&!mic.getAudioTracks()[0].enabled);b.append(seatAv(e),el('span',e.name),el('span',mm?'🔇':'','mk off'))}else b.append(el('i',lk?'🔒':'+'),el('span',''));
+  if(e){b.dataset.id=id;const mm=(R.mu&&R.mu[id])||(id===myId&&mic&&!mic.getAudioTracks()[0].enabled);b.append(seatAv(e),el('span',e.name),el('span',mm?'🔇':'','mk off'));if(!(+e.fr>0)){const av=b.firstChild;if(i===0)av.classList.add('rhost');else if(id===R.co||(R.ad||[]).includes(id))av.classList.add('rcoh')}}else b.append(el('i',lk?'🔒':'+'),el('span',''));
   b.append(el('span',e?(tag||'')+(e.got?(tag?' \u00B7 ':'')+'🪙'+fmtK(e.got):''):''));
   if(i===6&&amA){const nq=rqList().length;if(nq>0)b.append(el('span',String(nq),'rqbd'))}
   b.onclick=async()=>{
@@ -1969,7 +1975,7 @@ function onlineScreen(){
 $('rinfo').onclick=onlineScreen;$('rinfo').style.cursor='pointer';
 
 let lastTitle='';setInterval(()=>{const show=!!P&&!$('rm').classList.contains('on');bub.style.display=show?'block':'none';lvb.style.display=P?'':'none';inv.style.display=P?'':'none';if(show)bub.textContent='🎙️ '+(R?R.name+' · '+Object.keys(R.m).length:'Room');if(keep&&R&&R.name!==lastTitle&&'mediaSession' in navigator){lastTitle=R.name;try{navigator.mediaSession.metadata=new MediaMetadata({title:'🎙️ '+R.name,artist:'Voice room chal reha hai'})}catch(e){}}},600);
-const seatAv=e=>{const i=picI(e.pic,e.name);i.classList.add('t'+lvTier(lv(e.xp)));if(e.fr){i.classList.add('fr'+vf(e.fr));frFx(i,e.fr)}i.append(el('u',String(lv(e.xp)),'sl'));return i};
+const seatAv=e=>{const i=picI(e.pic,e.name);i.classList.add('t'+lvTier(lv(e.xp)));if(e.fr){i.classList.add('fr'+vf(e.fr));frFx(i,e.fr)}return i};
 const st2=document.createElement('style');st2.textContent=`
 #rm #rseats .seat i{position:relative;overflow:visible}
 #rm #rseats .seat.full i{border:2px solid #00b73d;box-shadow:0 0 0 2px #2a9e51}
@@ -2850,8 +2856,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-sha
 </style>
 <script>
 /* own profile: avatar frame + level chip by VIP tier */
-(function(){try{const _p=rProf;rProf=function(){_p.apply(this,arguments);try{const a=$('pfav'),n=$('pfn');a.classList.remove('vt1','vt2','vt3');try{a.querySelectorAll('.aklvh').forEach(x=>x.remove());const kk=profOwner===me.id?{xp:W.xp}:(contacts[profOwner]||{});a.append(akLvBadge(lv(kk.xp)))}catch(e){}let b=$('aklvb');if(!b){b=document.createElement('span');b.id='aklvb';n.after(b)}
- if(profOwner===me.id){const l=lv(W.xp),t=lvTier(l);if(t)a.classList.add('vt'+t);b.className='t'+t;b.textContent=(t===3?'🔥 HOT ':t===2?'👑 GOLD ':t===1?'💎 VIP ':'')+'Lv '+l;b.style.display=''}else b.style.display='none'}catch(e){}}}catch(e){}})();
+(function(){try{const _p=rProf;rProf=function(){_p.apply(this,arguments);try{const a=$('pfav'),n=$('pfn');a.classList.remove('vt1','vt2','vt3');try{a.querySelectorAll('.aklvh').forEach(x=>x.remove());const kk=profOwner===me.id?{xp:AKR.wallet().xp}:(contacts[profOwner]||{});a.append(akLvBadge(AKR.ulv(kk.xp||0)))}catch(e){}let b=$('aklvb');if(!b){b=document.createElement('span');b.id='aklvb';n.after(b)}
+ if(profOwner===me.id){const l=AKR.ulv(AKR.wallet().xp),t=l>=50?3:l>=26?2:l>=20?1:0;if(t)a.classList.add('vt'+t);b.className='t'+t;b.textContent=(t===3?'🔥 HOT ':t===2?'👑 GOLD ':t===1?'💎 VIP ':'')+'Lv '+l;b.style.display=''}else b.style.display='none'}catch(e){}}}catch(e){}})();
 </script>
 <!-- AKAL CHAT Premium Upgrade v2: original Firebase-connected app preserved -->
 <style id="ak-giftshelf-v2">
@@ -3009,7 +3015,7 @@ var bs=[].slice.call(rgs.querySelectorAll('button'));if(!bs.length)return;
 var qg=document.createElement('div');qg.id='ak-qg';
 bs.forEach(function(b){var im=b.querySelector('img'),price=((b.querySelector('span')||{}).textContent||'').replace(/\D/g,'');
  var t=document.createElement('button');t.type='button';if(im){var h=document.createElement('img');h.src=im.src;h.alt='';t.append(h)}
- t.append(document.createTextNode('\uD83E\uDE99'+price));
+ var pc=document.createElement('span');pc.className='pc';pc.textContent='\uD83E\uDE99 '+price;t.append(pc);
  t.onclick=function(){var to=rto.value||(rto.options[0]||{}).value;if(!to)return alert('\u0A15\u0A4B\u0A08 \u0A39\u0A4B\u0A30 user \u0A28\u0A39\u0A40\u0A02');rto.value=to;b.click()};
  qg.append(t)});
 box.append(qg);
@@ -3232,5 +3238,22 @@ window.akShieldFancy=function(n,size){var id='asf'+Math.random().toString(36).sl
  ['pointerup','touchend','keydown'].forEach(function(t){addEventListener(t,arm,true)});
 })();
 </script>
+<style id="ak-giftpanel-v3">
+/* gift panel: glass card, dividers between gifts, gold price pills */
+#ak-ludobox{background:linear-gradient(180deg,#2b1747d9,#120a22f2)!important;border-top:1px solid #ffd75e66;border-radius:20px 20px 0 0;padding:8px 8px 8px 6px!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 -6px 18px #0007,inset 0 1px 0 #ffffff22}
+#ak-qg{height:80px!important;gap:0!important;padding:0 2px!important}
+#ak-qg button{position:relative;flex:none;width:66px!important;height:76px!important;gap:4px!important;justify-content:flex-start!important;padding:4px 0 0!important}
+#ak-qg button:not(:last-child)::after{content:"";position:absolute;right:0;top:10px;bottom:10px;width:1px;background:linear-gradient(#0000,#ffffff40,#0000)}
+#ak-qg button::before{content:"";position:absolute;left:50%;top:6px;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:radial-gradient(circle,#ffd75e30,#0000 70%);pointer-events:none}
+#ak-qg button>*{position:relative;z-index:1}
+#ak-qg button img{width:44px!important;height:44px!important;filter:drop-shadow(0 4px 6px #000a)!important}
+#ak-qg button .pc{font-size:11px;font-weight:800;color:#ffe27a;background:linear-gradient(180deg,#3d2b00,#1c1400);border:1px solid #ffd75e77;border-radius:10px;padding:1px 7px;text-shadow:none;box-shadow:0 0 6px #ffd75e33;white-space:nowrap}
+/* gift sheet */
+#ak-gsp{background:linear-gradient(180deg,#231240,#0e0818)!important;border-radius:24px 24px 0 0!important;border-top:1px solid #ffd75e66;box-shadow:0 -10px 30px #000a}
+#ak-gsg button{background:#ffffff0d!important;border:1px solid #ffffff14!important;border-radius:14px!important}
+#ak-gsg button.sel{background:linear-gradient(160deg,#fff6c2,#ffd75e)!important;color:#3a2200!important;border-color:#ffd75e!important;box-shadow:0 0 14px #ffd75e88}
+#ak-gsg span{color:#ffe27a}#ak-gsg button.sel span{color:#3a2200}
+#ak-gss{background:linear-gradient(160deg,#ffe27a,#f2a900)!important;color:#3a2200!important;box-shadow:0 0 14px #ffc10788}
+</style>
 </body>
 </html>

@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-08-room-v42";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-08-room-v45";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -3416,7 +3416,7 @@ html body #rm #rseats .seat.full.shost i.rhost{animation:akfrsh 3s ease-in-out i
 <script id="akbuild-note">
 /* one-time "updated" note, so you can see the new file really loaded */
 (function(){try{if(localStorage.getItem('ak_upd')!=='1')return;localStorage.removeItem('ak_upd');
- const d=document.createElement('div');d.textContent='✅ App updated · v44';d.style.cssText='position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483600;background:#0b7a35;color:#fff;font:700 14px system-ui,sans-serif;padding:9px 16px;border-radius:20px;box-shadow:0 4px 14px #0006;pointer-events:none;transition:opacity .5s';
+ const d=document.createElement('div');d.textContent='✅ App updated · v45';d.style.cssText='position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147483600;background:#0b7a35;color:#fff;font:700 14px system-ui,sans-serif;padding:9px 16px;border-radius:20px;box-shadow:0 4px 14px #0006;pointer-events:none;transition:opacity .5s';
  const add=()=>{document.body.append(d);setTimeout(()=>{d.style.opacity='0'},3200);setTimeout(()=>d.remove(),3800)};
  if(document.body)add();else addEventListener('DOMContentLoaded',add)}catch(e){}})();
 </script>

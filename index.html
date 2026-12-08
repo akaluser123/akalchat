@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-08-room-v57";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-08-room-v58";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -1441,7 +1441,7 @@ function create(){
  const name=clean($('rname').value.trim()).slice(0,18);if(!name)return alert('Room ਦਾ ਨਾਮ ਪਾਓ');if(!window.Peer)return alert('Internet ਚਾਹੀਦਾ ਹੈ');
  let s=mineL().find(r=>r.name===name);if(!s){if(mineL().length>=2)return alert('Ik ID te sirf 2 rooms ban sakde ne. Pehla room delete karo, fer navan banao.');s={name,code:Math.random().toString(36).slice(2,8).toUpperCase(),xp:0,visibility:window.akNewVis==='private'?'private':'public'};if(s.visibility==='private')s.iv=Math.random().toString(36).slice(2,10);setLS('ak_rooms',[...mineL(),s])}window.akNewVis='';if(!s.visibility)s.visibility=s.pass?'private':'public';if(s.visibility==='private'&&!s.iv){s.iv=Math.random().toString(36).slice(2,10);setLS('ak_rooms',mineL().map(r=>r.code===s.code?{...r,iv:s.iv}:r))}akPublishRoom(s);pw=s.pass||'';
  host=true;code=s.code;const p=P=new Peer('akroom-'+code,{config:iceCfg()});enter();$('rinfo').textContent='Connecting…';
- p.on('open',id=>{if(P!==p)return;myId=id;R={name,pv:s.visibility==='private'?1:0,iv:s.visibility==='private'?s.iv:'',xp:s.xp,th:s.th||0,cb:s.cb||0,cc:s.cc||0,tag:s.tag||'',ban:s.ban||[],own:me.id,coc:get('ak_rco_'+code,''),sup:get('ak_rsup_'+code,{}),gl:get('ak_rgl_'+code,{d:{},m:{}}),co:'',ad:[],lk:[],mu:{},m:{[id]:{...who(),seat:0,got:0,conn:null}}};oldChat().forEach(o=>log(o.x,o.ts));push();lkStart(code).then(ok=>{if(!ok)takeMic()})});
+ p.on('open',id=>{if(P!==p)return;myId=id;R={name,pv:s.visibility==='private'?1:0,iv:s.visibility==='private'?s.iv:'',xp:s.xp,th:s.th||0,cb:s.cb||0,cc:s.cc||0,tag:s.tag||'',ban:s.ban||[],own:me.id,coc:get('ak_rco_'+code,''),sup:get('ak_rsup_'+code,{}),gl:get('ak_rgl_'+code,{d:{},m:{}}),co:'',ad:[],lk:[],mu:{},m:{[id]:{...who(),seat:0,got:0,conn:null}}};oldChat().forEach(o=>log(o.x,o.ts));push();setTimeout(()=>{const o=P===p&&R.m[id];if(o)say('👋 '+o.name+' entered the room'+(o.fx?'\u200B'+o.fx:''))},800);lkStart(code).then(ok=>{if(!ok)takeMic()})});
  p.on('connection',c=>{
   c.on('data',d=>{if(P===p&&d)hostGot(c,d)});
   c.on('close',()=>{if(P===p&&R&&R.m[c.peer]){const nm=R.m[c.peer].name;delete R.m[c.peer];if(R.co===c.peer)R.co='';if(mix||true)say(nm+' left 👋');push()}})});
@@ -3523,6 +3523,11 @@ var m=new Image();m.src=P[k];m.style.animationName='akr'+k;o.appendChild(m);docu
 #akride img{bottom:22%;left:2%;width:96%;height:50%}
 #akride:before,#akride:after{content:"";position:absolute;left:0;right:0;height:9%;background:#000;z-index:2}
 #akride:before{top:0}#akride:after{bottom:0}
+</style>
+<style id="akname-show">
+/* smaller seat frame, name visible below it */
+html body #rm#rm#rm#rm #rseats .fxo{transform:scale(.72)!important}
+html body #rm#rm#rm#rm #rseats .seat span:not(.mk){position:relative!important;z-index:6!important;display:block!important;margin-top:2px!important;color:#fff!important;font-weight:700!important;text-shadow:0 1px 3px #000,0 0 4px #000!important}
 </style>
 </body>
 </html>

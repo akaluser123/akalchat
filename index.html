@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-08-room-v63";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-08-room-v64";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -937,7 +937,7 @@ function onData(id,d,n){
  if(contacts[id]&&contacts[id].blocked)return;
  if(d.t==='hi'){
   const c=contacts[id]||(contacts[id]={id,name:'Friend',un:0});
-  if(d.name&&!c.custom)c.name=String(d.name).slice(0,30);c.handle=String(d.handle||'').slice(0,30);c.bio=String(d.bio||'').slice(0,80);c.pic=typeof d.pic==='string'&&d.pic.startsWith('data:image/')?d.pic:'';c.act=d.act!==false;c.fby=d.fol===true;c.pv=d.pv===true;c.cov=typeof d.cov==='string'&&d.cov.startsWith('data:image/')?d.cov:'';c.acc=d.ap===true;c.fc=Math.min(+d.fc||0,1e7);c.gc=Math.min(+d.gc||0,1e7);
+  if(d.name&&!c.custom)c.name=Array.from(String(d.name)).slice(0,30).join('');c.handle=String(d.handle||'').slice(0,30);c.bio=String(d.bio||'').slice(0,80);c.pic=typeof d.pic==='string'&&d.pic.startsWith('data:image/')?d.pic:'';c.act=d.act!==false;c.fby=d.fol===true;c.pv=d.pv===true;c.cov=typeof d.cov==='string'&&d.cov.startsWith('data:image/')?d.cov:'';c.acc=d.ap===true;c.fc=Math.min(+d.fc||0,1e7);c.gc=Math.min(+d.gc||0,1e7);
   if(d.fol===true&&S.priv&&!c.ok&&!c.dec){if(!c.req)alertUser(c.name,'Follow request',id);c.req=true}else if(d.fol!==true){c.req=false;c.dec=false}sv();
   if(on('inbox'))rInbox();if(cur===id)rChat();if(on('prof')&&profOwner===id)rProf();return;
  }
@@ -1237,7 +1237,7 @@ function startHandlePeer(force){
 function lookupHandle(h){return new Promise(res=>{h=hKey(h);if(h.length<3||!peer||!peer.open)return res(null);
  let done=0,c=null;const fin=v=>{if(done)return;done=1;try{c&&c.close()}catch(e){}res(v)};
  try{c=peer.connect('akh-'+h,{reliable:true})}catch(e){return fin(null)}
- c.on('data',d=>{if(d&&d.t==='who'&&/^akal-[a-z0-9]{3,20}$/.test(d.id||''))fin({id:d.id,name:String(d.name||'').slice(0,40),handle:String(d.handle||'').slice(0,30)})});
+ c.on('data',d=>{if(d&&d.t==='who'&&/^akal-[a-z0-9]{3,20}$/.test(d.id||''))fin({id:d.id,name:Array.from(String(d.name||'')).slice(0,40).join(''),handle:String(d.handle||'').slice(0,30)})});
  c.on('error',()=>fin(null));c.on('close',()=>fin(null));setTimeout(()=>fin(null),9000)})}
 window.akLookup=lookupHandle;
 window.akFound=r=>{if(!contacts[r.id]){contacts[r.id]={id:r.id,name:r.name||'Friend',un:0,custom:false,bio:'',pic:'',handle:r.handle||'',blocked:false,fol:false,fby:false};sv()}else if(r.handle&&!contacts[r.id].handle){contacts[r.id].handle=r.handle;sv()}getConn(r.id).then(sendHi).catch(()=>{})};
@@ -1443,7 +1443,7 @@ const oldChat=()=>get('ak_rlog_'+code,[]).filter(o=>Date.now()-o.ts<DAY3);
 const keepChat=x=>setLS('ak_rlog_'+code,[...oldChat(),{x,ts:Date.now()}].slice(-200));
 const admL=()=>get('ak_radm_'+code,[]);
 setInterval(()=>{$('rlog').querySelectorAll('[data-ts]').forEach(e=>{if(Date.now()-e.dataset.ts>=DAY3)e.remove()});if(host&&R)setLS('ak_rlog_'+code,oldChat())},60000);
-const clean=v=>String(v||'').slice(0,30);
+const clean=v=>Array.from(String(v||'').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,'')).slice(0,30).join('');
 const rkey=()=>{let k=get('ak_rkey',null);if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);setLS('ak_rkey',k)}return k};
 const who=()=>({k:rkey(),cid:me.id,name:clean(me.name)||'User',xp:W.xp,h:clean(me.handle),s:W.sent||0,r:W.recv||0,pic:me.rt||'',fr:vf(frOk(W.fe)),bb:vf(W.be),cv:vc(W.ce),fx:efx(W.ef)});
 function lobby(){daily();const r=mineL()[0];if(r&&!$('rname').value)$('rname').value=r.name;$('rmine').textContent='🪙 '+W.c+' coins · User Lv '+lv(W.xp)+' · ਰੋਜ਼ 1000 ਮੁਫ਼ਤ coins'}
@@ -3588,5 +3588,67 @@ html body #rm#rm#rm#rm#rm#rm #rseats .seat.full>i.rhost::after,html body #rm#rm#
 html body #rm#rm#rm#rm#rm#rm #rseats .seat.full>i.fxh>.fxo,html body #rm#rm#rm#rm#rm#rm #rseats .seat.full>i.rhost::after,html body #rm#rm#rm#rm#rm#rm #rseats .seat.full>i.rcoh::after{animation:akbeat 1s ease-in-out infinite alternate!important}
 @keyframes akbeat{from{scale:1 1;filter:drop-shadow(0 0 1px #ffd54f) brightness(1)}to{scale:1.1 1.03;filter:drop-shadow(0 0 8px #ffd54f) brightness(1.25)}}
 </style>
+<style id="ak-namefix">
+/* stylish names: try every symbol/math/emoji font on the phone so they look like in Messenger */
+#rlog .cn,#rseats .seat span,#rlog .cr,#rm .seat span,.ov b,#rlist,#rlist *,#cn,.cname{font-family:"Noto Sans","Noto Sans Symbols","Noto Sans Symbols 2","Noto Sans Math","Noto Sans Gurmukhi","Noto Sans Devanagari","Noto Sans Canadian Aboriginal","Noto Sans Mongolian","Noto Sans Cham","Noto Sans Tai Viet","Noto Sans Phags Pa","Noto Sans Runic","Noto Sans Brahmi","Noto Sans Unified Canadian Aboriginal Syllabics","Roboto","Segoe UI Symbol","Apple Symbols","Arial Unicode MS","Noto Color Emoji",system-ui,Arial,sans-serif;font-variant-emoji:text}
+/* level badge: keep it one horizontal pill, the name shrinks (…) instead */
+#rlog .lvb,#rm #rlog .lvb{flex:none!important;white-space:nowrap!important;writing-mode:horizontal-tb!important;width:auto!important;min-width:max-content!important;height:auto!important;flex-wrap:nowrap!important}
+#rlog .lvb em,#rlog .lvb b{flex:none!important;white-space:nowrap!important;display:inline!important}
+#rm #rlog .cr .ch{flex-wrap:nowrap!important;align-items:center!important}
+#rm #rlog .cr .cn,#rlog .cr .cn{flex:0 1 auto!important;min-width:0!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#rm #rlog .cr .ct{flex:none!important;white-space:nowrap!important}
+</style>
+<script id="ak-autoupdate">
+/* AUTO UPDATE: new index.html upload hote hi sab phones khud update ho jaate hain (version badalne ki zarurat nahi) */
+(function(){
+ var KEY='ak_sig',URL0=location.href.split('#')[0],busyTimer=0,pending=0,checking=0;
+ function busy(){
+  try{
+   var q=function(s){return document.querySelector(s)};
+   if(q('#rm.on')||q('#callscr.on')||q('#incoming.on'))return true;
+   var a=document.activeElement;
+   if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.value&&a.value.length>0)return true;
+  }catch(e){}
+  return false}
+ function sig(){
+  return fetch(URL0,{method:'HEAD',cache:'no-store'}).then(function(r){
+   if(!r.ok)throw 0;
+   var h=r.headers,v=(h.get('etag')||'')+'|'+(h.get('last-modified')||'')+'|'+(h.get('content-length')||'');
+   if(v.replace(/\|/g,''))return v;
+   /* host gives no validators: compare the file itself */
+   return fetch(URL0,{cache:'no-store'}).then(function(x){return x.text()}).then(function(t){
+    var n=0,i;for(i=0;i<t.length;i+=7)n=(n*31+t.charCodeAt(i))|0;return 'L'+t.length+'|'+n})})}
+ function apply(){
+  var p=[];
+  try{if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}))}catch(e){}
+  try{if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}))}catch(e){}
+  Promise.all(p).then(go,go);
+  function go(){location.reload()}}
+ function banner(){
+  if(document.getElementById('akupd'))return;
+  var b=document.createElement('div');b.id='akupd';
+  b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147483600;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#16a145,#00b83d);color:#fff;font:600 15px system-ui,Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+  var t=document.createElement('span');t.style.flex='1';t.textContent='✨ Nayi update aa gayi';
+  var u=document.createElement('button');u.textContent='Update';u.style.cssText='border:0;border-radius:12px;padding:8px 14px;font-weight:700;background:#fff;color:#0a7a2d';
+  u.onclick=apply;b.appendChild(t);b.appendChild(u);document.body.appendChild(b)}
+ function ready(){
+  if(!busy()){apply();return}
+  banner();                         /* call / room / typing: don't cut it, wait for the person to tap or finish */
+  if(!busyTimer)busyTimer=setInterval(function(){if(!busy()){clearInterval(busyTimer);busyTimer=0;apply()}},20000)}
+ function check(){
+  if(checking||pending||!navigator.onLine||/^file:/.test(location.protocol))return;
+  checking=1;
+  sig().then(function(v){
+   checking=0;
+   var old=null;try{old=localStorage.getItem(KEY)}catch(e){}
+   if(old===null){try{localStorage.setItem(KEY,v)}catch(e){}return}   /* first run: just remember */
+   if(old!==v){pending=1;try{localStorage.setItem(KEY,v)}catch(e){}ready()}
+  }).catch(function(){checking=0})}
+ setTimeout(check,4000);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});
+ addEventListener('online',check);
+ setInterval(check,180000);         /* every 3 min while the app is open */
+})();
+</script>
 </body>
 </html>

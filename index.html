@@ -889,7 +889,7 @@ $('fcam').onchange=pickImg(true);$('fgal').onchange=pickImg(false);
 let rec=null;
 $('mic').onclick=async()=>{
  if(rec){rec.stop();return}
- try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[],r=new MediaRecorder(s);rec=r;
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[],m='audio/mp4;codecs=mp4a.40.2',r=MediaRecorder.isTypeSupported(m)?new MediaRecorder(s,{mimeType:m}):new MediaRecorder(s);rec=r;
   r.ondataavailable=e=>ch.push(e.data);
   r.onstop=()=>{s.getTracks().forEach(t=>t.stop());rec=null;$('mic').classList.remove('rec');const b=new Blob(ch,{type:r.mimeType||'audio/webm'});if(b.size>500)sendMedia('aud',b,false)};
   r.start();$('mic').classList.add('rec');setTimeout(()=>{if(rec===r)r.stop()},12e4);
@@ -2842,7 +2842,7 @@ walk(document.body);
 <style id="akal-premium-polish-v2">
 :root{--ac:#0fa340;--ak-glow:rgba(15,163,64,.20)}
 body{background:var(--bg);color:var(--fg)}
-header{background:linear-gradient(110deg,rgba(15,163,64,.10),rgba(18,173,70,.07));border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+header{background:linear-gradient(110deg,rgba(15,163,64,.10),rgba(18,173,70,.07));border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 header>b,.hn b{letter-spacing:.15px}
 button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
 button:active{transform:scale(.96)}
@@ -3616,6 +3616,39 @@ html body #rm.akanim #rlog .cr .cb.cb.cb.cb :is(.cn,.ct){text-shadow:0 1px 3px #
 html body #rm.akanim #rlog .cr .cb.cb.cb.cb:has(.cx[class*=" bb"]) :is(.cn,.ct){color:#fff!important}
 html body #rm.akanim #rlog .cr .cb.cb.cb.cb .cx[class*=" bb"]::before,html body #rm.akanim #rlog .cr .cb.cb.cb.cb .cx[class*=" bb"]::after{content:none!important;display:none!important}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap">
+<style id="ak-ios-same">
+/* iPhone = Android: same font, same text size, no zoom, same buttons */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body,button,input,select,textarea,.akd-c,#akupd{font-family:Roboto,"Noto Sans Gurmukhi",system-ui,Arial,sans-serif!important}
+button{-webkit-appearance:none;appearance:none;color:inherit;touch-action:manipulation}
+@supports (-webkit-touch-callout:none){
+ input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:16px!important}
+ button{-webkit-user-select:none;-webkit-touch-callout:none}
+}
+</style>
+<script id="ak-idsearch">
+/* Search box vich ID code ya @handle likho -> user add/follow karo */
+(function(){
+ var q=document.getElementById('q');if(!q)return;
+ var row=document.createElement('button');row.className='btn';row.style.cssText='display:none;margin:0 12px 8px;flex:none';
+ q.after(row);
+ q.addEventListener('input',function(){
+  var v=q.value.trim(),ok=/^@[a-z0-9_]{3,20}$/i.test(v)||/^(akal-)?[a-z0-9]{4,20}$/i.test(v);
+  row.style.display=ok?'block':'none';row.textContent='🔍 ID '+v+' — Add / Follow'});
+ row.onclick=async function(){
+  var v=q.value.trim(),code=v,name='';
+  if(v[0]==='@'){
+   row.textContent='Labh rahe haan…';
+   var r=await lookupHandle(v);
+   if(!r){row.textContent='User nahi labhya (ya offline hai)';return}
+   code=r.id;name=r.name}
+  document.getElementById('aid').value=codeOf(toId(code));
+  document.getElementById('anm').value=name;
+  row.style.display='none';q.value='';q.dispatchEvent(new Event('input'));
+  document.getElementById('addok').click()};
+})();
+</script>
 <script id="ak-autoupdate">
 /* AUTO UPDATE: new index.html upload hote hi sab phones khud update ho jaate hain (version badalne ki zarurat nahi) */
 (function(){

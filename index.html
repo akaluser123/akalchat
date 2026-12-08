@@ -226,6 +226,23 @@ input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked::
  background:linear-gradient(135deg,#fff6c2,#f2b72f 60%,#a96a0b);border:1px solid #7d4f05;border-radius:3px;box-shadow:0 0 6px #f2b72fcc}
 #phead,#psheet{overflow:visible}
 </style>
+<style>
+#pfav::before,#rshp .rsav::before,#rpc .rpav::before{content:"";position:absolute;inset:-10px;border-radius:50%;pointer-events:none;z-index:2;
+ background:conic-gradient(from 20deg,#fff3b0,#f2b72f,#a96a0b,#ffe486,#f2b72f,#7d4f05,#fff3b0);
+ -webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px));
+ filter:drop-shadow(0 0 5px #f2b72f99)}
+#pfav::after,#rshp .rsav::after,#rpc .rpav::after{content:"";position:absolute;left:50%;top:-18px;width:13px;height:13px;margin-left:-7px;transform:rotate(45deg);z-index:3;pointer-events:none;
+ background:linear-gradient(135deg,#fff6c2,#f2b72f 60%,#a96a0b);border:1px solid #7d4f05;border-radius:3px;box-shadow:0 0 6px #f2b72fcc}
+#rpc .rpav{position:relative;overflow:visible!important}
+.aklvh{position:absolute;right:-8px;bottom:-8px;width:36px;height:40px;z-index:4;pointer-events:none;filter:drop-shadow(0 2px 3px #0006);font-size:15px}
+.aklvh i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff;line-height:1;text-shadow:0 1px 2px #0008;
+ clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#90a4ae,#546e7a)}
+.aklvh.t1 i{background:linear-gradient(160deg,#3ddc6f,#00903a)}
+.aklvh.t2 i{background:linear-gradient(160deg,#ffd75e,#c58a00);color:#3a2200;text-shadow:none}
+.aklvh.t3 i{background:linear-gradient(160deg,#ff5a5f,#ff8f00)}
+.aklvh.big{font-size:12px}
+</style>
+<script>window.akLvBadge=function(l){l=+l||1;const t=l>=50?3:l>=26?2:l>=20?1:0,w=document.createElement('span');w.className='aklvh t'+t+(l>99?' big':'');const i=document.createElement('i');i.textContent=l;w.append(i);return w}</script>
 </head>
 <body>
 <div id="err" hidden></div><div id="toast"></div>
@@ -1657,7 +1674,7 @@ function roomProf(m,dm,mid){
  if(dm===2&&cid){const o0=$('rpc');if(o0)o0.remove();popClose();const sh0=$('rsh');if(sh0)sh0.classList.remove('on');$('rm').classList.remove('on');window.__akBackRoom=1;return openProf(cid)}
  if(dm&&dm!==2){if(!cid)return alert('Is member ne app update nahi kiti — ohda ID nahi mil reha');return goChat()}
  let o=$('rpc');if(o)o.remove();o=el('div','','');o.id='rpc';o.onclick=e=>{if(e.target===o)o.remove()};
- const cd=el('div','',''),cv=el('div','','rpcv'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('rpav');av.classList.add('vt'+lvTier(lv(m.xp)));
+ const cd=el('div','',''),cv=el('div','','rpcv'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('rpav');av.classList.add('vt'+lvTier(lv(m.xp)));av.append(akLvBadge(lv(m.xp)));
  const paint=()=>{const k=cid&&contacts[cid];cv.style.background=(m.cv&&CVN[m.cv])?coverBg(m.cv):(k&&k.cov?'center/cover url('+k.cov+')':'linear-gradient(135deg,#16a145,#0eb847)')};paint();
  const nm=el('b',m.name||'User'),sub=el('small',(m.h?'@'+m.h+' · ':'')+'Lv '+lv(m.xp)),gf=el('small','🎁 Sent '+fmtK(m.s||0)+' · Received '+fmtK(m.r||0));
  const idl=el('div',cid?'ID: '+codeOf(cid)+'  ⧉':'','rpid');
@@ -1685,7 +1702,7 @@ function inviteSeat(){if(!R||!isAdm(myId)||!cid)return;adm({a:'inv',c:cid});
  it.push(['💬','Message',()=>cid?roomProf(m,1,null):noId()]);
  sheet(h,it)}
 function memberMenu(id){const m=R.m[id];if(!m||id===myId)return;
- const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('vt'+lvTier(lv(m.xp)));
+ const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('vt'+lvTier(lv(m.xp)));av.append(akLvBadge(lv(m.xp)));
  const kc=m.cid&&contacts[m.cid],cv=el('div','','rshc');if(m.cv&&CVN[m.cv])cv.style.background=coverBg(m.cv);else if(kc&&kc.cov)cv.style.background='center/cover url('+kc.cov+')';
  const row=el('div','','rshr'),nb=el('div','','nb');nb.append(el('b',m.name+(R.co===id?' ⭐':(R.ad||[]).includes(id)?' 🛡':'')),el('small',(m.h?'@'+m.h+' · ':'')+(m.cid?'ID '+codeOf(m.cid)+' · ':'')+'Lv '+lv(m.xp)));row.append(av,nb);h.append(cv,row);
  const st=el('div','','rsst');st.innerHTML='<div><b>'+fmtK(m.s)+'</b><small>Gifts Sent</small></div><div><b>'+fmtK(m.r)+'</b><small>Gifts Received</small></div>';h.append(st);
@@ -2026,7 +2043,7 @@ function supSheet(id){const m=R&&R.m[id];if(!m)return;const L=Object.entries((R.
  h.append(el('b','👥 Top Supporters — '+m.name),el('small',L.length?'Total 🪙 '+tot+' · '+L.length+' users':'Haje kise ne gift nahi bheja'));
  sheet(h,L.slice(0,20).map(([n,c],i)=>[['🥇','🥈','🥉'][i]||String(i+1),n+' — 🪙 '+c,()=>{const e=Object.entries(R.m).find(([k,v])=>v.name===n);if(e&&e[0]!==myId)memberMenu(e[0])}]))}
 function profileSheet(){if(!R)return;const h=el('div','','rshh'),L=lv(W.xp);
- h.innerHTML='';const av0=el('div',(me.name||'U')[0].toUpperCase(),'rsav');picApply(av0,me.pic,1e7);av0.classList.add('vt'+lvTier(L));if(W.ce&&CVN[W.ce]){const cd0=el('div','','rpcv');cd0.style.background=coverBg(W.ce);cd0.style.borderRadius='12px';cd0.style.marginBottom='8px';h.append(cd0)}h.append(av0,el('b',me.name||'User'),el('small',(me.handle?'@'+me.handle+' · ':'')+'Lv '+L+' · 🪙 '+W.c+' · 🛡 '+rlv(R.xp)));
+ h.innerHTML='';const av0=el('div',(me.name||'U')[0].toUpperCase(),'rsav');picApply(av0,me.pic,1e7);av0.classList.add('vt'+lvTier(L));av0.append(akLvBadge(L));if(W.ce&&CVN[W.ce]){const cd0=el('div','','rpcv');cd0.style.background=coverBg(W.ce);cd0.style.borderRadius='12px';cd0.style.marginBottom='8px';h.append(cd0)}h.append(av0,el('b',me.name||'User'),el('small',(me.handle?'@'+me.handle+' · ':'')+'Lv '+L+' · 🪙 '+W.c+' · 🛡 '+rlv(R.xp)));
  const st=el('div','','rsst');st.innerHTML='<div><b>'+fmtK(W.sent)+'</b><small>Gifts Sent</small></div><div><b>'+fmtK(W.recv)+'</b><small>Gifts Received</small></div>';h.append(st);
  sheet(h,[['📈','Chatroom host hub',adminOnly(adminMenu),'NEW'],['🏅','My level',()=>{const I=lvInfo(W.xp);alert('Level '+L+'\n'+(I.need?I.cur+' / '+I.need+' coins spent for next level':'Max level reached'))}],
   ['👥','My Supporters',()=>supSheet(myId)],
@@ -2833,7 +2850,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-sha
 </style>
 <script>
 /* own profile: avatar frame + level chip by VIP tier */
-(function(){try{const _p=rProf;rProf=function(){_p.apply(this,arguments);try{const a=$('pfav'),n=$('pfn');a.classList.remove('vt1','vt2','vt3');let b=$('aklvb');if(!b){b=document.createElement('span');b.id='aklvb';n.after(b)}
+(function(){try{const _p=rProf;rProf=function(){_p.apply(this,arguments);try{const a=$('pfav'),n=$('pfn');a.classList.remove('vt1','vt2','vt3');try{a.querySelectorAll('.aklvh').forEach(x=>x.remove());const kk=profOwner===me.id?{xp:W.xp}:(contacts[profOwner]||{});a.append(akLvBadge(lv(kk.xp)))}catch(e){}let b=$('aklvb');if(!b){b=document.createElement('span');b.id='aklvb';n.after(b)}
  if(profOwner===me.id){const l=lv(W.xp),t=lvTier(l);if(t)a.classList.add('vt'+t);b.className='t'+t;b.textContent=(t===3?'🔥 HOT ':t===2?'👑 GOLD ':t===1?'💎 VIP ':'')+'Lv '+l;b.style.display=''}else b.style.display='none'}catch(e){}}}catch(e){}})();
 </script>
 <!-- AKAL CHAT Premium Upgrade v2: original Firebase-connected app preserved -->

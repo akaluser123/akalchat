@@ -399,6 +399,7 @@ input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked::
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 <script>
 // ===== AKAL CHAT Firebase connection =====
 const CFG={GOOGLE_CLIENT_ID:'',EMAILJS_SERVICE:'',EMAILJS_TEMPLATE:'',EMAILJS_KEY:'',CONTACT:''};
@@ -1006,6 +1007,7 @@ function logCall(){
  add(i.id,{id:uid(),m:i.out?'me':'them',t:'call',x:(i.k==='video'?'📹 Video':'📞 Voice')+' call · '+(sec?(sec<60?sec+' sec':Math.round(sec/60)+' min'):(i.out?'No answer':'Missed')),ts:Date.now()});
 }
 function endCall(){
+ try{if(window.akRetryStop)akRetryStop()}catch(e){}
  if(call){const c=call;call=null;try{c.close()}catch(e){}}
  logCall();if(lstream){if(lstream.stopFx)lstream.stopFx();if(lstream.raw)lstream.raw.getTracks().forEach(t=>t.stop());lstream.getTracks().forEach(t=>t.stop())}lstream=null;
  $('rv').srcObject=null;$('callscr').className='ov';ring(false);
@@ -1254,7 +1256,7 @@ function initPeer(){
   c.on('close',()=>{if(incoming===c){incoming=null;ring(false);$('incoming').classList.remove('on')}});
  });
  P.on('error',e=>{
-  if(e.type==='peer-unavailable'){if(call&&cinf&&!cinf.t0&&String(e.message).includes(cinf.id)){endCall();alert('ਦੂਜਾ ਬੰਦਾ offline ਹੈ')}return}
+  if(e.type==='peer-unavailable'){if(call&&cinf&&!cinf.t0&&String(e.message).includes(cinf.id)){if(window.akPushRetry&&akPushRetry())return;endCall();alert('ਦੂਜਾ ਬੰਦਾ offline ਹੈ')}return}
   setSt('error: '+e.type);
   if(retries++<10)setTimeout(()=>{if(peer===P)initPeer()},e.type==='unavailable-id'?3000:5000);
  });
@@ -3652,6 +3654,62 @@ button{-webkit-appearance:none;appearance:none;color:inherit;touch-action:manipu
   document.getElementById('anm').value=name;
   row.style.display='none';q.value='';q.dispatchEvent(new Event('input'));
   document.getElementById('addok').click()};
+})();
+</script>
+<script id="ak-callpush">
+/* CALL PUSH: samne wala offline / app band hove tan Firebase push naal "call aa rahi hai" notification bhejo,
+   te notification tap hon ton baad call dubara milao (75 sec tak). Sirf Login kite users layi (Guest layi nahi). */
+(function(){
+ var VAPID='PASTE_VAPID_KEY_HERE';   /* Firebase Console > Project settings > Cloud Messaging > Web Push certificates > Key pair */
+ var ok=0,busy=0,R=null,MAXMS=75000;
+ function can(){
+  try{return VAPID.indexOf('PASTE')!==0&&window.firebase&&firebase.messaging&&window.Notification&&Notification.permission==='granted'&&
+   'serviceWorker' in navigator&&typeof akCloudReady==='function'&&akCloudReady()&&me&&me.id}catch(e){return false}}
+ async function reg(){
+  if(busy||ok||!can())return;busy=1;
+  try{
+   if(!(await firebase.messaging.isSupported()))return;
+   var r=await navigator.serviceWorker.ready;
+   var tok=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:r});
+   if(!tok)return;
+   await akDb.collection('pushTokens').doc(String(me.id)).set({uid:akUser.uid,token:tok,ts:Date.now()});
+   ok=1;
+  }catch(e){console.warn('push register:',e)}finally{busy=0}}
+ setTimeout(reg,3000);setInterval(reg,15000);
+ function send(id){
+  try{
+   if(typeof akCloudReady!=='function'||!akCloudReady())return false;
+   akDb.collection('callPush').add({to:String(id),from:String(me.id),name:String(me.name||'').slice(0,60),kind:(cinf&&cinf.k)==='video'?'video':'voice',ts:Date.now()}).catch(function(){});
+   return true;
+  }catch(e){return false}}
+ function stop(){if(R){clearTimeout(R.timer);R=null}}
+ function dial(){
+  if(!R)return;
+  if(!call||!cinf||cinf.t0){stop();return}
+  if(Date.now()-R.t0>MAXMS){stop();endCall();try{toast('No answer')}catch(e){}return}
+  if(R.err){
+   R.err=false;
+   var old=call,k=cinf.k;
+   var c=peer.call(R.id,lstream,{metadata:{type:k,name:me.name}});
+   ['close','error','stream'].forEach(function(n){try{old.removeAllListeners(n)}catch(x){}});
+   try{old.close()}catch(x){}
+   call=c;
+   c.on('stream',function(s){if(cinf&&!cinf.t0)cinf.t0=Date.now();play($('rv'),s);$('cs').textContent=k==='video'?'Video call':'Voice call'});
+   c.on('close',endCall);c.on('error',endCall);
+   R.timer=setTimeout(dial,4000);
+  }else{
+   /* peer-unavailable nahi aaya = samne wala online ho gaya te ring ho riha hai */
+   var cc=call;stop();
+   setTimeout(function(){if(call===cc&&cinf&&!cinf.t0)endCall()},45000);
+  }}
+ window.akPushRetry=function(){
+  if(R){R.err=true;return true}
+  if(!call||!cinf||!cinf.out||cinf.t0)return false;
+  if(!send(cinf.id))return false;
+  R={id:cinf.id,t0:Date.now(),err:true,timer:0};
+  try{$('cs').textContent='🔔 Notification bhej ditti…'}catch(e){}
+  R.timer=setTimeout(dial,4000);return true};
+ window.akRetryStop=stop;
 })();
 </script>
 <script id="ak-autoupdate">

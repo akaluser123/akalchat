@@ -3660,7 +3660,7 @@ button{-webkit-appearance:none;appearance:none;color:inherit;touch-action:manipu
 /* CALL PUSH: samne wala offline / app band hove tan Firebase push naal "call aa rahi hai" notification bhejo,
    te notification tap hon ton baad call dubara milao (75 sec tak). Sirf Login kite users layi (Guest layi nahi). */
 (function(){
- var VAPID='PASTE_VAPID_KEY_HERE';   /* Firebase Console > Project settings > Cloud Messaging > Web Push certificates > Key pair */
+ var VAPID='BJR9EtqPKSTL-9T5zSBPrD3IviOdoHiuSg1NqaTU7udngnfQhEweDqHCYKETZyxrVG1QMTfoCG1HsvwpHii0Zj8';   /* Firebase Console > Project settings > Cloud Messaging > Web Push certificates > Key pair */
  var ok=0,busy=0,R=null,MAXMS=75000;
  function can(){
   try{return VAPID.indexOf('PASTE')!==0&&window.firebase&&firebase.messaging&&window.Notification&&Notification.permission==='granted'&&

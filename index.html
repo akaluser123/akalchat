@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-08-room-v69-cover";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-09-room-v72-dlicon";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -249,6 +249,26 @@ input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked::
 #rm #rseats .seat.full i.rhost::before,#rm #rseats .seat.full i.rcoh::before{display:none!important}
 </style>
 <script>window.akLvBadge=function(l){l=+l||1;const t=l>=50?3:l>=26?2:l>=20?1:0,w=document.createElement('span');w.className='aklvh t'+t+(l>99?' big':'');const i=document.createElement('i'),sm=document.createElement('small');sm.textContent='LV';i.append(sm,String(l));w.append(i);return w}</script>
+<style>
+.gbadge{display:inline-flex;align-items:center;gap:3px;margin-left:8px;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:700;color:#fff;vertical-align:middle;line-height:1.4}
+.gbadge.m{background:#2f80ed}.gbadge.f{background:#e91e8c}
+#gsel{display:flex;gap:10px;background:var(--card);padding:12px;border-radius:6px}
+#gsel button{flex:1;border-radius:14px;padding:14px 6px;font-size:17px;font-weight:700;background:#5c5c5c;color:#fff}
+#gsel button.on.m{background:#2f80ed}#gsel button.on.f{background:#e91e8c}
+</style>
+<script>
+window.akGender=function(){try{var g=JSON.parse(localStorage.getItem('ak_acct')||'{}').g;return g==='m'||g==='f'?g:''}catch(e){return''}};
+window.akGBadge=function(g){if(g!=='m'&&g!=='f')return null;var s=document.createElement('span');s.className='gbadge '+g;s.textContent=g==='m'?'♂ Boy':'♀ Girl';return s};
+window.akGSet=function(el,g){if(!el)return;var o=el.querySelector('.gbadge');if(o)o.remove();var b=window.akGBadge(g);if(b)el.appendChild(b)};
+window.akGTxt=function(g){return g==='m'?' ♂':g==='f'?' ♀':''};
+</script>
+<style>
+/* like / comment: plain text row under the post, no box */
+.sbar{position:static!important;right:auto!important;bottom:auto!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:4px!important;padding:6px 8px 0!important;flex-wrap:wrap}
+.sbar button{background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important;color:var(--fg);border-radius:0!important;flex-direction:row!important;gap:5px!important;padding:6px 10px!important;min-width:0!important;font-size:17px!important}
+.sbar button span{font-size:15px!important}
+</style>
+<style>.dlico{display:inline-block;width:26px;height:26px;border-radius:50%;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwPGBiBEAwSk4sLGHADoKpv1yBqL+viUYcLcKakFicD6Q9ArFIEtBxopAiQLZIOYWuA2EkQtg2IXV5SUAJkB4DYRSFBzkB2CpCtkY7ETkJiJxcUgdT3ANk2uTmlyQh3M/Ck5oUGA2kOIJZhKGYIYnBncAL5H6IkfxEDg8VXBgbmCQixpJkMDNtbGRgkbiHEVBYwMPC3MDBsO48QQ4RJQWJRIliIBYiZ0tIYGD4tZ2DgjWRgEL7AwMAVDQsIHG5TALvNnSEfCNMZchhSgSKeDHkMyQx6QJYRgwGDIYMZAKbWPz9HbOBQAAAhH0lEQVR42sWbebwlVXXvv2vvXWe6Q9+eoJtmbuZGpgZnaBAkgLxE89KdRBziEDVEM5gnSYy+7nbKi9NTk/jUaKJRE+1LHGIi+BygwYAiIFMzNtBN2wP0dKczVNXea70/qu6lHRBIfMk5n3PPufU5p6r22muv9fv91trCL+phyKp1q/y16zYmEWz28Kmrn73s+LPnH6kuP3l4fucEaXKUiCzJfDa/mTXaEhylFv0U4/6y0F1Nyx7uT+X3mjTu2vPAji3/+p7vbf/Ja2xctzFxwDX+Iw/5RZxk9YbVfnzNeJr9/6I3PXd5a7m/OIzYeX5EVlimh5cM2tHl5DogL0rEDFOlSCXiIHhPIzRpZ0OIBjKX9YM0HpFe2GQDf83kY3bV1Vdc8+ATXfO/xACr1q4K171jYzQDFi8efuEfHH7R0EHuMsvshWlePjRte5mcnmCy26MsSCRoeKQZGjgJoqYYhlkiEk0VyoQlBy2HH2o3GZk3j6FsHq18qNuMnW/qtPt8+I6/enx848zsPWxcvzH+ZxtAVm9Y7eoZaL5w3WkvaxwqlzMaz+jKJI9N7GS6W6YMbEFrgTt80VGyZMFSOXjsEBbPW8pQYwQnDu8dCCRLFClSppKpmT3smtjJYxM/skf2brFHp3bpYJBkZKjjRxeM0JQhWoPRW9vdoY/e8dWRz22++up89YbVfnz1uP57loX8e2Z91uLP+v3jLj7ohPlvD4vic3brLnbu2ZFibhw8epBbecSz5ZTDVnLY0sOY316Ax4NBaYmoA8Qn1MDMEBEEByJ45zAMFCbyaXZNbGPrjs3c/ci9dv+uTdplwPyxIb8gLKaRd24MEyPv/Jc//P5V/15vkKc3eMLG9cTjVg0vOvJFy9e3D22/oWxPuS27HtCZfmnHLz7RX3jKJZx6xJmMjLQo8j69YoaZNIOmhBNBJSIOBP8TQdQwQEQwMxyGI6PtRsm8MG1TPLJ3G7fcfRO3bb01TWhPFo513Kgt0lHGPrbjqsHaW/7x/j1P1wjylL+3Acca0umXH3rOkpOXfHT4sLBi99QufWjvFg5uLXa/duZLee5JZyNi7JvaznSxl+gKzDyZNSsPUMAlTARDYM5jH/8s9R9TI7oCwSERyIxWo4M4z9Y9W9l420bu3n6f0jEOXrjYLbOjN5UP+cu/9Jbrr9uwYbVfs2ZcD7jAf8gAstaQ9YI+789OfM28Y4c+lC1keO/+R+POPdv8aUeeJa8+93IOGhrh4T13sq/cj/MO7wVB8EXgWfNfzFjjINQMkdrFAcOQuVtw9Q0ZaoYX4ebdV7ONTTRCB9GEagKDrNlCBX5w781cv+kG6zFIS+YvDceOrZjp74p/8MVXXfsps7VOZL09mRHCkw1+1dpVfr1sjM95+4p1i44fXaudgsemHtFHJ3aHC066iNe+4PXsnNzCDduuxQfw0iRZTooOTGmUC1ncOJoFrYOf+lrTyh4N1yQv9uIoSZYQAxPo96cQ85x2/HF02k6+ddsNYde+XSoxDZ959PM/+cq/u/gwkfXr1l6zKqw/b2P6eUbwPz/S477+xq3p3D9d+d75zxh6a9mZTN3eXtmzb4979vLzeM2Fr+X+HT9g6/67kKzAiGgqSVoSDZL1UYUTRs9mKBvFLIHYEzqeqqKaiJZwznHv5PfYVd6Lk0DUArWCZBHTSNKS/qDPonljjIwMs+2x7dIf5La3t0dPOv748449+7ChD7/k29/YYBv8+PrxJxyke2JwgxtfQzr3raesHT01vKVoTsVBr+f29nbLoSNH8Vtn/yYPbbuJrZM/RLMeg5gzKLuUOk2uM+RxmiJ1KVMfMZC5pzvg8+NPamcVHE6q76gWDNI0RZqiiNPkZZeinGEQZ8hTl2g9Zqb3ccTChZx61LEUEmXvzB538wPfjYefvugtL/vbC9eukTVp9YbV7ml5wKq1hK+/kbTyihNfs2BF+4PW6cWiV/g8zcjUdI+XnvNyOr7grl3XE5pC0hLVAtWIWkQlR01RBpA8p45dxHA2VrmVyE95gJmhqlU6FBDnEBHu2b+RHxV34EWIlpMsElOBUtbXjERK4qDPgrFRdu7fTVmYTOQTUuRlOvWkU14w/7T2j/7pt66+ZdU1q8LWz2zVJ/eADfiN64ln/f6x5yw+duhDfiRp0S28Ucqu/mMcsXAZRyxczF07v0fhS3qpTxkHxLJLmboU2qOIA2LqUaQepeZPJRjXhgERN2egpEqZ+kTtU2q/Op8NKFKfIvYpYo+BdumnLk5Lli9eQkFO1mrIAzvv9w/uvUdPedbxH7rkz886Z+N5G+PqDav9zzeAIaxGV1563KKRI4Y+3jjIDQ96PdOQZLqcJOZw1MGHM9Xbyd7+dqLllKlPEXOSgWqq3F77lNqjpCClArO58/9MY4gIzjlcPfOz31GNRB1Q6oAy5RQ6oNQ+MebEFCljTiqr4728y/zhDk0XSGo0GiK3br7VcnrDp5913MeXXsqiDas3aJ1/f6YBZPU4DoGhZ2bvGj4mnJDn3WTOfJFy+kWPzMHY8Ah7+zvoMY3GgliURC0p04A89ii1IGpevdKApMVT8oCf9UhWUOqAqH2i5qj2iWWfMhUkK4lWGafQnEHZR7zRCA5TQ0UorfQ/2HRDGjts+IRf+e1ffpeIsHp8tTtwDboD2JUbX0M6+3fPuHDk0M6rVfNosXSQ6OU9kiTEQ6F9pvLdREpSSkAiSSS3PlEKVEqSFigFiYJkBxrA5tb8U2PYWp3HSkxLNJVEU1QSRepRaE60gqhVdlCrWbKAYogXds085u7ftjkeunzxq3/1o8+5cHzN+I8FxdkPctKmcbvoomOadnT/nW5hyspBdOaTlFpW1hXDBPb2dgMJUqjjt5K0JEmJSkRNH0/ms2zvcV+vU50+JSOYVbDYMNQq2CISUDOUWAVPIJkhzleEyhLiXD04ofRR7t1+lwupyJavWPbOYy6iedKmk+ZysZud/fXr0d4zRi7rHNI+K095ApwJ9IoukbIiKh4enXiUiOClTUEi10giIWiN5w0Vo7o15cCYPxvtn7IXSJ0bTSpDOrA6A0A1IWqGmhJCYKrbJ5riJIIIyYzMZ0yVPbd5++a0aPHIWee95qLL1q9frxus8gIHuA2rx3Xl61Z2whJ5Y7NteK24REpGXg6Q2k8y79g7M8V0v0cnhGpd1jepWJ3HhZ/Gn1IHNXs81Yn8XOef/Z2ZA/N4L0QdoFYgTlEMlQQp0ZSAivDovr04JzgBqVlmg0BCeXj/dorY56Cl89546ccv7axmg7IW51atxYlgnfnlxdnBemq0fhJNXiRVwU1LRAwxyJxHvbB19w7MKZAwURTFTElSeYBDcWKIq17UxoFZA7gnMYDMLSPvHCE4zBLOCSZK0lThDKvO22kNs2P/PiYGPbLgETO88zRCVpEqjewbTPpde3akkfn+1EOXpotFxNaeu8q5a9eRwCQ7SF/uh5Nz0ZMAFaUscowIUiG0hgu0Gp5tM7vZtv8xQqOBWsJI9Uo3BuWAftkljz36ZZ9BMZhz+9mB//zBH5AFNDKIfXpFl345Q7/okurVayRQo9UZZl+/x7Y9O6HpMIHgHJkPmCoDzfFi5GnAzsnd4Eu3cHHr5YCsO/faFESw83/nrKNTK11gSfDmvOHqnJ5jrgoGIfOId5QpRzLHrul9mE8sHBtBVBFJpFJY0nwG8/xBJCtBClqtg2mGYRDqPP8Uor8aeFjcOpaj+xfQ9BmJhG8lNvfuopQuAUerOcRU3ufBXduJznDRAb6KQxopTVEHwZSEsL835fdPTNNywxe86vPnHyUiDwWA4pDy4vbCbMiISaX0LjlKi+Sag1SEVa1koA4fIMNwzrF7ZopoOYtGFzDkPGURGZVlvPaEv2AoLCTXgiAOX9/UU515ESGlxPlHvJIXHP4KIJG5Dtdu/xIPTlxBY8iRSYu905P8aN9uCtFKYpMM8YGCkjKVmBNccnVQhm7RY393f1p+yMjQksMbFwN/7QDCsJzvhsChhhkiYFanNBFEDOp17aSipCaGd8JM3mPX5D4m+gWh7blv5ir+7s4/o5cmabo2LgWc8wfw/idLfZVxEYeR4U1ouA437Pwy//zg22kMR0wD2/Y/yiNTuyi94SQQLKMRMhKRMlWqE1ZrIloZtYgDZgZdi5LjA+cD+LMvW7m0dZJd4UfiQh8FUxXD0U89euU04gTnwAk4V+UN56tj4gQXBCOSlwVl6tPqNNhdPMCjEztYseh5NH0Hhac1+wCuxhDBZ9y086t8YcsV5MP72N8r2T39GNOpjzmHJTANNHyDMpYUdYrUpHVUEpxRTSrGULPNwpFRkWbwJ1yw5J/c6OFDx4QWh4UoJrM42YSUYp2r5SfSUw1spMrTYuCc4bwyKBO7pyYYuAE3TXyOj9/1e8zo7koLRJ8WDC5FCc7z3R0b+PjmNzFhO9k3OcXEYDeKEvB4hUw8zeCJFimtBDGs4t8Ibi4lV1qj0sunpdvrm0p5WGdeOibE+d2Thjqurea1JDoxR5AMs1kIU1lSBZwIvrborDHEOcQqmUsciE8M8j6hqdww/TmKW0pefca7aIeFOPNkUgUqV88ONWQSEoKjQFEd0PAZV2/7Mv9w31sohvagqUEiEcRTigNJ9QCNpCVl0jo7GFV2rAbvEKwGZuaUqEmKMuqYi21tDp0UspY/MWspg0E0Zw5xglVBoJ57+dlkZs5AckDuVsSEgOJjoN1qcttgAx+/s8crT3kHHT/GtEFAMHGYVrncYzgchRfQSMu3uX7HlVy5+c9I8/bhUrMCPcgBwFpqb7QKCtfgSuag2OMxRUQQmwVjUMTcoIVknOiyjjvS+cqbg8sQEUotUE1VsDObAzD8GMYTwGEqFU6vX8kCuQeVAS5GhoYCD/S/xufvWk+eIk3JKCXWpKXyGnNC9IInMeZHuXHX17hy89vQ0X14a+FSiagdQKmsRsg17JZq0rSe/Z8RWcHAmwcCaqWUKUea8UiXNfxSJ0JmQZx4UlIQxZwcgOEPxO72+OBN6gu6Cq+bICQMiASEiOaedifj3t5X+Nydf8rAZugwhCXDmSeYJ0hGMGVERrlu59f48gNvxQ3vRbQFScF8PbiaRBk1QXKoypyUgVGRtp8BxB2z4EhIqZBkkaj5Upc1sjGnVZBSjZik6gfVQq8VvMdn2KQiqUQhiMN5P+eaNovBk2HqKAH1BbFUmu0GdxVX8tk73sogdgmuhWJ4GgiOYTeP7+74Z8YfeAt09mKpgaZIcgVRqsE6zRDzFamqDe8x0Aw1X1eU6jyN1u/gCATfqBijDkiW0AhKGnPNENrBOZJEVBRcNQhnrg6Ecy4A6iAFcILPHJIyUpJa/5tdjzVDI6EqaHQkE1KZaDcc901/nc/e8T8pbJoRN4qRaMsw1+/4F67c/McwshelQdSKY2jyJK2u7cRXgc+qVZ6osYpFgqsDninUQdkwRAXvMkwgWlkFT+dQSozYdqERUE1zFZnqzVW1ujmXr10cwBxpGooYiVagqawHL6hJHX2rz1phEErAUkKLJs2RwKb8H/jMHX9ML/UY9WP82/Yr+eIDf0Q5shvVVpWCSai5qlSsAecyoiXKVBVHzMBFI5GhLjIzmVPmVeBWBSyrCFxo1hpEiVqJd5V3KCWJEn/WZce9QZv9hUVZYCKiaJWOtKAfe8yCdycOJTGkC7j00JcTihY7y4fwLRCrML6ric6cylKvPhEI2sC7JjElGpmwtX8Xu6d20ctzvrj5T9Chx0AbkBKqHrWAJQHLcGSklCg1YSbV2k8GGogqtAdj/NJhr0Jz2N3bUZfWAi3XxIurUrlTRKDdbLJgpE277QXkUYcrJkLDzSE+Lw4BshBwrkqHs+lOExzeOZG3nf+X/NZZVyCFJ9USlUoiVXV+SlL9jCQr0eRQl9G3GUobkEcla3tunfkCn976avKRR0niKa2kJJI7o7CSUo2IkpOTW16dWyKRhJoRfWKmKDimcwbrV/01Lz/jTRS54cXRICDmKGOOkiqxUypqLZUj44SJUMb+zmbmyBxWJiSYp3SKd4EggdIKxDxN36RfdvHWRC0RQpNsMIafKSqo7EFCDWV97Q0I3guZz4gkzDziBXUguZCJVMitW9lZSKgJLgmSBOcy8lhUGNKsYp0qODUsQsOM0M1phVHMjLYbwVvApEkg0LccXCS4UAE2pzS8wwmmzkQs7QxtG9nipI8PmJmjdIokyHyg4ZuoJpzzmAhlmargKJ4V85/BB//bl8kkVJhrDn5K/T6nA2FO5wBJLQ1WGP3xRFsFLqlSnVptyLnM6x6HPRU4qR3TU2jBQj9WgR3XIHNtHIlCeyAeL67KZA6CE5rNBi4Tc5KwGLaElozeAwWZC6JOkQoUEdTRCi1iLHHOU5Y5JjBRbufR3g6WtA7mrIOfDTi0ToMyV/WdvV2dy8OzuPynVZ/ZdFvJajr3O6sLaT/OJG0uushcNTnSR63gwd33kMcezdggSsTXjRfmHM4JmYNGcCAqToU8uXtCzNPdQbXfbGStMkZz3sQjSCkMNzsURUFer6OQeTZ37+V3xl/ESHusEim81UUNq9iir1jjrDbnZjVApPaSx+l1lXkcYpUHIAHMoZZIqdIl1epXnVLUrEqvCVQ9KTnUSsQcWybvRVqJMgHeI1BFfS84Z7QaDZremwQTi/QHMd0dOgPdHH22LWuH40JeqokI6igcOB8qzU+KyurmsUy5v7wDi+ADlcc46tI4+DoWOFcrrh68zRplTh2vyVCdZGqQ5b0jJiPGWtu3CgiqQqo/m4Km6n8pIUYoU3UsyxzOQqUfWjXrVXAXggitLNBwmG84FyVsc8k2h/e8/Cs7r7juwk3the64fk/USnGq4FUIZLQbLYp+HxXDaXUTwWd4Ubx3iDOcE7wIof5fqAqdrsb6HqvTZL0c5ACcMYs9pKoXeMAFV4nqBl6MJJURKzIjqBOiKogRfDU4dUZSw+qU7BGc8ziB4CtFu9PKcJmob6uLk/1Nn1i1dWcAY8Sa387pvyQEEVMhGQStVnSnNUQ37xKtxJxh6rGUiM6wmBBvhBQIFsBVUjkp4tTjnCEKqR68r6dbJM71Ah2IGMykWv2mpLoYUok6QlJDo1Rlr+QgVTQ8xpKkFXpB66BXe5j3QvBC5hyt4Gk1M6jmCI9+G6zqEAm7l13Vy3rdVjsbwiJKwrSCla2sSbvVZiaPlFpSWiI4T3CeqBU/NxEGZYEn4kI1oCSRQKi7OiJeAklsziuSJbwEqGGzt1BhCgyxUEPcCtcP8ohahU1UDYuKk4woipmrGy+EJIpaSRBHIzRx3uO9kTnHUKtBlgmhoT52fdeX864C8GbI2St+MHHB67/yzGyoPCHlMangzBSXslr/B5lqsdgdyqhbQK9b0E89Wpkn5sJQXMjRIyfT7xbM5FO0XYt2fwnJCkLK6ORLyX2Oz5s0+ouI0TOUH0w/dVEyWr2DKVIk5KNkg3n0/TTePHlSyskGR7RW0IkL2DexFwtGIMP15tHqLiLXPhYSUjQZS4tY0jyCVhxlppih2VRazYwsc8wfadMKPrVGxGF21Ueedf/HzBDPuavCxs+8Sn/plWeWms38mlKA866q8QXwJeWM53dWvpNXnvFHPOvQ5/Ibp72efY/t5e7HNrFy0fm896JP8ZxlF/Ibp/82j+2bIE46PvziL3HN/d/izIXn8Z4LPsc3f/hVLjnqZVx0xKvoTZW878IvsH33Lh7ceR//6+wvcMcj93Hh8t/gvKN+jW9v/jI+8wx1l/CO532aS45/KZce+zKWtJdz2yO30Ct6/PpRv8sHX/J59k7u5sZtN3HaomfysRf/E89e+gIuXvFizjzoXO599IdoY4Z57Q5D7QY+qPkAZc/efvOnJu/mXIJbf+1GxZAF+5ZflWK4vTEivhV8ajUCvgmN0ECccsxBh3H7lu/yxitfzf3b7uQdL/owx7KSt5//Abbse5A1f/8rfP22r/C289+PHwyzYGSE4xunsnz0DJYNH8Yh4RmcvOhM9g1+xHA2zNKRQ7nstD9ifrGUg4aXMlSOcnBYwqFDyyAK09Mlbzj9bRy78EQu3/DrvOf/voXfPOUNPP+giymmPOed+CJ2PvYIFx+9mswco36Ew0eP4iP/9i7e/Y3f49nLzuFlK96MFpFFI/NoZ1lyneTzqLdrtvgqM2T9tahjPbphfLV7/S+v73X6C/+qJW3EK51GRjsz2t4TGoImT9f3mBzaxj/e9jdIlnHJSS/mkNFlfOWeT1OMPMqV9/4tjZBBw3PLPTdzxtJzGPGLuW3rnTx3+fnMzw7je1uvp91ucPu22ym6fS476U/Yt7+HUhJjIiWITnCxxSkLns+X7v4c2+1hbtn9Le7bdSvPPuH5LB86meGwgL/48rs5ZPGRnDi2gkEakKcc1+pxT7qZb275CqccspLFnQU0m6BakPkGvmz+1SfOvKU3Po5jPeoA1qwZV9biTp18xedt4H7QHPU+OLQyQoNGw+OpUFRL4YiFhxLE8/D+zTgvjIYF7JuBYRljyHXo6RQ/fOxmzll+EQ0f+Oe7PstZS5+FeMc9u28CnzEo9vA3N76XC0+7mMMXLWNQ9FGUXtln36PK5MQAdZFFjSX0+iCxw/z2YnbuepSTl57OkWNH8uurfpNlY8s47aAz0FhiYvRsmobCspEjmC4nGW63MCnVj5aevv+B33PM51mLW7OmgqlzpH/DitVyySWX5I1i8ds7NEvXMs2awdotodP0uKZw/PzTueyEP+R/vOA93LDlWr69/cvc+OBGfvd5a3nVUZfxjhf+NZu238GWqXu4c++NHLn0cHI3w/ce/g4nH3k6XZ1k8/4dNP08lsw/mGsf+QY37fo+S+YfQlko4jKecdAZvHnlW3nRUS9l/JZ/4CWnXcblJ72ZNz/nzxntzOMbP/wq//2MV/CDbdfz6ds+yp1b7+TSUy6j5ecz3BjlnCW/zBtXfoDTl53F93Z9kWw0mvpCg5cSc2//y0uuzjeseFzpnWsaGh+/mw222r9u2YbNN7z6i8sa890zi0GujSxzisBMg7HReSwcW8T3t1/HZ27/MDI6wQ8fuolONsp5J1/Avbvv5n3/9ifsy3YS84jkge9u+RYPzdxFlkb5l3v+kQcH9zHCCLtmdvH97rVs3f4ANkh8d/u36ec9ggYWji0jM8dnb/8/7O/tY9WJv0Twnvd/563cN7iHw4eP5St3f5IbJ7/NRH83+CZb9t5J1koctvAwmpnja1s+wTa7hkZAs3nNUAziJz982kMfWbEOv+bkx4sU8hPiqQCsu/Z1C1uHPHw9WTyh6FuKofD5fmN6UNLNcwqN5C6n25ugyEsmpnLUHLEw2i1BGw4ZBHrdguZIwAVjZvcA3/GEjlHkJTZwdIYbxDig34fmUJMUS4pcMYOGdwwvGGFmchrM8OpwQ8K8rEWvX9LstJnXaVLEgkyF9qiDlNFpDtNuFcwbaZFlklIWvVPunR64sz+x8v69Nfy2J+wVrhuN0/tuX3OOG+v+a68YdDT34rxKVxXrF+RFIi8T+/tT7M8nKvEzNwoUV0TKWKDO0QjDFLEgj10kVCTGosO5iOFIyXDeVf3DariaJAQTEnWrrTQreh0Ub4L4RNO3EO9xIdHJMhpZoOkdo40GrXZG1hLQZAXJsnbouSl50V+svPO61Rvw42tIT9osvdZWhfWyMb5706++pjkWP1l0uzFF8SKl5OroFQOKXIklTBQzTPemsEIZUKAlqFVaciqNMuVESSgOrCpuqIFJCSYIHjPF16WsKiwrvsKRqKuanTLxZCJIyAgeGh5CI9D2GaEhdJothpoNfAATsSj91OyEEKfCaz9w2m2fmh3TU+4W32Cr/RoZT++/+8Vr3aLBunxCY7TgRUpJ0RjESF6UDKLRz7tM9iYpohJTwpJiyZGnkiiGJaulbK1Ej8TjdLCuQGNVsVWoegYrad7hRAiuOuaDI/MV6coyTzPzZFlgqNGg02jig4E6S9ZPfsyH/oRb96FTbl0/O5an2y4vGwy3RkgffOAl7w3zyrdMzhTJRXEiItEgxkhRRIqY6JZ9pvs98iInxpKoVknbmrBUVW20LmyozfZAVeRG3GxRo6LWzlce5OsGyuAd3tXyWvA0QjXwVtPTyjJC8DS8J6makmtjnvj+jH/f+0+45Yp68E+4d+BJatYma685168/77r4gQdfvC4bZe2gm0hFVJxzVikUFDExiIk8FnT7XfqDPoWWlGZYScXkTEmqcwUUzDAVnAneeXCQNCFSCSve+aoY6xwh+Ir2ekcjCzQyTzMLhCwQXEV4UkTNJReGoDdTrP/AiT+s2uXP/flb7J68aG/IWqoNEx/Y8srXZJ38QynZcNErI2LeJImpouqIKVKkkkExYGbQo4wlKRqpHnxSJVldWTKBJARXqc8xxUozcLXA4qpNVV6qWQ+ZJwueZlYpu8FJ1TMoWDRLjaYF55gpu40/ePcJ3/nUWlvr1rPenmwj1VNs20A2sNqtkfH0v+97xTmNefpR7diKwd5CJTlMzIlEFCOaoZooU0G/zCmKnCIVpFTtBElai57J43GIg2ix0g6oJbTZwdcdYpkP+KwyVCZ1yHCOpEm9OhrzgyvKfFM5UVz+7hU3XrfB8GvgKe0ie1qbpmYj6ftvvnRR89Cx9WLyhuCC600Vqh7DRQ9aF2OrmU6q5JpTliWqqWppjUal2VQN1uYqncC52aZpP9c87Z3UEntdsbImiqVopTSGvJOo6m3wsf7utHb9mRv3PFG0/4Vtm6u3oUSAjzz8hotdJ3+7BP8cM6PsxkQy8OqqlV6JfbGu06lGVCOCI2pCST9Wepe6I3NWJ5Q6NYrMtoR6xQd8W72EklSmG1Ou73zbUVdd9ZP39v9146QZMl4viQ9//U3Nxqn2MnX9y2m6M5xkFL0cjZpEzMzUGVL1KKjh8YhAqSXJxaoworUsfoBEVhfBzZlTM8R778OwrzrFC73Vm/voI4PJz/3lcVfnG2y1X824yn/Gxsmf8oYXbIwY/NVdq4eLefMuagyFy9JAX9ga8UNijjhQylhg0SVRhxOTZBEVE/F1blLDYVYBJDGr1rkPDY/LPB4hnym61k7fLPrF5/uT6er1J4/PILD2O09/1n/hm6d/Emh8+NHXLRfkYjPOa7bCCi3lcO+abfFQar9aEPVerrnSY/AIdW1BlaSxb04eKXPbJLhrQmFX/f4Rn3jwia75X2qA2WWx7tq1ft2565JUlQ8APnDf65dlzezIrOFPxtsJInqUhrAkJp1vZm3MEOf6AduP6C5L+nAq4r0xFXf1ctvytuP/fvuPX2OVX3fuj2/R/488/h+q/ivGAg/3WQAAAABJRU5ErkJggg==) center/cover no-repeat;flex:none;vertical-align:middle}</style>
 </head>
 <body>
 <div id="err" hidden></div><div id="toast"></div>
@@ -257,7 +277,8 @@ input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked::
 <div id="dr"><div id="drp"></div></div>
 <section id="acs"><header><button id="acx">←</button><span class="sp"></span><button class="btn" id="acsv" style="width:auto;padding:10px 22px;border-radius:24px;background:#07a13a">SAVE CHANGES</button></header>
 <div id="acb">
-<h4 style="margin:10px 0 6px">Zodiac</h4><div id="zod"></div>
+<h4 style="margin:10px 0 6px">Gender (Boy / Girl)</h4><div id="gsel"></div>
+<h4 style="margin:14px 0 6px">Zodiac</h4><div id="zod"></div>
 <div class="fld"><label>Age</label><input id="acage" type="number" min="13" max="120" inputmode="numeric"></div>
 <div class="fld"><label>Country</label><select id="acloc"></select></div>
 <h3 style="margin:26px 0 4px">Private Information</h3>
@@ -314,7 +335,13 @@ input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked::
    <label class="row" style="display:none">Vibration<input type="checkbox" data-k="vibrate"></label>
    <label class="row">Browser notifications<input type="checkbox" data-k="notify"></label>
   </div>
-  <h4>Privacy</h4>
+  <h4>Permissions</h4>
+   <div class="card" id="akp-card">
+    <div class="row"><span>🎤 Microphone (voice call, room, voice msg)</span><span><b id="akp-microphone">…</b><button data-akp="microphone" style="padding:6px 12px;border:0;border-radius:10px;background:#09a23c;color:#fff;font-weight:700;margin-left:8px">Allow</button></span></div>
+    <div class="row"><span>📷 Camera (video call)</span><span><b id="akp-camera">…</b><button data-akp="camera" style="padding:6px 12px;border:0;border-radius:10px;background:#09a23c;color:#fff;font-weight:700;margin-left:8px">Allow</button></span></div>
+    <div class="row"><span>🔔 Notifications (call, message)</span><span><b id="akp-notif">…</b><button data-akp="notif" style="padding:6px 12px;border:0;border-radius:10px;background:#09a23c;color:#fff;font-weight:700;margin-left:8px">Allow</button></span></div>
+   </div>
+   <h4>Privacy</h4>
   <div class="card">
    <label class="row">Private account (approve followers)<input type="checkbox" data-k="priv"></label>
    <label class="row">Show Active status<input type="checkbox" data-k="showActive"></label>
@@ -628,7 +655,7 @@ async function rFeed(){
   lb.onclick=own?()=>likersMenu(p):()=>{const m2=mylikes();m2[p.id]=m2[p.id]?0:1;setLS('ak_mylikes',m2);const lo={t:'like',id:p.id,on:m2[p.id]};send(p.owner,lo,true).then(ok=>{if(!ok)pendAdd(p.owner,lo,'like')});rFeed()};
   f.append(lb);
   const cb=document.createElement('button');cb.textContent='💬 '+st.cm.length;cb.onclick=()=>openCm(p);f.append(cb);
-  const sb=document.createElement('button');sb.textContent='📤';sb.onclick=()=>sharePost(p);f.append(sb);const db=document.createElement('button');db.textContent='⬇️';db.setAttribute('aria-label','Download');db.onclick=()=>dlPost(p);f.append(db);
+  const sb=document.createElement('button');sb.textContent='📤';sb.onclick=()=>sharePost(p);f.append(sb);const db=document.createElement('button');db.innerHTML='<i class="dlico"></i>';db.setAttribute('aria-label','Download');db.onclick=()=>dlPost(p);f.append(db);
   if(!own){const rb=document.createElement('button');rb.textContent='🚩';rb.onclick=()=>reportPost(p);f.append(rb)}
   const vs=document.createElement('small');vs.style.marginLeft='auto';vs.textContent='👁 '+st.vw;f.append(vs);c.append(f);{const sb2=document.createElement('div');sb2.className='sbar';[lb,cb,sb,db].forEach(x=>sb2.append(x));m.append(sb2)}
   if(nl){const t=document.createElement('div');t.className='fcap';t.style.cssText='padding:0 12px 4px;font-size:13px;cursor:pointer';t.textContent='👍 '+(iLike?['You',...others.map(a=>a.n||'Friend')]:others.map(a=>a.n||'Friend')).slice(0,3).join(', ')+(nl>3?' +'+(nl-3):'');t.onclick=()=>likersMenu(p);c.append(t)}
@@ -689,7 +716,7 @@ function akWCard(d,adm,hidden){
  const need=()=>{if(akUser)return false;toast('🌍 Pehla login karo');return true};const sb=document.createElement('div');sb.className='sbar';
  const lb=document.createElement('button'),cb=document.createElement('button'),sh=document.createElement('button'),dl=document.createElement('button');
  const cmBox=document.createElement('div');
- const paint=()=>{const on_=d.lk.includes(me_);lb.innerHTML=(on_?'❤️':'🤍')+'<span>'+d.lk.length+'</span>';cb.innerHTML='💬<span>'+d.cm.length+'</span>';sh.innerHTML='📤<span>Share</span>';dl.innerHTML='⬇️<span>Save</span>';
+ const paint=()=>{const on_=d.lk.includes(me_);lb.innerHTML=(on_?'❤️':'🤍')+'<span>'+d.lk.length+'</span>';cb.innerHTML='💬<span>'+d.cm.length+'</span>';sh.innerHTML='📤<span>Share</span>';dl.innerHTML='<i class="dlico"></i>';
   cmBox.innerHTML='';d.cm.slice(-3).forEach(x=>{const t=document.createElement('div');t.className='fcap';t.style.cssText='padding:0 12px 4px;font-size:14px';const bb=document.createElement('b');bb.textContent=(x.u===me_?'You':x.n||'Friend')+' ';t.append(bb,document.createTextNode(x.x));cmBox.append(t)})};
  lb.onclick=async()=>{if(need())return;const has=d.lk.includes(me_);d.lk=has?d.lk.filter(u=>u!==me_):d.lk.concat(me_);paint();try{await ref.update({lk:has?firebase.firestore.FieldValue.arrayRemove(me_):firebase.firestore.FieldValue.arrayUnion(me_)})}catch(e){toast('Like nahi hoya')}};
  cb.onclick=async()=>{if(need())return;const x=await prompt('💬 Comment likho','');if(!x||!x.trim())return;const o={u:me_,n:String(me.name||'Friend').slice(0,30),x:x.trim().slice(0,300),ts:Date.now()};d.cm=d.cm.concat(o);paint();try{await ref.update({cm:firebase.firestore.FieldValue.arrayUnion(o)})}catch(e){toast('Comment nahi gaya')}};
@@ -890,7 +917,7 @@ $('fcam').onchange=pickImg(true);$('fgal').onchange=pickImg(false);
 let rec=null;
 $('mic').onclick=async()=>{
  if(rec){rec.stop();return}
- try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[],m='audio/mp4;codecs=mp4a.40.2',r=MediaRecorder.isTypeSupported(m)?new MediaRecorder(s,{mimeType:m}):new MediaRecorder(s);rec=r;
+ try{if(window.akPerm&&!(await akPerm.ensure('mic')))return;const s=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[],m='audio/mp4;codecs=mp4a.40.2',r=MediaRecorder.isTypeSupported(m)?new MediaRecorder(s,{mimeType:m}):new MediaRecorder(s);rec=r;
   r.ondataavailable=e=>ch.push(e.data);
   r.onstop=()=>{s.getTracks().forEach(t=>t.stop());rec=null;$('mic').classList.remove('rec');const b=new Blob(ch,{type:r.mimeType||'audio/webm'});if(b.size>500)sendMedia('aud',b,false)};
   r.start();$('mic').classList.add('rec');setTimeout(()=>{if(rec===r)r.stop()},12e4);
@@ -921,7 +948,7 @@ function getConn(id){
  });
 }
 async function send(id,o,quiet){try{(await getConn(id)).send(o);return true}catch(e){if(!quiet)alert('Offline — ਦੋਸਤ ਨੇ app ਖੋਲ੍ਹੀ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ');return false}}
-function sendHi(n){try{if(n.open){const a=approved(n.peer);n.send({t:'hi',name:me.name,handle:me.handle||'',bio:a?me.bio:'',pic:a?me.pic:'',cov:a?me.cover||'':'',act:a&&S.showActive,pv:S.priv,ap:a,fol:!!(contacts[n.peer]&&contacts[n.peer].fol),fc:Object.values(contacts).filter(x=>!x.blocked&&x.fby).length,gc:Object.values(contacts).filter(x=>!x.blocked&&x.fol).length})}}catch(e){}}
+function sendHi(n){try{if(n.open){const a=approved(n.peer);n.send({t:'hi',g:akGender(),name:me.name,handle:me.handle||'',bio:a?me.bio:'',pic:a?me.pic:'',cov:a?me.cover||'':'',act:a&&S.showActive,pv:S.priv,ap:a,fol:!!(contacts[n.peer]&&contacts[n.peer].fol),fc:Object.values(contacts).filter(x=>!x.blocked&&x.fby).length,gc:Object.values(contacts).filter(x=>!x.blocked&&x.fol).length})}}catch(e){}}
 function setup(n){
  n.on('open',()=>{conns[n.peer]=n;sendHi(n);announce(n);flushQ(n.peer,n);stat();if(on('inbox'))rInbox()});
  n.on('data',d=>onData(n.peer,d,n));
@@ -938,7 +965,7 @@ function onData(id,d,n){
  if(contacts[id]&&contacts[id].blocked)return;
  if(d.t==='hi'){
   const c=contacts[id]||(contacts[id]={id,name:'Friend',un:0});
-  if(d.name&&!c.custom)c.name=Array.from(String(d.name)).slice(0,30).join('');c.handle=String(d.handle||'').slice(0,30);c.bio=String(d.bio||'').slice(0,80);c.pic=typeof d.pic==='string'&&d.pic.startsWith('data:image/')?d.pic:'';c.act=d.act!==false;c.fby=d.fol===true;c.pv=d.pv===true;c.cov=typeof d.cov==='string'&&d.cov.startsWith('data:image/')?d.cov:'';c.acc=d.ap===true;c.fc=Math.min(+d.fc||0,1e7);c.gc=Math.min(+d.gc||0,1e7);
+  if(d.name&&!c.custom)c.name=Array.from(String(d.name)).slice(0,30).join('');c.g=d.g==='m'||d.g==='f'?d.g:'';c.handle=String(d.handle||'').slice(0,30);c.bio=String(d.bio||'').slice(0,80);c.pic=typeof d.pic==='string'&&d.pic.startsWith('data:image/')?d.pic:'';c.act=d.act!==false;c.fby=d.fol===true;c.pv=d.pv===true;c.cov=typeof d.cov==='string'&&d.cov.startsWith('data:image/')?d.cov:'';c.acc=d.ap===true;c.fc=Math.min(+d.fc||0,1e7);c.gc=Math.min(+d.gc||0,1e7);
   if(d.fol===true&&S.priv&&!c.ok&&!c.dec){if(!c.req)alertUser(c.name,'Follow request',id);c.req=true}else if(d.fol!==true){c.req=false;c.dec=false}sv();
   if(on('inbox'))rInbox();if(cur===id)rChat();if(on('prof')&&profOwner===id)rProf();return;
  }
@@ -968,7 +995,7 @@ function onData(id,d,n){
 }
 
 const media0=k=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:k==='video'?{facingMode:'user'}:false});
-const media=async k=>{const s=await media0(k);return k==='video'?akBeauty(s):s};
+const media=async k=>{if(window.akPerm&&!(await akPerm.ensure(k))){const e=new Error('perm');e.akperm=1;throw e}const s=await media0(k);return k==='video'?akBeauty(s):s};
 /* ===== Snapchat-style beauty filters for video call (smooth skin + glow, applied to what the friend sees too) ===== */
 const AKF=[{n:'Off',e:'⭕',s:0,b:0,p:0},{n:'Soft',e:'🌸',s:.45,b:.12,p:0},{n:'Glow',e:'✨',s:.6,b:.32,p:.04},{n:'Gora',e:'🤍',s:.7,b:.5,p:.03},{n:'Cute',e:'🍑',s:.65,b:.34,p:.14}];
 let akFi=(()=>{try{const v=+localStorage.getItem('ak_flt');return v>=0&&v<AKF.length?v:2}catch(e){return 2}})();
@@ -1014,12 +1041,12 @@ function endCall(){
 }
 async function startCall(k,id=cur){
  if(call||!id)return;if(!peer||!peer.open)return alert('Server ਨਾਲ connect ਨਹੀਂ');
- try{lstream=await media(k)}catch(e){return alert('Mic/Camera permission ਚਾਹੀਦੀ ਹੈ (Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ)')}
+ try{lstream=await media(k)}catch(e){return e&&e.akperm?void 0:alert('Mic/Camera permission ਚਾਹੀਦੀ ਹੈ (Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ)')}
  wire(peer.call(id,lstream,{metadata:{type:k,name:me.name}}),k,(contacts[id]||{}).name||'Friend',true);akFltUi();
 }
 $('acc').onclick=async()=>{
  ring(false);const c=incoming;incoming=null;$('incoming').classList.remove('on');if(!c)return;
- try{lstream=await media(kindOf(c))}catch(e){c.close();return alert('Mic/Camera permission ਚਾਹੀਦੀ ਹੈ')}
+ try{lstream=await media(kindOf(c))}catch(e){c.close();return e&&e.akperm?void 0:alert('Mic/Camera permission ਚਾਹੀਦੀ ਹੈ')}
  c.answer(lstream);wire(c,kindOf(c),nameOf(c),false);akFltUi();
 };
 $('dec').onclick=()=>{ring(false);const c=incoming;incoming=null;$('incoming').classList.remove('on');if(c)c.close()};
@@ -1160,7 +1187,7 @@ function rProf(){
  const id=profOwner,own=id===me.id,k=own?me:contacts[id];if(!k)return go('inbox');
  let cov=own?me.cover:k.cov;if(!cov&&!own&&typeof R!=='undefined'&&R&&R.m){const rm=Object.values(R.m).find(v=>v&&v.cid===id&&v.cov);if(rm)cov=rm.cov}let sc='';try{if(own&&window.AKR)sc=coverBg(AKR.wallet().ce)}catch(e){}$('pcov').style.background=cov?'center/cover url('+cov+')':(sc||'linear-gradient(#b5b5b5,#efefef)');
  $('pcvb').style.display=own?'':'none';$('pmsg').style.display=$('pmore').style.display=own?'none':'';
- setAv($('pfav'),k.name,k.pic);$('pfn').textContent=k.name;const h=cleanH(k.handle),he=$('pfh');he.style.display='';he.textContent=(h?'@'+h:'ID: '+codeOf(id))+' ⧉';he.dataset.h=h?'@'+h:codeOf(id);
+ setAv($('pfav'),k.name,k.pic);$('pfn').textContent=k.name;akGSet($('pfn'),own?akGender():k.g);const h=cleanH(k.handle),he=$('pfh');he.style.display='';he.textContent=(h?'@'+h:'ID: '+codeOf(id))+' ⧉';he.dataset.h=h?'@'+h:codeOf(id);
  const cs=Object.values(contacts).filter(c=>!c.blocked);
  $('pn1').textContent=own?cs.filter(c=>c.fby).length:(k.fc|0);$('pn2').textContent=own?cs.filter(c=>c.fol).length:(k.gc|0);$('pl1').textContent=pt('followers');$('pl2').textContent=pt('following');$('pn3').textContent='…';
  dbAll('stories').then(a=>{const n=Date.now();if(profOwner===id)$('pn3').textContent=a.filter(q=>q.kind==='post'&&q.exp>n&&q.owner===id).length}).catch(()=>{$('pn3').textContent='0'});
@@ -1447,7 +1474,7 @@ const admL=()=>get('ak_radm_'+code,[]);
 setInterval(()=>{$('rlog').querySelectorAll('[data-ts]').forEach(e=>{if(Date.now()-e.dataset.ts>=DAY3)e.remove()});if(host&&R)setLS('ak_rlog_'+code,oldChat())},60000);
 const clean=v=>Array.from(String(v||'').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,'')).slice(0,30).join('');
 const rkey=()=>{let k=get('ak_rkey',null);if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);setLS('ak_rkey',k)}return k};
-const who=()=>({k:rkey(),cid:me.id,name:clean(me.name)||'User',xp:W.xp,h:clean(me.handle),s:W.sent||0,r:W.recv||0,pic:me.rt||'',cov:(S.priv?'':(me.rc||'')),fr:vf(frOk(W.fe)),bb:vf(W.be),cv:vc(W.ce),fx:efx(W.ef)});
+const who=()=>({k:rkey(),cid:me.id,name:clean(me.name)||'User',g:akGender(),xp:W.xp,h:clean(me.handle),s:W.sent||0,r:W.recv||0,pic:me.rt||'',cov:(S.priv?'':(me.rc||'')),fr:vf(frOk(W.fe)),bb:vf(W.be),cv:vc(W.ce),fx:efx(W.ef)});
 function lobby(){daily();const r=mineL()[0];if(r&&!$('rname').value)$('rname').value=r.name;$('rmine').textContent='🪙 '+W.c+' coins · User Lv '+lv(W.xp)+' · ਰੋਜ਼ 1000 ਮੁਫ਼ਤ coins'}
 function leave(){try{const c0=code;if(c0)['ak_joined','ak_rooms'].forEach(k=>{const a=get(k,null);if(Array.isArray(a)&&a.some(r=>r&&r.code===c0&&r.on))setLS(k,a.map(r=>r&&r.code===c0?{...r,on:0}:r))})}catch(e){}rec=null;noHand=false;recWin=0;keepAlive(false);stopMusic();if(lkRoom){try{lkRoom.disconnect()}catch(e){}lkRoom=null;lkRoomCode=''}lkStarting=null;const p=P;P=null;let bye1=false;try{if(!host&&hc&&hc.open){hc.send({t:'leave'});bye1=true}}catch(e){}if(p){if(bye1)setTimeout(()=>p.destroy(),250);else p.destroy()}if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;micTry=false;calls={};meters={};Object.keys(auds).forEach(k=>delete auds[k]);R=null;hc=null;$('raud').replaceChildren();$('rlog').replaceChildren();$('rin').style.display='none';$('rlobby').style.display='';$('rtitle').textContent='Voice Room';{const sb=$('akrs');if(sb)sb.style.display='none'}lobby()}
 function enter(){keepAlive(true);$('rlobby').style.display='none';$('rin').style.display='flex';setTimeout(()=>{const p=P;setTimeout(()=>{if(p&&P===p&&!R)fail('Connect ਨਹੀਂ ਹੋਇਆ। File ਨੂੰ preview ਵਿੱਚ ਨਹੀਂ, https link ਤੋਂ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ ਅਤੇ internet check ਕਰੋ।')},15000)},0)}
@@ -1479,10 +1506,10 @@ function dropOld(id,d){let od=null;const cid=/^akal-[a-z0-9]{3,20}$/.test(d.cid)
  return od}
 function hostGot(c,d){
  if(!R)return;const id=c.peer;let m=R.m[id];
- if(d.t==='join'){if((R.ban||[]).includes(clean(d.name))){try{c.send({t:'banned'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},300);return}if(R.pv){if(!R.iv)R.iv=Math.random().toString(36).slice(2,10);if(!(d.iv&&d.iv===R.iv)&&!(typeof d.po==='string'&&d.po&&R.m[d.po])){try{c.send({t:'priv'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},300);return}}if(pw&&d.pass!==pw&&!(R.pv&&d.iv&&d.iv===R.iv)){c.send({t:'locked'});return}if(Object.keys(R.m).length>=30){c.send({t:'full'});return}const po=typeof d.po==='string'?d.po:'',gh=po&&Date.now()<recWin&&R.m[po]&&!(R.m[po].conn&&R.m[po].conn.open)&&R.m[po].name===clean(d.name)?R.m[po]:null;if(gh){delete R.m[po];R.ad=(R.ad||[]).map(k=>k===po?id:k);if(R.co===po)R.co=id;if(R.mu&&R.mu[po]){R.mu[id]=true;delete R.mu[po]}}const od=dropOld(id,d);R.m[id]={k:String(d.k||'').slice(0,40),name:uniqN(d.name,d.cid),xp:+d.xp||0,h:clean(d.h),s:+d.s||0,r:+d.r||0,pic:okPic(d.pic),cov:okPic(d.cov,12000),fr:vf(d.fr),bb:vf(d.bb),cv:vc(d.cv),fx:efx(d.fx),cid:/^akal-[a-z0-9]{3,20}$/.test(d.cid)?d.cid:'',seat:gh?gh.seat:-1,got:gh?gh.got:0,conn:c};if(R.m[id].k&&admL().includes(R.m[id].k)&&!R.ad.includes(id))R.ad.push(id);if(R.m[id].cid&&get('ak_radc_'+code,[]).includes(R.m[id].cid)&&!R.ad.includes(id))R.ad.push(id);if(od){R.m[id].seat=od.seat;R.m[id].got=od.got}else if(!gh&&(R.ad.includes(id)||akInv(R.m[id].cid)))R.m[id].seat=freeSeat();if(R.own&&R.m[id].cid===R.own&&!Object.entries(R.m).some(([k,v])=>k!==id&&v.seat===0))R.m[id].seat=0;if(gh){push();return}oldChat().forEach(o=>c.send({t:'log',x:o.x,ts:o.ts}));say('👋 '+R.m[id].name+' entered the room'+(R.m[id].fx?'\u200B'+R.m[id].fx:''))}
+ if(d.t==='join'){if((R.ban||[]).includes(clean(d.name))){try{c.send({t:'banned'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},300);return}if(R.pv){if(!R.iv)R.iv=Math.random().toString(36).slice(2,10);if(!(d.iv&&d.iv===R.iv)&&!(typeof d.po==='string'&&d.po&&R.m[d.po])){try{c.send({t:'priv'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},300);return}}if(pw&&d.pass!==pw&&!(R.pv&&d.iv&&d.iv===R.iv)){c.send({t:'locked'});return}if(Object.keys(R.m).length>=30){c.send({t:'full'});return}const po=typeof d.po==='string'?d.po:'',gh=po&&Date.now()<recWin&&R.m[po]&&!(R.m[po].conn&&R.m[po].conn.open)&&R.m[po].name===clean(d.name)?R.m[po]:null;if(gh){delete R.m[po];R.ad=(R.ad||[]).map(k=>k===po?id:k);if(R.co===po)R.co=id;if(R.mu&&R.mu[po]){R.mu[id]=true;delete R.mu[po]}}const od=dropOld(id,d);R.m[id]={g:d.g==='m'||d.g==='f'?d.g:'',k:String(d.k||'').slice(0,40),name:uniqN(d.name,d.cid),xp:+d.xp||0,h:clean(d.h),s:+d.s||0,r:+d.r||0,pic:okPic(d.pic),cov:okPic(d.cov,12000),fr:vf(d.fr),bb:vf(d.bb),cv:vc(d.cv),fx:efx(d.fx),cid:/^akal-[a-z0-9]{3,20}$/.test(d.cid)?d.cid:'',seat:gh?gh.seat:-1,got:gh?gh.got:0,conn:c};if(R.m[id].k&&admL().includes(R.m[id].k)&&!R.ad.includes(id))R.ad.push(id);if(R.m[id].cid&&get('ak_radc_'+code,[]).includes(R.m[id].cid)&&!R.ad.includes(id))R.ad.push(id);if(od){R.m[id].seat=od.seat;R.m[id].got=od.got}else if(!gh&&(R.ad.includes(id)||akInv(R.m[id].cid)))R.m[id].seat=freeSeat();if(R.own&&R.m[id].cid===R.own&&!Object.entries(R.m).some(([k,v])=>k!==id&&v.seat===0))R.m[id].seat=0;if(gh){push();return}oldChat().forEach(o=>c.send({t:'log',x:o.x,ts:o.ts}));say('👋 '+R.m[id].name+' entered the room'+(R.m[id].fx?'\u200B'+R.m[id].fx:''))}
  else if(!m)return;
  else if(d.t==='ping'){m.hb=Date.now();return}
- else if(d.t==='me'){m.name=uniqN(d.name,m.cid);m.xp=+d.xp||0;m.h=clean(d.h);m.s=+d.s||0;m.r=+d.r||0;m.pic=okPic(d.pic);m.cov=okPic(d.cov,12000);m.fr=vf(d.fr);m.bb=vf(d.bb);m.cv=vc(d.cv);m.fx=efx(d.fx)}
+ else if(d.t==='me'){m.name=uniqN(d.name,m.cid);m.g=d.g==='m'||d.g==='f'?d.g:'';m.xp=+d.xp||0;m.h=clean(d.h);m.s=+d.s||0;m.r=+d.r||0;m.pic=okPic(d.pic);m.cov=okPic(d.cov,12000);m.fr=vf(d.fr);m.bb=vf(d.bb);m.cv=vc(d.cv);m.fx=efx(d.fx)}
  else if(d.t==='leave'){delete R.m[id];if(R.co===id)R.co='';say(m.name+' left 👋')}
  else if(d.t==='seat')seatReq(id,d.n)
  else if(d.t==='gift')gift(id,d.to,d.g,d.bal)
@@ -1521,7 +1548,7 @@ function coSync(){if(!R||!host||!R.coc)return;const f=Object.entries(R.m).revers
 function push(){dedupe();coSync();rqClean();const r=view();Object.entries(R.m).forEach(([id,m])=>{if(m.conn&&m.conn.open)m.conn.send({t:'state',r:r.iv&&!isAdm(id)?{...r,iv:''}:r})});draw();mesh()}
 const act=o=>{if(!R)return;if(!host){if(hc&&hc.open)hc.send(o);return}if(o.t==='seat')sit(myId,o.n);else gift(myId,o.to,o.g,o.bal);push()};
 let micP=null,micTry=false;
-function takeMic(){if(mic)return Promise.resolve(true);if(micP)return micP;const p=P;micP=(async()=>{try{const s=await navigator.mediaDevices.getUserMedia(MICC);if(P!==p){s.getTracks().forEach(t=>t.stop());return false}mic=s;watch(myId,s);mesh();return true}catch(e){alert('Mic ਦੀ permission ਦਿਓ');return false}finally{micP=null}})();return micP}
+function takeMic(){if(mic)return Promise.resolve(true);if(micP)return micP;const p=P;micP=(async()=>{try{if(window.akPerm&&!(await akPerm.ensure('mic')))return false;const s=await navigator.mediaDevices.getUserMedia(MICC);if(P!==p){s.getTracks().forEach(t=>t.stop());return false}mic=s;watch(myId,s);mesh();return true}catch(e){alert('Mic ਦੀ permission ਦਿਓ');return false}finally{micP=null}})();return micP}
 // music from the phone gallery, mixed with the mic
 let mix=null,mctx=null,song=null,pl=[],pi=0,lkMus=null;
 const swap=tr=>Object.values(calls).forEach(c=>{try{const x=c.peerConnection&&c.peerConnection.getSenders().find(z=>z.track&&z.track.kind==='audio'||!z.track);if(x)x.replaceTrack(tr).catch(()=>{})}catch(e){}});
@@ -1709,7 +1736,7 @@ function roomProf(m,dm,mid){
  let o=$('rpc');if(o)o.remove();o=el('div','','');o.id='rpc';o.onclick=e=>{if(e.target===o)o.remove()};
  const cd=el('div','',''),cv=el('div','','rpcv'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('rpav');av.classList.add('vt'+lvTier(lv(m.xp)));av.append(akLvBadge(lv(m.xp)));
  const paint=()=>{const k=cid&&contacts[cid];cv.style.background=akCov(m,k)};paint();
- const nm=el('b',m.name||'User'),sub=el('small',(m.h?'@'+m.h+' · ':'')+'Lv '+lv(m.xp)),gf=el('small','🎁 Sent '+fmtK(m.s||0)+' · Received '+fmtK(m.r||0));
+ const nm=el('b',m.name||'User');akGSet(nm,m.g);const sub=el('small',(m.h?'@'+m.h+' · ':'')+'Lv '+lv(m.xp)),gf=el('small','🎁 Sent '+fmtK(m.s||0)+' · Received '+fmtK(m.r||0));
  const idl=el('div',cid?'ID: '+codeOf(cid)+'  ⧉':'','rpid');
  if(cid)idl.onclick=async()=>{try{await navigator.clipboard.writeText(codeOf(cid));toast('Copied ✓')}catch(e){prompt('ID:',codeOf(cid))}};
  const bx=el('div','','rpb');
@@ -1723,7 +1750,7 @@ function roomProf(m,dm,mid){
 function absentMenu(m){const cid=m.cid;if(cid&&cid===me.id)return profileSheet();
  const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.append(akLvBadge(lv(m.xp||0)));
  const kc=cid&&contacts[cid],cv=el('div','','rshc');cv.style.background=akCov(m,kc);
- const row=el('div','','rshr'),nb=el('div','','nb');nb.append(el('b',m.name||'User'),el('small',(m.h?'@'+m.h+' · ':'')+(cid?'ID '+codeOf(cid)+' · ':'')+'Lv '+lv(m.xp||0)));row.append(av,nb);h.append(cv,row);
+ const row=el('div','','rshr'),nb=el('div','','nb');nb.append(el('b',(m.name||'User')+akGTxt(m.g)),el('small',(m.h?'@'+m.h+' · ':'')+(cid?'ID '+codeOf(cid)+' · ':'')+'Lv '+lv(m.xp||0)));row.append(av,nb);h.append(cv,row);
  const noId=()=>toast('Is member ne app update nahi kiti — ohda ID nahi mil reha');
 function inviteSeat(){if(!R||!isAdm(myId)||!cid)return;adm({a:'inv',c:cid});
   const o={t:'seatinv',u:roomLink().u,rn:R.name,fn:me.name,ts:Date.now()};
@@ -1737,7 +1764,7 @@ function inviteSeat(){if(!R||!isAdm(myId)||!cid)return;adm({a:'inv',c:cid});
 function memberMenu(id){const m=R.m[id];if(!m||id===myId)return;
  const h=el('div','','rshh'),av=el('div',(m.name||'?')[0].toUpperCase(),'rsav');picApply(av,m.pic);av.classList.add('vt'+lvTier(lv(m.xp)));av.append(akLvBadge(lv(m.xp)));
  const kc=m.cid&&contacts[m.cid],cv=el('div','','rshc');cv.style.background=akCov(m,kc);
- const row=el('div','','rshr'),nb=el('div','','nb');nb.append(el('b',m.name+(R.co===id?' ⭐':(R.ad||[]).includes(id)?' 🛡':'')),el('small',(m.h?'@'+m.h+' · ':'')+(m.cid?'ID '+codeOf(m.cid)+' · ':'')+'Lv '+lv(m.xp)));row.append(av,nb);h.append(cv,row);
+ const row=el('div','','rshr'),nb=el('div','','nb');nb.append(el('b',m.name+akGTxt(m.g)+(R.co===id?' ⭐':(R.ad||[]).includes(id)?' 🛡':'')),el('small',(m.h?'@'+m.h+' · ':'')+(m.cid?'ID '+codeOf(m.cid)+' · ':'')+'Lv '+lv(m.xp)));row.append(av,nb);h.append(cv,row);
  const st=el('div','','rsst');st.innerHTML='<div><b>'+fmtK(m.s)+'</b><small>Gifts Sent</small></div><div><b>'+fmtK(m.r)+'</b><small>Gifts Received</small></div>';h.append(st);
  const it=[...(isAdm(myId)&&m.seat<0?[['➕','Add to seat',()=>seatAdd(id,(R.rq||{})[id])]]:[]),['🎁','Send Gifts',()=>sheet(null,GIFTS.map((g,i)=>[g[0],(g[3]||g[0])+'  '+g[1]+' coins',()=>{if(W.c<g[1])return alert('Not enough coins');act({t:'gift',to:id,g:i,bal:W.c})}])),'','gold']];
  if(isOwn())it.push(['👑',R.co===id?'Remove Co-host':'Make Co-host',()=>adm({a:'co',to:id})]);
@@ -1929,7 +1956,7 @@ async function ensureCovThumb(){if(!me.cover){me.rc='';return}if(me.rc&&me.rck==
 /* back cover: uploaded photo first, else store cover, else green */
 const akCov=(m,k)=>{const u=(k&&k.cov)||(m&&m.cov)||'';return u?'center/cover url('+u+')':((m&&m.cv&&CVN[m.cv])?coverBg(m.cv):'linear-gradient(135deg,#16a145,#0eb847)')};
 async function ensureThumb(){if(!me.pic){me.rt='';return}if(me.rt&&me.rk===me.pic.length)return;me.rt=await mkThumb(me.pic);me.rk=me.pic.length;setLS('ak_me',me)}
-const syncMe=()=>{if(!R)return;if(host){if(R.m[myId]){R.m[myId].pic=me.rt||'';R.m[myId].cov=S.priv?'':(me.rc||'');const w=who();Object.assign(R.m[myId],{fr:w.fr,bb:w.bb,cv:w.cv,fx:w.fx});push()}}else if(hc&&hc.open)hc.send({t:'me',...who()})};
+const syncMe=()=>{if(!R)return;if(host){if(R.m[myId]){R.m[myId].pic=me.rt||'';R.m[myId].cov=S.priv?'':(me.rc||'');const w=who();Object.assign(R.m[myId],{g:w.g,fr:w.fr,bb:w.bb,cv:w.cv,fx:w.fx});push()}}else if(hc&&hc.open)hc.send({t:'me',...who()})};
 let cvK=-1;setInterval(()=>{const k=me.cover?me.cover.length:0;if(k===cvK)return;cvK=k;ensureCovThumb().then(syncMe)},2000);
 let thK=-1;setInterval(()=>{const k=me.pic?me.pic.length:0;if(k===thK)return;thK=k;ensureThumb().then(syncMe)},2000);
 // keep voice alive when screen is off: silent looping audio + media session
@@ -2670,6 +2697,7 @@ window.akDr=dr;
 function sh(){const t='Akal Chat — my Online Code: '+codeOf(me.id);if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>toast('Copied ✓'),()=>prompt('',t))}
 pb.onclick=()=>{dr();$('dr').classList.add('on')};
 $('dr').onclick=e=>{if(e.target===$('dr'))$('dr').classList.remove('on')};
+let gs=akGender(); function gr(){const s=$('gsel');s.innerHTML='';[['m','👦 Boy'],['f','👧 Girl']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.className=(gs===k?'on ':'')+k;b.onclick=()=>{gs=k;gr()};s.append(b)})}
 let zs=null;
 function zr(){$('zod').innerHTML='';Z.forEach((z,i)=>{const b=document.createElement('button');b.textContent=z;b.className=zs===i?'on':'';b.onclick=()=>{zs=i;zr()};$('zod').append(b)})}
 /* every country, with flag (names come from the browser) */
@@ -2678,11 +2706,11 @@ function acCountries(saved){const s=$('acloc');let dn=null;try{dn=new Intl.Displ
  s.replaceChildren(new Option('Select country',''),...L.map(([n,f])=>new Option(f+' '+n,n)));
  if(saved&&!L.some(x=>x[0]===saved))s.add(new Option(saved,saved),1);
  s.value=saved||''}
-function acOpen(){const a=A();zs=a.zod==null?null:a.zod;zr();$('acage').value=a.age||'';acCountries(a.loc||'');$('acph').value=a.ph||'';$('acem').value=me.email&&me.email!=='guest@local'?me.email:'Guest account';$('acs').classList.add('on')}
+function acOpen(){const a=A();zs=a.zod==null?null:a.zod;zr();gs=a.g==='m'||a.g==='f'?a.g:'';gr();$('acage').value=a.age||'';acCountries(a.loc||'');$('acph').value=a.ph||'';$('acem').value=me.email&&me.email!=='guest@local'?me.email:'Guest account';$('acs').classList.add('on')}
 $('acx').onclick=()=>$('acs').classList.remove('on');
 $('acsv').onclick=()=>{const g=+$('acage').value;if($('acage').value&&(g<13||g>120))return alert('Age 13+');
- try{localStorage.setItem('ak_acct',JSON.stringify({zod:zs,age:g||'',loc:$('acloc').value.trim(),ph:$('acph').value.trim()}))}catch(e){}
- toast('Saved ✓');$('acs').classList.remove('on')};
+ try{localStorage.setItem('ak_acct',JSON.stringify({g:gs,zod:zs,age:g||'',loc:$('acloc').value.trim(),ph:$('acph').value.trim()}))}catch(e){}
+ toast('Saved ✓');$('acs').classList.remove('on');try{Object.values(conns).forEach(sendHi)}catch(e){}try{syncMe()}catch(e){}try{if(on('prof'))rProf()}catch(e){}};
 $('acdel').onclick=async()=>{if(!await confirm('Deactivate account? All data on this phone will be erased.'))return;await wipe();location.reload()};
 })();
 </script>
@@ -3669,6 +3697,69 @@ button{-webkit-appearance:none;appearance:none;color:inherit;touch-action:manipu
 .fxo.f56{animation-name:akvg56!important;animation-duration:2.2s!important;animation-timing-function:ease-in-out!important;animation-iteration-count:infinite!important}
 .fxo.f57{animation-name:akvg57!important;animation-duration:2.6s!important;animation-timing-function:ease-in-out!important;animation-iteration-count:infinite!important}
 </style>
+<script id="ak-perm">
+/* PERMISSION SYSTEM: voice/video call, room mic te voice message layi Mic/Camera di ijazat app de andar saaf dang naal mangda hai.
+   Band hove tan dasda hai ke Chrome/phone settings vich kiven chalu karni hai. */
+(function(){
+ var NAMES={microphone:'🎤 Mic',camera:'📷 Camera'};
+ function q(n){try{return navigator.permissions&&navigator.permissions.query?navigator.permissions.query({name:n}).then(function(r){return r.state},function(){return 'unknown'}):Promise.resolve('unknown')}catch(e){return Promise.resolve('unknown')}}
+ function need(k){return k==='video'?['microphone','camera']:k==='camera'?['camera']:['microphone']}
+ function label(a){return a.map(function(n){return NAMES[n]}).join(' + ')}
+ function why(k){return k==='video'?'Video call layi Mic te Camera di ijazat chahidi hai.':k==='camera'?'Video layi Camera di ijazat chahidi hai.':k==='mic'?'Awaaz bhejan layi Mic di ijazat chahidi hai.':'Voice call layi Mic di ijazat chahidi hai.'}
+ function close(){var o=document.getElementById('akperm');if(o)o.remove()}
+ function build(title,text,btns){
+  close();
+  var o=document.createElement('div');o.id='akperm';
+  o.style.cssText='position:fixed;inset:0;z-index:2147483200;background:#000a;display:flex;align-items:flex-end';
+  var c=document.createElement('div');
+  c.style.cssText='width:100%;background:var(--bg,#fff);color:var(--fg,#000);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px';
+  var h=document.createElement('b');h.style.fontSize='18px';h.textContent=title;
+  var p=document.createElement('div');p.style.cssText='font-size:15px;line-height:1.5;white-space:pre-line';p.textContent=text;
+  var r=document.createElement('div');r.style.cssText='display:flex;gap:10px';
+  btns.forEach(function(b){var e=document.createElement('button');e.textContent=b.t;e.style.cssText='flex:1;padding:14px;border:0;border-radius:12px;font-size:16px;font-weight:700;'+(b.primary?'background:#09a23c;color:#fff':'background:#8882;color:inherit');e.onclick=b.f;r.append(e)});
+  c.append(h,p,r);o.append(c);document.body.append(o);return o}
+ function stop(s){try{s.getTracks().forEach(function(t){t.stop()})}catch(e){}}
+ function grab(names){return navigator.mediaDevices.getUserMedia({audio:names.indexOf('microphone')>=0,video:names.indexOf('camera')>=0}).then(function(s){stop(s);return true})}
+ function ensure(kind){
+  var names=need(kind);
+  return Promise.all(names.map(q)).then(function(st){
+   var denied=names.filter(function(n,i){return st[i]==='denied'}),pr=names.filter(function(n,i){return st[i]==='prompt'});
+   if(!denied.length&&!pr.length)return true;   /* pehlan hi allow (jaan browser dasda nahi): seedha chalo */
+   return new Promise(function(done){
+    function fin(v){close();done(v);setTimeout(refresh,300)}
+    function showDenied(){
+     var l=label(denied.length?denied:names);
+     build('🔒 Permission band hai',l+' di ijazat band hai.\n\nChalu karan layi:\n1) Chrome vich address bar de khabbe 🔒 (jaan ⚙️) te tap karo → Permissions → '+l+' → Allow.\n2) Je app Home Screen ton khuli hai: Phone Settings → Apps → Akal Chat → Permissions → Allow.\n3) Phir "Dubara koshish" dabao.',
+      [{t:'Rehan deo',f:function(){fin(false)}},{t:'Dubara koshish',primary:1,f:retry}])}
+    function retry(){Promise.all(names.map(q)).then(function(s2){if(s2.some(function(x){return x==='denied'}))return showDenied();go()})}
+    function go(){grab(names).then(function(){fin(true)},function(e){
+     if(e&&e.name==='NotAllowedError'){denied=names;showDenied()}
+     else{fin(false);try{alert('Mic/Camera nahi labhia ('+((e&&e.name)||'error')+')')}catch(x){}}})}
+    if(denied.length)showDenied();
+    else build('🔐 Permission chahidi hai',why(kind)+'\n\nAllow dabao, phir browser puchhega: "Allow" (jaan "While using the app") chuno.',
+      [{t:'Hun nahi',f:function(){fin(false)}},{t:'✅ Allow',primary:1,f:go}]);
+   });
+  });
+ }
+ function badge(st){return st==='granted'?'✅ On':st==='denied'?'🔒 Band':st==='prompt'?'⚪ Off':'—'}
+ function paint(n,st){var b=document.getElementById('akp-'+n);if(b)b.textContent=badge(st);var btn=document.querySelector('[data-akp="'+n+'"]');if(btn)btn.style.display=st==='granted'?'none':''}
+ function refresh(){
+  ['microphone','camera'].forEach(function(n){q(n).then(function(st){paint(n,st)})});
+  var np=window.Notification?({granted:'granted',denied:'denied','default':'prompt'})[Notification.permission]:'unknown';paint('notif',np)}
+ document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-akp]'):null;if(!b)return;
+  var k=b.getAttribute('data-akp');
+  if(k==='notif'){
+   if(typeof bellSet==='function')Promise.resolve(bellSet(false)).then(refresh,refresh);
+   else if(window.Notification)Notification.requestPermission().then(refresh,refresh);
+   return}
+  ensure(k==='camera'?'camera':'mic').then(refresh,refresh)});
+ ['microphone','camera'].forEach(function(n){try{navigator.permissions.query({name:n}).then(function(r){r.onchange=refresh},function(){})}catch(e){}});
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
+ setTimeout(refresh,1500);
+ window.akPerm={ensure:ensure,refresh:refresh};
+})();
+</script>
 <script id="ak-callpush">
 /* CALL PUSH: samne wala offline / app band hove tan Firebase push naal "call aa rahi hai" notification bhejo,
    te notification tap hon ton baad call dubara milao (75 sec tak). Sirf Login kite users layi (Guest layi nahi). */

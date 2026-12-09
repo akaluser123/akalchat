@@ -26,6 +26,15 @@ service cloud.firestore {
         && resource.data.ownerUid == request.auth.uid;
     }
 
+    // Call push: token sirf apne uid naal likho
+    match /pushTokens/{id} {
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+    match /callPush/{id} {
+      allow create: if request.auth != null;
+    }
+
     // baaki sab band
     match /{document=**} {
       allow read, write: if false;

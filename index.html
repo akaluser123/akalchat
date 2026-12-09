@@ -3661,6 +3661,8 @@ button{-webkit-appearance:none;appearance:none;color:inherit;touch-action:manipu
    te notification tap hon ton baad call dubara milao (75 sec tak). Sirf Login kite users layi (Guest layi nahi). */
 (function(){
  var VAPID='BJR9EtqPKSTL-9T5zSBPrD3IviOdoHiuSg1NqaTU7udngnfQhEweDqHCYKETZyxrVG1QMTfoCG1HsvwpHii0Zj8';   /* Firebase Console > Project settings > Cloud Messaging > Web Push certificates > Key pair */
+ var ENABLED=true; /* push Cloudflare Worker (akalpush) raahin jaanda hai */
+ var WORKER='https://akalpush.peerghospak.workers.dev';
  var ok=0,busy=0,R=null,MAXMS=75000;
  function can(){
   try{return VAPID.indexOf('PASTE')!==0&&window.firebase&&firebase.messaging&&window.Notification&&Notification.permission==='granted'&&
@@ -3676,10 +3678,18 @@ button{-webkit-appearance:none;appearance:none;color:inherit;touch-action:manipu
    ok=1;
   }catch(e){console.warn('push register:',e)}finally{busy=0}}
  setTimeout(reg,3000);setInterval(reg,15000);
+ function offlineEnd(){if(R){stop();endCall();try{alert('ਦੂਜਾ ਬੰਦਾ offline ਹੈ')}catch(e){}}}
  function send(id){
   try{
-   if(typeof akCloudReady!=='function'||!akCloudReady())return false;
-   akDb.collection('callPush').add({to:String(id),from:String(me.id),name:String(me.name||'').slice(0,60),kind:(cinf&&cinf.k)==='video'?'video':'voice',ts:Date.now()}).catch(function(){});
+   if(typeof akCloudReady!=='function'||!akCloudReady()||!akUser||!akUser.getIdToken)return false;
+   var body=JSON.stringify({to:String(id),from:String(me.id),name:String(me.name||'').slice(0,60),kind:(cinf&&cinf.k)==='video'?'video':'voice'});
+   akUser.getIdToken().then(function(t){
+    return fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:body});
+   }).then(function(r){return r.json()}).then(function(j){
+    /* samne wale ne push on hi nahi kita / token nahi: faida nahi, turant offline dasso */
+    if(j&&j.sent===false&&j.reason!=='rate')offlineEnd();
+    else if(j&&j.error)offlineEnd();
+   }).catch(offlineEnd);
    return true;
   }catch(e){return false}}
  function stop(){if(R){clearTimeout(R.timer);R=null}}
@@ -3703,6 +3713,7 @@ button{-webkit-appearance:none;appearance:none;color:inherit;touch-action:manipu
    setTimeout(function(){if(call===cc&&cinf&&!cinf.t0)endCall()},45000);
   }}
  window.akPushRetry=function(){
+  if(!ENABLED)return false;
   if(R){R.err=true;return true}
   if(!call||!cinf||!cinf.out||cinf.t0)return false;
   if(!send(cinf.id))return false;

@@ -4402,13 +4402,14 @@ window.AK_GCLIENT=''; /* Firebase > Authentication > Google > Web SDK configurat
   if(!akAuth)return say('Firebase load nahi hoya. Internet check karo.');
   var b=$('aksend');
   try{
-   if(ver){try{ver.clear()}catch(e){}}
-   $('akrecap').innerHTML='';
-   ver=new firebase.auth.RecaptchaVerifier($('akrecap'),{size:'invisible'});
+   if(ver){try{ver.clear()}catch(e){}ver=null}
+   var oldR=$('akrecap'),newR=document.createElement('div');newR.id='akrecap';
+   oldR.parentNode.replaceChild(newR,oldR);
+   ver=new firebase.auth.RecaptchaVerifier(newR,{size:'invisible'});
    b.disabled=true;
    conf=await akAuth.signInWithPhoneNumber(n,ver);
    $('akcode').style.display='block';say('OTP bhej ditta. SMS check karo.')
-  }catch(e){say(errTxt(e));try{ver&&ver.clear()}catch(x){}}
+  }catch(e){say(errTxt(e));try{ver&&ver.clear()}catch(x){}ver=null}
   b.disabled=false
  };
  $('akverify').onclick=async function(){

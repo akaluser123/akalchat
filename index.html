@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-10-room-v131-native";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-10-room-v132-notif";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -2044,15 +2044,21 @@ const syncMe=()=>{if(!R)return;if(host){if(R.m[myId]){R.m[myId].pic=me.rt||'';R.
 let cvK=-1;setInterval(()=>{const k=me.cover?me.cover.length:0;if(k===cvK)return;cvK=k;ensureCovThumb().then(syncMe)},2000);
 let thK=-1;setInterval(()=>{const k=me.pic?me.pic.length:0;if(k===thK)return;thK=k;ensureThumb().then(syncMe)},2000);
 // keep voice alive when screen is off: silent looping audio + media session
-const SIL=(()=>{const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)b[44+i]=128+(((i*7)%5)-2);let t='';for(let i=0;i<b.length;i++)t+=String.fromCharCode(b[i]);return'data:audio/wav;base64,'+btoa(t)})();
+const SIL=(()=>{const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)b[44+i]=128;let t='';for(let i=0;i<b.length;i++)t+=String.fromCharCode(b[i]);return'data:audio/wav;base64,'+btoa(t)})();
 let keep=null,wl=null,fgOn=false;
 function akFg(on,title){try{const N=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AkVoice;if(!N)return;if(on){if(fgOn)return;fgOn=true;N.start({title:title||'Voice Room'}).catch(()=>{fgOn=false});if(!localStorage.getItem('ak_bat')){localStorage.setItem('ak_bat','1');N.batteryOpt().catch(()=>{})}}else{fgOn=false;N.stop().catch(()=>{})}}catch(e){fgOn=false}}
 async function wlOn(){try{if('wakeLock' in navigator&&!wl&&P){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){wl=null}}
 function wlOff(){try{wl&&wl.release()}catch(e){}wl=null}
+function akNotif(on){try{if(!('serviceWorker' in navigator)||!window.Notification)return;
+ if(on){if(Notification.permission==='default'){Notification.requestPermission().then(()=>{if(Notification.permission==='granted'&&P)akNotif(true)}).catch(()=>{});return}
+  if(Notification.permission!=='granted')return;
+  navigator.serviceWorker.ready.then(reg=>reg.showNotification('\uD83C\uDF99 '+(R&&R.name?R.name:'Voice Room'),{body:'Audio Chat is active',tag:'ak-room',requireInteraction:true,silent:true,icon:'icon-192.png',badge:'icon-192.png',actions:[{action:'exit',title:'Exit'}]})).catch(()=>{})}
+ else navigator.serviceWorker.ready.then(reg=>reg.getNotifications({tag:'ak-room'}).then(l=>l.forEach(n=>n.close()))).catch(()=>{})}catch(e){}}
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.t==='akexit'){try{if(R)leave()}catch(x){}}})}catch(e){}
 function keepAlive(on){try{
- if(on){wlOn();if(!keep){keep=new Audio(SIL);keep.loop=true}keep.play().catch(()=>{});
+ if(on){akNotif(true);wlOn();if(!keep){keep=new Audio(SIL);keep.loop=true}keep.play().catch(()=>{});
   if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'🎙️ '+(R?R.name:'Voice Room'),artist:'Voice room chal reha hai'});navigator.mediaSession.playbackState='playing';['play','pause'].forEach(a=>{try{navigator.mediaSession.setActionHandler(a,()=>{keep&&keep.play().catch(()=>{});navigator.mediaSession.playbackState='playing'})}catch(e){}})}}
- else{wlOff();akFg(false);if(keep){keep.pause();keep=null}if('mediaSession' in navigator){navigator.mediaSession.playbackState='none';navigator.mediaSession.metadata=null}}}catch(e){}}
+ else{akNotif(false);wlOff();akFg(false);if(keep){keep.pause();keep=null}if('mediaSession' in navigator){navigator.mediaSession.playbackState='none';navigator.mediaSession.metadata=null}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!P)return;try{actx()}catch(e){}if(!document.hidden)wlOn();try{const t=mic&&mic.getAudioTracks()[0];if(mic&&t&&t.readyState==='ended'){mic=null;micTry=false;setTimeout(()=>{try{mesh()}catch(e){}},300)}}catch(e){}if(keep)keep.play().catch(()=>{});$('raud').querySelectorAll('audio').forEach(a=>{if(a.paused)a.play().catch(()=>{})});if(!document.hidden&&P.disconnected&&!P.destroyed){try{P.reconnect()}catch(e){}}});
 setInterval(()=>{try{if(!P||!R||!R.m[myId])return;if(keep&&keep.paused)keep.play().catch(()=>{});if(P.disconnected&&!P.destroyed)P.reconnect();const t=mic&&mic.getAudioTracks()[0];if(mic&&t&&t.readyState==='ended'){mic=null;micTry=false}if(R.m[myId].seat>=0&&!mic&&!lkRoom&&!micP)mesh();if(R.m[myId].seat>=0)akFg(true,R.name);else if(fgOn)akFg(false)}catch(e){}},5000);
 // minimize bubble + leave button

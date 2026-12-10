@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-10-room-v123-otp-google";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-10-room-v124-real-logout";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -4337,6 +4337,19 @@ window.akReportUser=async function(id,name,where){
  };
  /* Bina Firebase login wali purani session (Guest) band */
  try{if(akAuth){var off=akAuth.onAuthStateChanged(function(u){off();try{if(!u&&localStorage.getItem('ak_sess')&&!sessionStorage.getItem('ak_enf')){sessionStorage.setItem('ak_enf','1');localStorage.removeItem('ak_sess');location.reload()}}catch(e){}})}}catch(e){}
+})();
+</script>
+<script id="ak-logout-js">
+/* Logout: app session de nal Firebase (Google / OTP) ton vi sign out */
+(function(){
+ var b=document.getElementById('logout');if(!b)return;
+ b.onclick=async function(){
+  if(!(await confirm('Logout ਕਰਨਾ ਹੈ?')))return;
+  try{if(akAuth)await akAuth.signOut()}catch(e){}
+  try{LS.removeItem('ak_sess')}catch(e){try{localStorage.removeItem('ak_sess')}catch(x){}}
+  try{sessionStorage.removeItem('ak_enf')}catch(e){}
+  location.reload()
+ }
 })();
 </script>
 </body>

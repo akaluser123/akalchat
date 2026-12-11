@@ -61,6 +61,12 @@
 </script>
 
 <script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+<script>
+/* === APNA PEERJS SERVER === Render te deploy karke eh host badlo (bina https://) */
+window.AK_PEER_HOST='akal-peer.onrender.com';
+try{var _q=new URLSearchParams(location.search).get('peer');if(_q)localStorage.setItem('ak_peerhost',_q.replace(/^https?:\/\//,'').replace(/\/.*$/,''));var _h=localStorage.getItem('ak_peerhost');if(_h)window.AK_PEER_HOST=_h}catch(e){}
+window.AK_PEER=/YOUR-/.test(window.AK_PEER_HOST)?{}:{host:window.AK_PEER_HOST,port:443,path:'/',secure:true,key:'peerjs'};
+</script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if(!window.Peer)document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
@@ -1378,7 +1384,7 @@ const iceCfg=()=>{
   s.push({urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'});
   s.push({urls:['turn:freestun.net:3478','turns:freestun.net:5349'],username:'free',credential:'free'});
  }
- return{iceServers:s,iceCandidatePoolSize:4,sdpSemantics:'unified-plan'};
+ return{iceServers:s,iceCandidatePoolSize:10,bundlePolicy:'max-bundle',rtcpMuxPolicy:'require',sdpSemantics:'unified-plan'};
 };
 // one shared AudioContext, unlocked by the first tap (needed for music + speaking rings)
 let ACX=null;
@@ -1395,7 +1401,7 @@ function startHandlePeer(force){
  if(!force&&hp&&!hp.destroyed&&hp.id==='akh-'+h)return;
  try{if(hp){const o=hp;hp=null;o.destroy()}}catch(e){}
  if(h.length<3||!window.Peer)return;
- const p=hp=new Peer('akh-'+h,{config:iceCfg()});
+ const p=hp=new Peer('akh-'+h,{...(window.AK_PEER||{}),config:iceCfg()});
  p.on('open',()=>{if(hp===p)hpTry=0});
  p.on('connection',c=>{c.on('open',()=>{try{
   if(contacts[c.peer]&&contacts[c.peer].blocked){c.close();return}
@@ -1414,7 +1420,7 @@ window.akFound=r=>{if(!contacts[r.id]){contacts[r.id]={id:r.id,name:r.name||'Fri
 function initPeer(){
  if(!window.Peer)return setSt('PeerJS load ਨਹੀਂ ਹੋਇਆ (internet?)');
  try{if(peer)peer.destroy()}catch(e){}
- setSt('connecting…');const P=peer=new Peer(me.id,{config:iceCfg()});
+ setSt('connecting…');const P=peer=new Peer(me.id,{...(window.AK_PEER||{}),config:iceCfg()});
  P.on('open',()=>{retries=0;setSt('online');startHandlePeer();Object.keys(contacts).forEach(id=>{if(!contacts[id].blocked)getConn(id).catch(()=>{})})});
  P.on('connection',setup);
  P.on('call',c=>{
@@ -1426,9 +1432,9 @@ function initPeer(){
  P.on('error',e=>{
   if(e.type==='peer-unavailable'){if(call&&cinf&&!cinf.t0&&String(e.message).includes(cinf.id)){if(window.akPushRetry&&akPushRetry())return;endCall();alert('ਦੂਜਾ ਬੰਦਾ offline ਹੈ')}return}
   setSt('error: '+e.type);
-  if(retries++<10)setTimeout(()=>{if(peer===P)initPeer()},e.type==='unavailable-id'?3000:5000);
+  if(retries++<10)setTimeout(()=>{if(peer===P)initPeer()},e.type==='unavailable-id'?2000:1500);
  });
- P.on('disconnected',()=>{setSt('reconnecting…');setTimeout(()=>{try{if(peer===P&&!P.destroyed)P.reconnect()}catch(x){}},2000)});
+ P.on('disconnected',()=>{setSt('reconnecting…');setTimeout(()=>{try{if(peer===P&&!P.destroyed)P.reconnect()}catch(x){}},500)});
 }
 
 if(!sess){
@@ -1655,7 +1661,7 @@ function create(){
 }
 function join(rj){
  const c=rj?rj.c:$('rcode').value.trim().toUpperCase();if(!c)return;if(rj){try{P&&P.destroy()}catch(e){}calls={}}if(!window.Peer)return alert('Internet ਚਾਹੀਦਾ ਹੈ');
- if(!rj){window.akJiv=window.akJivNext||'';window.akJivNext=''}host=false;code=c;const gid='akg-'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4),p=P=new Peer(gid,{...(window.AK_PEER||{}),config:iceCfg()});enter();$('rinfo').textContent='Connecting…';{const cc=c,jv=window.akJiv||'';setTimeout(()=>{try{if(rj||P!==p||R||p.open||code!==cc)return;const A=window.__akjr=(window.__akjr||[]).filter(t=>Date.now()-t<45000);if(A.length>=2)return;A.push(Date.now());window.akJivNext=jv;try{p.destroy()}catch(e){}$('rcode').value=cc;join()}catch(e){}},9000)}
+ if(!rj){window.akJiv=window.akJivNext||'';window.akJivNext=''}host=false;code=c;const gid='akg-'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4),p=P=new Peer(gid,{...(window.AK_PEER||{}),config:iceCfg()});enter();$('rinfo').textContent='Connecting…';{const cc=c,jv=window.akJiv||'';setTimeout(()=>{try{if(rj||P!==p||R||p.open||code!==cc)return;const A=window.__akjr=(window.__akjr||[]).filter(t=>Date.now()-t<45000);if(A.length>=2)return;A.push(Date.now());window.akJivNext=jv;try{p.destroy()}catch(e){}$('rcode').value=cc;join()}catch(e){}},5000)}
  p.on('open',id=>{if(P!==p)return;myId=id;const h=hc=p.connect('akroom-'+c,{reliable:true});
   h.on('open',()=>{try{if(P===p)h.send({t:'join',...who(),po:rj?rj.po:undefined,iv:window.akJiv||''})}catch(e){}});let saved=false;
   h.on('data',d=>{if(P!==p||!d)return;if(d.t==='state'){R=d.r;try{const L=rlv(R.xp),N=Math.max(1,Object.keys(R.m||{}).length),hm=R.m['akroom-'+c]||Object.values(R.m||{}).find(v=>v&&v.seat===0)||{},HP=okPic(hm.pic,60000)||'';['ak_joined','ak_rooms'].forEach(k=>{const a=get(k,null);if(Array.isArray(a)&&a.some(r=>r&&r.code===c&&(r.lv!==L||r.on!==N||(HP&&r.pic!==HP))))setLS(k,a.map(r=>r&&r.code===c?{...r,lv:L,on:N,...(HP?{pic:HP}:{})}:r))})}catch(e){}if(rec){rec.done=true;rec=null}if(!saved){saved=true;setLS('ak_joined',[{code:c,name:clean(R.name),iv:window.akJiv||'',visibility:R.pv?'private':'public'},...get('ak_joined',[]).filter(r=>r.code!==c)].slice(0,20))}draw();if(!lkRoom&&!lkStarting)lkStart(c).then(ok=>{if(!ok)mesh()});else if(lkRoom)lkSyncMic();mesh()}else if(d.t==='priv'){fail('Eh private room hai. Sirf admin da bheja invite link hi chalda hai.')}else if(d.t==='locked'){prompt('🔒 Room password').then(x=>{if(x===null)leave();else{try{if(P===p&&h.open)h.send({t:'join',...who(),po:rj?rj.po:undefined,iv:window.akJiv||'',pass:x})}catch(e){}}})}else if(d.t==='log')log(d.x,+d.ts||0);else if(d.t==='clr')$('rlog').replaceChildren();else if(d.t==='chest'){boxOffer(+d.c||0,+d.tr||0,d.L)}else if(d.t==='rcv'){W.recv=(W.recv||0)+(+d.n||0);saveW()}else if(d.t==='sfx')sfx(d.k);else if(d.t==='banned')fail('Tuhanu is room ton block kita gaya hai');else if(d.t==='dup')fail('Tuhadi ID dooji vaar room vich aa gayi hai');else if(d.t==='kick')fail('Host ne tuhanu room ton kadh ditta');else if(d.t==='paid'){hist('Gift ਭੇਜਿਆ · -'+d.n+' coins');W.c-=d.n;W.xp+=d.n;W.sent=(W.sent||0)+d.n;saveW();try{if(P===p&&h.open)h.send({t:'me',...who()})}catch(e){}}else if(d.t==='bye')noHand=true;else if(d.t==='full')fail('Room ਭਰਿਆ ਹੋਇਆ ਹੈ')});
@@ -1671,7 +1677,7 @@ function autoHost(p0,c){(async()=>{
  if(meta.hp)return fail('Eh room password wala hai — admin online hon te hi khulega');
  if(meta.pv){const h=window.akJiv?await akSha(window.akJiv):'';if(P!==p0)return;if(!h||!meta.ivh||h!==meta.ivh)return fail('Eh private room hai. Sirf admin da bheja invite link hi chalda hai.')}
  host=true;pw='';hc=null;calls={};
- const np=P=new Peer('akroom-'+c,{...(window.AK_PEER||{}),config:iceCfg()});setTimeout(()=>{if(P===np&&!R)fail('Room start nahi hoya (PeerJS connect nahi hoya) [peer-timeout]')},15000);
+ const np=P=new Peer('akroom-'+c,{...(window.AK_PEER||{}),config:iceCfg()});setTimeout(()=>{if(P===np&&!R)fail('Room start nahi hoya (PeerJS connect nahi hoya) [peer-timeout]')},8000);
  try{p0.destroy()}catch(e){}
  np.on('open',id=>{if(P!==np)return;myId=id;
   const mineR=!!meta.own&&meta.own===me.id;
@@ -4552,5 +4558,10 @@ window.AK_GCLIENT=''; /* Firebase > Authentication > Google > Web SDK configurat
  };
 })();
 </script>
-</body>
+<script>
+(function(){function kick(){try{if(typeof peer!=='undefined'&&peer&&(peer.disconnected||peer.destroyed)){retries=0;initPeer()}}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)kick()});
+window.addEventListener('online',kick);window.addEventListener('pageshow',kick);
+setInterval(function(){try{if(typeof peer!=='undefined'&&peer&&peer.disconnected&&!peer.destroyed)peer.reconnect()}catch(e){}},3000)})();
+</script></body>
 </html>

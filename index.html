@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-11-room-v138-giftkeep";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-11-room-v139-iosfix";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -516,7 +516,7 @@ window.akGTxt=function(g){return g==='m'?' ♂':g==='f'?' ♀':''};
 const CFG={GOOGLE_CLIENT_ID:'',EMAILJS_SERVICE:'',EMAILJS_TEMPLATE:'',EMAILJS_KEY:'',CONTACT:''};
 const FIREBASE_CONFIG={apiKey:'AIzaSyBaFiPvbrQ0VvJv4Os9vpuQQOJ3dGnWg7A',authDomain:'akalchat.firebaseapp.com',projectId:'akalchat',storageBucket:'akalchat.firebasestorage.app',messagingSenderId:'865182252758',appId:'1:865182252758:web:db9412bc5ebafdb3915377',measurementId:'G-HSCJLZCYMT'};
 let akFirebase=null,akAuth=null,akDb=null,akUser=null,akRoomsUnsub=null;
-try{if(window.firebase&&firebase.apps){if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);akFirebase=firebase;akAuth=firebase.auth();akDb=firebase.firestore();akAuth.onAuthStateChanged(u=>{akUser=u||null;try{if(on('feed')&&ffilter==='world')setTimeout(()=>rWorld(),50)}catch(e){}if(u)setTimeout(akCleanPrivate,2500);document.documentElement.dataset.firebaseAuth=u?'on':'off';});}}catch(e){console.error('Firebase init:',e);}
+try{if(window.firebase&&firebase.apps){if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);akFirebase=firebase;akAuth=firebase.auth();akDb=firebase.firestore();try{akDb.settings({experimentalAutoDetectLongPolling:true})}catch(e){}akAuth.onAuthStateChanged(u=>{akUser=u||null;try{if(on('feed')&&ffilter==='world')setTimeout(()=>rWorld(),50)}catch(e){}if(u)setTimeout(akCleanPrivate,2500);document.documentElement.dataset.firebaseAuth=u?'on':'off';});}}catch(e){console.error('Firebase init:',e);}
 const akCloudReady=()=>!!(akAuth&&akDb&&akUser);
 async function akSaveProfile(){if(!akCloudReady())return;try{await akDb.collection('users').doc(akUser.uid).set({uid:akUser.uid,email:akUser.email||'',name:$('lname')?.value?.trim()||akUser.displayName||((akUser.email||'').split('@')[0]),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}catch(e){console.warn('Profile sync:',e)}}
 async function akPublishRoom(room){if(!akCloudReady()||!room||!room.code)return;const visibility=(room.visibility||(room.pass?'private':'public'));if(visibility!=='public')return;try{await akDb.collection('publicRooms').doc(String(room.code)).set({code:String(room.code),name:String(room.name||'Room').slice(0,50),ownerUid:akUser.uid,visibility:'public',updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}catch(e){console.warn('Room publish:',e);toast('Cloud room save ਨਹੀਂ ਹੋਇਆ — Firestore Rules check ਕਰੋ')}}
@@ -1635,7 +1635,7 @@ const oldChat=()=>get('ak_rlog_'+code,[]).filter(o=>Date.now()-o.ts<DAY3);
 const keepChat=x=>setLS('ak_rlog_'+code,[...oldChat(),{x,ts:Date.now()}].slice(-200));
 const admL=()=>get('ak_radm_'+code,[]);
 setInterval(()=>{$('rlog').querySelectorAll('[data-ts]').forEach(e=>{if(Date.now()-e.dataset.ts>=DAY3)e.remove()});if(host&&R)setLS('ak_rlog_'+code,oldChat())},60000);
-const clean=v=>Array.from(String(v||'').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,'')).slice(0,30).join('');
+const clean=v=>Array.from(String(v||'').replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g,m=>m.length===2?m:'')).slice(0,30).join('');
 let seatMem={},seatJ='';function seatSave(){if(!R||!code)return;const now=Date.now();Object.values(R.m).forEach(v=>{if(!v.cid)return;if(v.seat>1)seatMem[v.cid]=[v.seat,now];else delete seatMem[v.cid]});Object.keys(seatMem).forEach(k=>{if(now-seatMem[k][1]>864e5)delete seatMem[k]});const j=JSON.stringify(seatMem);if(j!==seatJ){seatJ=j;setLS('ak_rseat_'+code,seatMem)}}
 const rkey=()=>{let k=get('ak_rkey',null);if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);setLS('ak_rkey',k)}return k};
 const who=()=>({k:rkey(),cid:me.id,name:clean(me.name)||'User',g:akGender(),xp:W.xp,h:clean(me.handle),s:W.sent||0,r:W.recv||0,pic:me.rt||'',cov:(S.priv?'':(me.rc||'')),fr:vf(frOk(W.fe)),bb:vf(W.be),cv:vc(W.ce),fx:efx(W.ef)});
@@ -1665,20 +1665,20 @@ function join(rj){
 function autoHost(p0,c){(async()=>{
  if(P!==p0)return;
  try{$('rinfo').textContent='Room offline si — chalu kita ja reha hai…'}catch(e){}
- let meta=null,ec='';try{if(await akWaitCloud(6000)){const d=await akDb.collection('roomMeta').doc(String(c)).get();if(d.exists)meta=d.data();else ec='no-meta'}else ec='no-login'}catch(e){ec=(e&&e.code)||'err';console.warn('roomMeta read:',e)}
+ let meta=null,ec='';try{if(await akWaitCloud(6000)){const d=await Promise.race([akDb.collection('roomMeta').doc(String(c)).get(),new Promise((_,r2)=>setTimeout(()=>r2({code:'timeout'}),9000))]);if(d.exists)meta=d.data();else ec='no-meta'}else ec='no-login'}catch(e){ec=(e&&e.code)||'err';console.warn('roomMeta read:',e)}
   if(P!==p0)return;
   if(!meta)return fail('Room ਨਹੀਂ ਮਿਲਿਆ (host online ਹੋਣਾ ਚਾਹੀਦਾ) ['+ec+']');
  if(meta.hp)return fail('Eh room password wala hai — admin online hon te hi khulega');
  if(meta.pv){const h=window.akJiv?await akSha(window.akJiv):'';if(P!==p0)return;if(!h||!meta.ivh||h!==meta.ivh)return fail('Eh private room hai. Sirf admin da bheja invite link hi chalda hai.')}
  host=true;pw='';hc=null;calls={};
- const np=P=new Peer('akroom-'+c,{config:iceCfg()});
+ const np=P=new Peer('akroom-'+c,{config:iceCfg()});setTimeout(()=>{if(P===np&&!R)fail('Room start nahi hoya (PeerJS connect nahi hoya) [peer-timeout]')},15000);
  try{p0.destroy()}catch(e){}
  np.on('open',id=>{if(P!==np)return;myId=id;
   const mineR=!!meta.own&&meta.own===me.id;
   try{seatMem=get('ak_rseat_'+c,{});seatJ=''}catch(e){seatMem={}}
   R={name:clean(meta.name)||'Room',pv:meta.pv?1:0,iv:meta.pv?(window.akJiv||''):'',xp:+meta.xp||0,th:meta.th||0,cb:+meta.cb||0,cc:+meta.cc||0,tag:String(meta.tag||''),ban:Array.isArray(meta.ban)?meta.ban:[],own:String(meta.own||''),coc:get('ak_rco_'+c,''),sup:get('ak_rsup_'+c,{}),gl:get('ak_rgl_'+c,{d:{},m:{}}),co:'',ad:[],lk:[],mu:{},m:{[id]:{...who(),seat:mineR?0:-1,got:0,conn:null}}};
   if(!mineR)setLS('ak_joined',[{code:c,name:clean(R.name),iv:window.akJiv||'',visibility:R.pv?'private':'public'},...get('ak_joined',[]).filter(r=>r.code!==c)].slice(0,20));
-  oldChat().forEach(o=>log(o.x,o.ts));push();
+  try{oldChat().forEach(o=>log(o.x,o.ts));push()}catch(e){console.error(e);alert('Room draw error: '+(e&&e.message||e))}
   setTimeout(()=>{const o=P===np&&R&&R.m[id];if(o)say('👋 '+o.name+' entered the room'+(o.fx?'\u200B'+o.fx:''))},800);
   toast('Room offline si — tusi hun room de host ho 👑');
   lkStart(c).then(ok=>{if(!ok)mesh()})});

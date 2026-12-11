@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-11-room-v139-iosfix";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-11-room-v140-metawarn";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -1505,12 +1505,12 @@ const editR=(c,o)=>{setLS('ak_rooms',mineL().map(r=>r.code===c?{...r,...o}:r));i
    te pehla banda auto-host ban janda hai te baaki us nal judde han. Owner wapas aave tan owner ban janda hai. */
 const akSha=async s=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(s)));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40)}catch(e){return ''}};
 const akWaitCloud=async ms=>{const t=Date.now();while(!akCloudReady()&&Date.now()-t<ms)await new Promise(r=>setTimeout(r,250));return akCloudReady()};
-const akMetaT={};
+const akMetaT={};let akMetaW=0;const akMetaWarn=m=>{if(Date.now()-akMetaW<60000)return;akMetaW=Date.now();try{toast('⚠ Room link cloud: '+m)}catch(e){}};
 function akSaveMeta(c){if(!c)return;clearTimeout(akMetaT[c]);akMetaT[c]=setTimeout(async()=>{try{
  const r=mineL().find(x=>x&&x.code===c);if(!r||!(await akWaitCloud(10000)))return;
  const pv=(r.visibility||(r.pass?'private':'public'))==='private';
  await akDb.collection('roomMeta').doc(String(c)).set({code:String(c),name:String(r.name||'Room').slice(0,50),own:String(me.id||''),ownerUid:akUser.uid,pv:pv?1:0,ivh:(pv&&r.iv)?await akSha(r.iv):'',hp:r.pass?1:0,xp:+r.xp||0,th:r.th||0,cb:+r.cb||0,cc:+r.cc||0,tag:String(r.tag||'').slice(0,60),ban:(Array.isArray(r.ban)?r.ban:[]).slice(0,100).map(String),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
-}catch(e){console.warn('roomMeta save:',e)}},1500)}
+}catch(e){console.warn('roomMeta save:',e);akMetaWarn('save fail ['+((e&&e.code)||'err')+']')}},1500)}
 setTimeout(()=>{try{mineL().forEach(r=>r&&akSaveMeta(r.code))}catch(e){}},3000);
 let pw='';
 /* STEP 1: 7-day check-in streak (miss a day = back to day 1) */
@@ -1667,7 +1667,7 @@ function autoHost(p0,c){(async()=>{
  try{$('rinfo').textContent='Room offline si — chalu kita ja reha hai…'}catch(e){}
  let meta=null,ec='';try{if(await akWaitCloud(6000)){const d=await Promise.race([akDb.collection('roomMeta').doc(String(c)).get(),new Promise((_,r2)=>setTimeout(()=>r2({code:'timeout'}),9000))]);if(d.exists)meta=d.data();else ec='no-meta'}else ec='no-login'}catch(e){ec=(e&&e.code)||'err';console.warn('roomMeta read:',e)}
   if(P!==p0)return;
-  if(!meta)return fail('Room ਨਹੀਂ ਮਿਲਿਆ (host online ਹੋਣਾ ਚਾਹੀਦਾ) ['+ec+']');
+  if(!meta)return fail(ec==='no-meta'?'Is room di cloud info nahi mili. Room de owner nu app khol ke ik vaar online aauna paega, fer link chalega. [no-meta]':'Room ਨਹੀਂ ਮਿਲਿਆ (host online ਹੋਣਾ ਚਾਹੀਦਾ) ['+ec+']');
  if(meta.hp)return fail('Eh room password wala hai — admin online hon te hi khulega');
  if(meta.pv){const h=window.akJiv?await akSha(window.akJiv):'';if(P!==p0)return;if(!h||!meta.ivh||h!==meta.ivh)return fail('Eh private room hai. Sirf admin da bheja invite link hi chalda hai.')}
  host=true;pw='';hc=null;calls={};

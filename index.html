@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-11-room-v137-roomdiag";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-11-room-v138-giftkeep";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -1729,7 +1729,7 @@ function akGl(name,n){try{const g=R.gl=R.gl||{d:{},m:{}};g.d=g.d||{};g.m=g.m||{}
 function gift(from,to,g,bal){const a=R.m[from],b=R.m[to],G=GIFTS[g];if(!a||!b||!G||from===to||!(bal>=G[1]))return;
  b.got+=G[1];R.xp+=G[1];editR(code,{xp:R.xp});R.sup=R.sup||{};const sk=b.cid||to,sp=R.sup[sk]=R.sup[sk]||{};sp[a.name]=(sp[a.name]||0)+G[1];setLS('ak_rsup_'+code,R.sup);akGl(a.name,G[1]);setLS('ak_rgl_'+code,R.gl);if(b.conn&&b.conn.open)b.conn.send({t:'rcv',n:G[1]});else{W.recv=(W.recv||0)+G[1];saveW()}chestAdd(G[1]);
  if(a.conn)a.conn.send({t:'paid',n:G[1]});else{hist(G[0]+' '+b.name+' ਨੂੰ · -'+G[1]+' coins');W.c-=G[1];W.xp+=G[1];W.sent=(W.sent||0)+G[1];saveW();a.xp=W.xp}
- const ck=from+'|'+to+'|'+g,lg=(window.__lg=window.__lg||{}),cb=lg[ck]&&Date.now()-lg[ck].t<8000?lg[ck].n+1:1;lg[ck]={n:cb,t:Date.now()};say({u:a.name,c:a.cid||'',l:lv(a.conn?a.xp+G[1]:a.xp),g:G[0],gn:G[3]||G[0],src:G[2]||'',to:b.name,n:cb})}
+ const ck=from+'|'+to+'|'+g,lg=(window.__lg=window.__lg||{}),cb=lg[ck]&&Date.now()-lg[ck].t<8000?lg[ck].n+1:1;lg[ck]={n:cb,t:Date.now()};const go={u:a.name,c:a.cid||'',l:lv(a.conn?a.xp+G[1]:a.xp),g:G[0],gn:G[3]||G[0],src:G[2]||'',to:b.name,n:cb};try{keepChat({u:go.u,c:go.c,l:go.l,g:go.g,gn:go.gn,to:go.to,n:go.n})}catch(e){}say(go)}
 function say(x){log(x);Object.values(R.m).forEach(m=>{if(m.conn&&m.conn.open)m.conn.send({t:'log',x})})}
 function view(){return{sn:host?Object.values(seenAll()).slice(-100).map(o=>({name:o.name,cid:o.cid,h:o.h,xp:o.xp})):(R.sn||[]),name:R.name,pv:R.pv||0,iv:R.iv||'',sp:host?akSupPics():(R.sp||{}),xp:R.xp,th:R.th||0,cb:R.cb||0,cc:R.cc||0,tag:R.tag||'',sup:R.sup||{},gl:R.gl||{},rq:R.rq||{},ev:R.ev||'',bt:R.bt?{end:R.bt.end}:null,co:R.co||'',coc:R.coc||'',own:R.own||'',ad:R.ad||[],adc:host?get('ak_radc_'+code,[]):(R.adc||[]),lk:R.lk||[],mu:R.mu||{},ban:R.ban||[],m:Object.fromEntries(Object.entries(R.m).map(([k,v])=>[k,{name:v.name,xp:v.xp,seat:v.seat,got:v.got,h:v.h,s:v.s,r:v.r,pic:v.pic||'',cov:v.cov||'',fr:v.fr||0,bb:v.bb||0,cv:v.cv||0,cid:v.cid||''}]))}}
 const isOwn=()=>!!R&&(R.own?R.own===me.id:host);
@@ -2258,7 +2258,7 @@ function takeHost(r,old,oldId,retry){
   nm[id]={...who(),seat:(old.own&&old.own!==me.id)?(m0.seat>0?m0.seat:-1):0,got:m0.got||0,conn:null};
   R={name:old.name,pv:old.pv||0,iv:old.iv||'',xp:old.xp,th:old.th||0,cb:old.cb||0,cc:old.cc||0,tag:old.tag||'',ban:old.ban||[],sup:old.sup||{},ev:old.ev||'',own:old.own||'',coc:old.coc||'',co:old.co===oldId?((old.own&&old.own!==me.id)?id:''):(old.co||''),ad:(old.ad||[]).filter(k=>k!==oldId&&k!==hostOld),lk:old.lk||[],mu:old.mu||{},m:nm};
   recWin=Date.now()+50000;
-  try{setLS('ak_rlog_'+c,[...$('rlog').children].slice(-200).map(e=>({x:e._x||e.textContent,ts:+e.dataset.ts||Date.now()})))}catch(e){}
+  try{setLS('ak_rlog_'+c,[...$('rlog').children].slice(-200).map(e=>({x:(e._x&&e._x.g?{...e._x,src:undefined}:(e._x||e.textContent)),ts:+e.dataset.ts||Date.now()})))}catch(e){}
   say('👑 '+(me.name||'User')+' is now the host');toast('Tusi hun room de host ho 👑');push();
   setTimeout(()=>{if(P!==p||!R)return;let ch=false;Object.keys(R.m).forEach(k=>{const x=R.m[k];if(k!==myId&&!(x.conn&&x.conn.open)){delete R.m[k];if(R.co===k)R.co='';ch=true}});R.ad=(R.ad||[]).filter(k=>R.m[k]);if(ch)push()},50000)});
  hostConn(p);wireCalls(p);keepOn(p);

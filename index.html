@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-10-room-v133-linkroom";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-11-room-v134-autherr";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -565,7 +565,8 @@ applyTheme();try{matchMedia('(prefers-color-scheme: dark)').addEventListener('ch
 
 let sess=J('ak_sess',null);if(sess&&Date.now()-sess.t>2592e6){LS.removeItem('ak_sess');sess=null}
 let me=J('ak_me',null);
-if(sess&&(!me||me.email!==sess.email)){me={name:sess.name,email:sess.email,id:newId(),bio:'',pic:''};setLS('ak_me',me)}
+if(sess&&(!me||me.email!==sess.email)){me={name:sess.name,email:sess.email,id:sess.pid||newId(),bio:'',pic:''};setLS('ak_me',me)}
+if(sess&&sess.pid&&me&&me.id!==sess.pid){me.id=sess.pid;setLS('ak_me',me)}
 if(!me)me={name:'',id:'',bio:'',pic:'',email:''};
 let contacts=J('ak_contacts',{}),chats={},conns={},cur=null,peer=null,call=null,lstream=null,incoming=null,cinf=null,otp=null,st='connecting…',retries=0;
 const sv=()=>setLS('ak_contacts',contacts);
@@ -1265,10 +1266,10 @@ $('racc').onclick=()=>{setLS('ak_rules','1');$('rules').classList.remove('on')};
 $('rview').onclick=showRules;
 if(LS.getItem('ak_rules')!=='1')showRules();
 
-async function doLogin(email,name){
+async function doLogin(email,name,pid){
  const o=LS.getItem('ak_owner');
  if(o&&o!==email){if(!await confirm('ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਪਹਿਲਾਂ ਹੋਰ account ਸੀ। ਉਸਦੀਆਂ chats ਮਿਟ ਜਾਣਗੀਆਂ। ਅੱਗੇ ਵਧੋ?'))return;await wipe()}
- setLS('ak_owner',email);setLS('ak_sess',{email,name,t:Date.now()});setTimeout(()=>location.reload(),300);
+ setLS('ak_owner',email);setLS('ak_sess',{email,name,pid:pid||'',t:Date.now()});setTimeout(()=>location.reload(),300);
 }
 function initGoogle(){
  google.accounts.id.initialize({client_id:CFG.GOOGLE_CLIENT_ID,callback:r=>{
@@ -4372,18 +4373,24 @@ window.akReportUser=async function(id,name,where){
 </script>
 <script id="ak-auth-js">
 /* Login sirf Google jaan Mobile OTP nal. Email/password te Guest lukke han. */
+window.AK_PHONE_LOCK=true; /* true = Mobile OTP locked (🔒). Kholan layi false kar do */
 window.AK_GCLIENT=''; /* Firebase > Authentication > Google > Web SDK configuration > Web client ID eithe paao (jive 123-abc.apps.googleusercontent.com) */
 (function(){
  var $=function(i){return document.getElementById(i)};
  if(!$('akgoogle'))return;
  var conf=null,ver=null;
  function say(t){try{msg(t)}catch(e){var m=$('lmsg');if(m)m.textContent=t}}
- function errTxt(e){var c=e&&e.code;return c==='auth/invalid-phone-number'?'Mobile number sahi nahi':c==='auth/too-many-requests'?'Bahut vaar koshish kiti, thodi der baad karo':c==='auth/invalid-verification-code'?'OTP galat hai':c==='auth/code-expired'?'OTP di meyaad khatam, dobara bhejo':c==='auth/operation-not-allowed'?'Eh login Firebase ch chalu nahi kita':c==='auth/unauthorized-domain'?'Domain "'+(location.hostname||location.protocol)+'" Firebase ch authorized nahi. Authorized domains ch eh naam paao.':c==='auth/popup-closed-by-user'?'Login band kar ditta':c==='auth/network-request-failed'?'Internet check karo':(e&&e.message)||'Login fail'}
+ function errTxt(e){var c=e&&e.code;return c==='auth/invalid-phone-number'?'Mobile number sahi nahi':c==='auth/too-many-requests'?'Bahut vaar koshish kiti, thodi der baad karo':c==='auth/invalid-verification-code'?'OTP galat hai':c==='auth/code-expired'?'OTP di meyaad khatam, dobara bhejo':c==='auth/operation-not-allowed'?'Eh login Firebase ch chalu nahi kita':c==='auth/unauthorized-domain'?'Domain "'+(location.hostname||location.protocol)+'" Firebase ch authorized nahi. Authorized domains ch eh naam paao.':c==='auth/popup-closed-by-user'?'Login band kar ditta':c==='auth/network-request-failed'?'Internet check karo':c==='auth/billing-not-enabled'?'SMS OTP abhi chalu nahi. Firebase project nu Blaze plan te karo, jaan Firebase ch test number vartao.':c==='auth/missing-project-id'?'Firebase setting adhoori hai (projectId nahi mili). App dobara update karo.':c==='auth/invalid-app-credential'||c==='auth/captcha-check-failed'?'Verification fail hoyi. Page refresh karke dobara koshish karo.':c==='auth/quota-exceeded'?'SMS di rozana limit khatam ho gayi, kal koshish karo.':c==='auth/web-storage-unsupported'?'Browser storage band hai. Private mode band karo ya doosra browser vartao.':(e&&e.message)||'Login fail'}
  async function finish(u,idn,fb){
   var nm=(($('lname').value||'').trim())||u.displayName||fb;
   try{await u.updateProfile({displayName:nm})}catch(e){}
-  try{await akDb.collection('users').doc(u.uid).set({uid:u.uid,email:u.email||'',phone:u.phoneNumber||'',name:nm,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}catch(e){}
-  doLogin(idn,nm)
+  /* Account ID: Gmail / number naal jehi ID ban gayi, oh hi hamesha milegi */
+  var pid='';
+  try{var ds=await akDb.collection('users').doc(u.uid).get();if(ds.exists&&ds.data().pid)pid=ds.data().pid}catch(e){}
+  if(!pid){try{var lm=JSON.parse(localStorage.getItem('ak_me')||'null');if(lm&&lm.email===idn&&lm.id)pid=lm.id}catch(e){}}
+  if(!pid){try{pid=newId()}catch(e){pid=''}}
+  try{var up={uid:u.uid,email:u.email||'',phone:u.phoneNumber||'',name:nm,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};if(pid)up.pid=pid;await akDb.collection('users').doc(u.uid).set(up,{merge:true})}catch(e){}
+  doLogin(idn,nm,pid)
  }
  $('akgoogle').onclick=async function(){
   if(!akAuth)return say('Firebase load nahi hoya. Internet check karo.');
@@ -4429,6 +4436,7 @@ window.AK_GCLIENT=''; /* Firebase > Authentication > Google > Web SDK configurat
  }
  gis();
  $('aksend').onclick=async function(){
+  if(window.AK_PHONE_LOCK)return say('Mobile OTP abhi lock hai 🔒. Google naal login karo.');
   var n=num();if(!n)return say('Sahi mobile number paao (desh chuno, number bina code de likho)');
   if(!akAuth)return say('Firebase load nahi hoya. Internet check karo.');
   var b=$('aksend');
@@ -4444,11 +4452,17 @@ window.AK_GCLIENT=''; /* Firebase > Authentication > Google > Web SDK configurat
   b.disabled=false
  };
  $('akverify').onclick=async function(){
+  if(window.AK_PHONE_LOCK)return;
   var c=($('akotpin').value||'').trim();
   if(!/^\d{6}$/.test(c))return say('6 ankan da OTP paao');
   if(!conf)return say('Pehla OTP mangvao');
   try{var r=await conf.confirm(c),u=r.user;await finish(u,u.phoneNumber,'User'+String(u.phoneNumber).slice(-4))}catch(e){say(errTxt(e))}
  };
+ /* Mobile OTP lock: dikhda rahe, par vartia na jaa sakke */
+ (function(){if(!window.AK_PHONE_LOCK)return;
+  ['akcc','akph','aksend'].forEach(function(i){var e=$(i);if(e){e.disabled=true;e.style.opacity='.55'}});
+  var b=$('aksend');if(b)b.textContent='🔒 Mobile OTP jaldi aa raha hai'
+ })();
  /* Bina Firebase login wali purani session (Guest) band */
  try{if(akAuth){var off=akAuth.onAuthStateChanged(function(u){off();try{if(!u&&localStorage.getItem('ak_sess')&&!sessionStorage.getItem('ak_enf')){sessionStorage.setItem('ak_enf','1');localStorage.removeItem('ak_sess');location.reload()}}catch(e){}})}}catch(e){}
 })();
@@ -4464,6 +4478,28 @@ window.AK_GCLIENT=''; /* Firebase > Authentication > Google > Web SDK configurat
   try{sessionStorage.removeItem('ak_enf')}catch(e){}
   location.reload()
  }
+})();
+</script>
+<script id="ak-pid-sync">
+/* Pehle ton login users: ID Firebase ch save karo; je pehla ton save hai ta oh hi vartao */
+(function(){
+ var done=0;
+ async function sync(){
+  if(done)return;
+  try{
+   if(typeof akCloudReady!=='function'||!akCloudReady()||!me||!me.id||!me.email)return;
+   done=1;
+   var ref=akDb.collection('users').doc(akUser.uid),ds=await ref.get(),pid=ds.exists?ds.data().pid:'';
+   if(!pid){await ref.set({uid:akUser.uid,pid:me.id},{merge:true});return}
+   if(pid!==me.id&&!sessionStorage.getItem('ak_pidfix')){
+    sessionStorage.setItem('ak_pidfix','1');
+    me.id=pid;setLS('ak_me',me);
+    try{var q=J('ak_sess',null);if(q){q.pid=pid;setLS('ak_sess',q)}}catch(x){}
+    location.reload()
+   }
+  }catch(err){done=0}
+ }
+ setTimeout(sync,3500);setInterval(sync,20000)
 })();
 </script>
 </body>

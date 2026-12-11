@@ -440,6 +440,7 @@ window.akGTxt=function(g){return g==='m'?' ♂':g==='f'?' ♀':''};
   <div class="card">
    <button class="btn" id="clrchats">Clear all chats</button><button class="btn" id="clrst">Delete my stories</button><button class="btn red" id="reset">Reset app on this phone</button><button class="btn red" id="akdelacc" style="margin-top:8px">🗑 Delete my account</button>
   </div>
+  <div style="margin:16px 12px 0"><button class="btn" id="akrestore">🔑 Purani ID wapas paao</button></div>
   <div style="margin:16px 12px"><button class="btn red" id="logout">Log out</button></div>
  </div>
 </section>
@@ -4386,6 +4387,7 @@ window.AK_GCLIENT=''; /* Firebase > Authentication > Google > Web SDK configurat
   try{await u.updateProfile({displayName:nm})}catch(e){}
   /* Account ID: Gmail / number naal jehi ID ban gayi, oh hi hamesha milegi */
   var pid='';
+  /* 1) Firebase ch is Gmail/number di ID hai? oh hi sab ton pakki. 2) nahin ta is phone di purani. 3) nahin ta nawi */
   try{var ds=await akDb.collection('users').doc(u.uid).get();if(ds.exists&&ds.data().pid)pid=ds.data().pid}catch(e){}
   if(!pid){try{var lm=JSON.parse(localStorage.getItem('ak_me')||'null');if(lm&&lm.email===idn&&lm.id)pid=lm.id}catch(e){}}
   if(!pid){try{pid=newId()}catch(e){pid=''}}
@@ -4490,16 +4492,30 @@ window.AK_GCLIENT=''; /* Firebase > Authentication > Google > Web SDK configurat
    if(typeof akCloudReady!=='function'||!akCloudReady()||!me||!me.id||!me.email)return;
    done=1;
    var ref=akDb.collection('users').doc(akUser.uid),ds=await ref.get(),pid=ds.exists?ds.data().pid:'';
-   if(!pid){await ref.set({uid:akUser.uid,pid:me.id},{merge:true});return}
-   if(pid!==me.id&&!sessionStorage.getItem('ak_pidfix')){
-    sessionStorage.setItem('ak_pidfix','1');
-    me.id=pid;setLS('ak_me',me);
-    try{var q=J('ak_sess',null);if(q){q.pid=pid;setLS('ak_sess',q)}}catch(x){}
-    location.reload()
-   }
+   if(!pid){await ref.set({uid:akUser.uid,pid:me.id},{merge:true})}
   }catch(err){done=0}
  }
- setTimeout(sync,3500);setInterval(sync,20000)
+ setTimeout(sync,3500);setInterval(sync,20000);
+ /* Purani ID wapas: pehla Firebase ch labho (posts / rooms), nahin ta dost de contact ton ID likho */
+ var rb=document.getElementById('akrestore');
+ if(rb)rb.onclick=async function(){
+  if(typeof akCloudReady!=='function'||!akCloudReady())return toast('Pehla login karo');
+  var c={};
+  try{var q=await akDb.collection('publicPosts').where('uid','==',akUser.uid).limit(5).get();q.forEach(function(d){var o=d.data().owner;if(o)c[o]=1})}catch(e){}
+  try{var q2=await akDb.collection('roomMeta').where('ownerUid','==',akUser.uid).limit(5).get();q2.forEach(function(d){var o=d.data().own;if(o)c[o]=1})}catch(e){}
+  var list=Object.keys(c).filter(function(x){return x!==me.id});
+  var v=await prompt(list.length?('Eh purani ID labhi. Theek hove ta OK dabao, nahin ta badal do:'):'Purani ID likho (jive akal-abc234). Dost de contact ch dikhdi hai.',list[0]||'');
+  if(!v)return;v=String(v).trim().toLowerCase();
+  if(!/^akal-[abcdefghjkmnpqrstuvwxyz23456789]{6}$/.test(v))return toast('ID sahi nahi (jive akal-abc234)');
+  if(v===me.id)return toast('Eh ID pehla ton hi hai');
+  if(!(await confirm('Hun di ID '+me.id+' band ho jaayegi te '+v+' vartiyegi. Ok?')))return;
+  try{
+   me.id=v;setLS('ak_me',me);
+   try{var ss=J('ak_sess',null);if(ss){ss.pid=v;setLS('ak_sess',ss)}}catch(x){}
+   await akDb.collection('users').doc(akUser.uid).set({pid:v},{merge:true});
+   toast('✓ ID wapas aa gayi');setTimeout(function(){location.reload()},600)
+  }catch(e){toast('Nahi hoya: '+(e&&e.message||e))}
+ };
 })();
 </script>
 </body>

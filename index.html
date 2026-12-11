@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-11-room-v136-cornersicon";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-11-room-v137-roomdiag";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -1656,10 +1656,9 @@ function join(rj){
 function autoHost(p0,c){(async()=>{
  if(P!==p0)return;
  try{$('rinfo').textContent='Room offline si — chalu kita ja reha hai…'}catch(e){}
- let meta=null;
- try{if(await akWaitCloud(6000)){const d=await akDb.collection('roomMeta').doc(String(c)).get();if(d.exists)meta=d.data()}}catch(e){console.warn('roomMeta read:',e)}
- if(P!==p0)return;
- if(!meta)return fail('Room ਨਹੀਂ ਮਿਲਿਆ (host online ਹੋਣਾ ਚਾਹੀਦਾ)');
+ let meta=null,ec='';try{if(await akWaitCloud(6000)){const d=await akDb.collection('roomMeta').doc(String(c)).get();if(d.exists)meta=d.data();else ec='no-meta'}else ec='no-login'}catch(e){ec=(e&&e.code)||'err';console.warn('roomMeta read:',e)}
+  if(P!==p0)return;
+  if(!meta)return fail('Room ਨਹੀਂ ਮਿਲਿਆ (host online ਹੋਣਾ ਚਾਹੀਦਾ) ['+ec+']');
  if(meta.hp)return fail('Eh room password wala hai — admin online hon te hi khulega');
  if(meta.pv){const h=window.akJiv?await akSha(window.akJiv):'';if(P!==p0)return;if(!h||!meta.ivh||h!==meta.ivh)return fail('Eh private room hai. Sirf admin da bheja invite link hi chalda hai.')}
  host=true;pw='';hc=null;calls={};

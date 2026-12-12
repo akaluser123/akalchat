@@ -1,4 +1,3 @@
-
 {
   "firestore": {
     "rules": "firestore.rules"
@@ -8,20 +7,5 @@
       "source": "functions",
       "codebase": "default"
     }
-  ],
-  "hosting": {
-    "public": ".",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**",
-      ".github/**",
-      ".git/**",
-      "server/**",
-      "functions/**",
-      "*.zip",
-      "*.rules",
-      "firebase-rules.txt"
-    ]
-  }
+  ]
 }

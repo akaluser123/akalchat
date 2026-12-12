@@ -66,6 +66,25 @@
 window.AK_PEER_HOST='akal-peer.onrender.com';
 try{var _q=new URLSearchParams(location.search).get('peer');if(_q)localStorage.setItem('ak_peerhost',_q.replace(/^https?:\/\//,'').replace(/\/.*$/,''));var _h=localStorage.getItem('ak_peerhost');if(_h)window.AK_PEER_HOST=_h}catch(e){}
 window.AK_PEER=/YOUR-/.test(window.AK_PEER_HOST)?{}:{host:window.AK_PEER_HOST,port:443,path:'/',secure:true,key:'peerjs'};
+
+/* === TURN (Metered.ca) — mobile data te dovein phone connect hon layi zaroori === */
+window.AK_METERED={app:'YOUR-APP',key:'YOUR-KEY'};
+try{var _m=new URLSearchParams(location.search).get('metered');if(_m){localStorage.setItem('ak_metered',_m)}var _ms=localStorage.getItem('ak_metered');if(_ms&&_ms.indexOf(':')>0){window.AK_METERED={app:_ms.split(':')[0],key:_ms.split(':')[1]}}}catch(e){}
+window.akIceArrs=[];window.akTurn=null;
+(function(){var M=window.AK_METERED;if(!M||/YOUR-/.test(M.app+M.key))return;
+ function apply(list){window.akTurn=list;window.akIceArrs.forEach(function(a){list.forEach(function(x){if(a.indexOf(x)<0)a.push(x)})})}
+ try{var c=JSON.parse(localStorage.getItem('ak_turn_cache')||'null');if(c&&Date.now()-c.t<6*3600e3&&Array.isArray(c.l))window.akTurn=c.l}catch(e){}
+ function load(){fetch('https://'+M.app+'.metered.live/api/v1/turn/credentials?apiKey='+M.key).then(function(r){return r.json()}).then(function(l){if(Array.isArray(l)&&l.length){apply(l);try{localStorage.setItem('ak_turn_cache',JSON.stringify({t:Date.now(),l:l}))}catch(e){}}}).catch(function(){})}
+ load();setInterval(load,3*3600e3)})();
+/* === Cloudflare TURN (free 1000GB/mahina) — Worker ton short-lived keys === */
+window.AK_TURN_API='https://akalturn.peerghospak.workers.dev';
+(function(){var U=window.AK_TURN_API;if(!U)return;
+ function merge(list){var cur=window.akTurn||[];list=list.filter(function(x){return x&&x.urls});window.akTurn=list.concat(cur.filter(function(c){return !list.some(function(l){return JSON.stringify(l.urls)===JSON.stringify(c.urls)})}));
+  window.akIceArrs.forEach(function(a){list.forEach(function(x){if(a.indexOf(x)<0)a.unshift(x)})})}
+ try{var c=JSON.parse(localStorage.getItem('ak_cf_turn')||'null');if(c&&Date.now()-c.t<5*3600e3&&Array.isArray(c.l))window.akTurn=(window.akTurn||[]).concat(c.l)}catch(e){}
+ function load(){fetch(U,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(l){if(Array.isArray(l)&&l.length){merge(l);try{localStorage.setItem('ak_cf_turn',JSON.stringify({t:Date.now(),l:l}))}catch(e){}}}).catch(function(){})}
+ load();setInterval(load,4*3600e3)})();
+
 </script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if(!window.Peer)document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
@@ -386,7 +405,7 @@ window.akGTxt=function(g){return g==='m'?' ♂':g==='f'?' ♀':''};
  <header><button id="back">←</button><div id="cav" class="av"></div><div class="hn"><b id="cname"></b><small id="csub"></small></div><button id="cv">📹</button><button id="cmore">⋮</button></header>
  <div id="msgs"></div>
  <div id="emo"></div>
- <form id="f"><button type="button" id="cam">📷</button><input id="txt" placeholder="Message…" autocomplete="off"><button type="button" id="mic" class="hide">🎙️</button><button type="button" id="gal" class="hide">🖼️</button><button type="button" id="emb" class="hide">😊</button><button id="snd">Send</button></form>
+ <form id="f"><button type="button" id="cam">📷</button><input id="txt" placeholder="Message…" autocomplete="off" maxlength="1000"><button type="button" id="mic" class="hide">🎙️</button><button type="button" id="gal" class="hide">🖼️</button><button type="button" id="emb" class="hide">😊</button><button id="snd">Send</button></form>
  <input id="fcam" type="file" accept="image/*" capture="environment" hidden><input id="fgal" type="file" accept="image/*" hidden>
 </section>
 
@@ -519,7 +538,7 @@ window.akGTxt=function(g){return g==='m'?' ♂':g==='f'?' ♀':''};
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 <script>
 // ===== AKAL CHAT Firebase connection =====
-const CFG={GOOGLE_CLIENT_ID:'',EMAILJS_SERVICE:'',EMAILJS_TEMPLATE:'',EMAILJS_KEY:'',CONTACT:'peerghospak@gmail.com'};
+const CFG={GOOGLE_CLIENT_ID:'',EMAILJS_SERVICE:'',EMAILJS_TEMPLATE:'',EMAILJS_KEY:'',CONTACT:''};
 const FIREBASE_CONFIG={apiKey:'AIzaSyBaFiPvbrQ0VvJv4Os9vpuQQOJ3dGnWg7A',authDomain:'akalchat.firebaseapp.com',projectId:'akalchat',storageBucket:'akalchat.firebasestorage.app',messagingSenderId:'865182252758',appId:'1:865182252758:web:db9412bc5ebafdb3915377',measurementId:'G-HSCJLZCYMT'};
 let akFirebase=null,akAuth=null,akDb=null,akUser=null,akRoomsUnsub=null;
 try{if(window.firebase&&firebase.apps){if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);akFirebase=firebase;akAuth=firebase.auth();akDb=firebase.firestore();try{akDb.settings({experimentalAutoDetectLongPolling:true})}catch(e){}akAuth.onAuthStateChanged(u=>{akUser=u||null;try{if(on('feed')&&ffilter==='world')setTimeout(()=>rWorld(),50)}catch(e){}if(u)setTimeout(akCleanPrivate,2500);document.documentElement.dataset.firebaseAuth=u?'on':'off';});}}catch(e){console.error('Firebase init:',e);}
@@ -1075,7 +1094,7 @@ function onData(id,d,n){
  if((d.t==='msg'||d.t==='img'||d.t==='aud')&&typeof d.id==='string'){try{n.send({t:'dlv',id:d.id})}catch(e){}}
  if(d.t==='msg'&&typeof d.x==='string'){
   if(d.id&&chat(id).some(y=>y.id===d.id))return;
-  add(id,{id:d.id||uid(),m:'them',t:'text',x:d.x.slice(0,4000),ts:Date.now()});alertUser(nm,d.x,id);setTimeout(()=>sendSeen(id),150)}
+  add(id,{id:d.id||uid(),m:'them',t:'text',x:d.x.slice(0,1000),ts:Date.now()});alertUser(nm,d.x,id);setTimeout(()=>sendSeen(id),150)}
  else if((d.t==='img'||d.t==='aud')&&d.data&&(d.data.byteLength||0)<2e7){
   const mk=String(d.id||uid());if(chat(id).some(y=>y.id===mk))return;
   dbPut('media',{id:mk,blob:new Blob([d.data],{type:d.mime||''})}).then(()=>{add(id,{id:mk,m:'them',t:d.t,mk,once:!!d.once,ts:Date.now()});alertUser(nm,d.t==='aud'?'🎙️ Voice message':/^video/.test(d.mime||'')?'🎬 Video':'📷 Photo',id);setTimeout(()=>sendSeen(id),150)});
@@ -1261,17 +1280,17 @@ const RULES_HTML=`
 <li><b>ਤੀਜੀ ਵਾਰ:</b> ਪੱਕਾ ban।</li>
 <li><b>ਗੰਭੀਰ ਮਾਮਲੇ</b> (ਬੱਚਿਆਂ ਨਾਲ ਜੁੜਿਆ, ਧਮਕੀ, ਠੱਗੀ): ਸਿੱਧਾ ਪੱਕਾ ban, ਤੇ ਲੋੜ ਪੈਣ ਉੱਤੇ ਅਧਿਕਾਰੀਆਂ ਨੂੰ ਸ਼ਿਕਾਇਤ।</li>
 </ul>
-<p><b>Report ਕਿਵੇਂ ਕਰੀਏ:</b> ਕਿਸੇ ਵੀ post, user ਜਾਂ room ਉੱਤੇ 🚩 Report ਦਬਾਓ। ਤੁਸੀਂ ਉਸ ਯੂਜ਼ਰ ਨੂੰ Block ਵੀ ਕਰ ਸਕਦੇ ਹੋ। Public post ਨੂੰ 3 ਵੱਖਰੇ ਯੂਜ਼ਰ Report ਕਰਨ ਤਾਂ ਉਹ ਦੂਜਿਆਂ ਨੂੰ ਦਿਸਣੀ ਬੰਦ ਹੋ ਜਾਂਦੀ ਹੈ, ਅਤੇ admin ਉਸਨੂੰ ਹਟਾ ਸਕਦਾ ਹੈ।</p>
+<p><b>ਹੁਣ ਇਹ ਕਿਵੇਂ ਚੱਲਦਾ ਹੈ:</b> ਕਿਸੇ ਦੀ post ਹੇਠਾਂ 🚩 ਦਬਾ ਕੇ Report ਕਰੋ। Post ਤੁਹਾਡੇ ਫ਼ੋਨ ਤੋਂ ਹਟ ਜਾਂਦੀ ਹੈ ਤੇ ਤੁਸੀਂ ਉਸ ਯੂਜ਼ਰ ਨੂੰ Block ਕਰ ਸਕਦੇ ਹੋ। ਸਾਰੇ ਯੂਜ਼ਰਾਂ ਲਈ ਆਪਣੇ-ਆਪ ਹੋਣ ਵਾਲਾ ban ਅਗਲੇ (server ਵਾਲੇ) ਵਰਜ਼ਨ ਵਿੱਚ ਆਵੇਗਾ।</p>
 <h3>ਭਾਗ 3 — Privacy Policy</h3>
 <ul>
-<li><b>ਕਿਹੜੀ ਜਾਣਕਾਰੀ:</b> ਨਾਂ, bio, ਫੋਟੋ, Online Code, email (email / Google login), chats, ਫੋਟੋ, ਵੀਡੀਓ, voice messages, stories ਤੇ posts।</li>
+<li><b>ਕਿਹੜੀ ਜਾਣਕਾਰੀ:</b> ਨਾਂ, bio, ਫੋਟੋ, Online Code, email (Google login) ਜਾਂ ਮੋਬਾਈਲ ਨੰਬਰ (OTP login), chats, ਫੋਟੋ, ਵੀਡੀਓ, voice messages, stories ਤੇ posts।</li>
 <li><b>ਕਿੱਥੇ ਸੇਵ ਹੁੰਦੀ ਹੈ:</b> Account ਅਤੇ basic profile Firebase ਵਿੱਚ ਸੇਵ ਹੁੰਦੇ ਹਨ; public room ਦੀ directory ਵੀ Firebase ਵਿੱਚ ਹੈ। ਨਿੱਜੀ chats, media ਅਤੇ ਬਾਕੀ local app data ਹਾਲੇ ਇਸ browser/device ਵਿੱਚ ਹਨ। Browser data ਮਿਟਾਉਣ ਨਾਲ local ਕਾਪੀ ਮਿਟ ਸਕਦੀ ਹੈ।</li>
 <li><b>ਦੂਜਿਆਂ ਨੂੰ ਕੀ ਦਿਸਦਾ ਹੈ:</b> ਜਿਹਨਾਂ ਨਾਲ ਤੁਸੀਂ ਜੁੜੇ ਹੋ, ਉਹਨਾਂ ਨੂੰ ਤੁਹਾਡਾ ਨਾਂ, bio, ਫੋਟੋ, Active status, stories ਤੇ posts ਦਿਸਦੇ ਹਨ। Active status Settings ਵਿੱਚ ਬੰਦ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ।</li>
 <li><b>ਤੀਜੀਆਂ ਧਿਰਾਂ:</b> ਜੁੜਨ ਲਈ ਮੁਫ਼ਤ PeerJS ਸਰਵਰ (ਤੁਹਾਡਾ Online Code ਤੇ IP ਪਤਾ ਵੇਖ ਸਕਦਾ ਹੈ); ਕਾਲ ਲਈ Google STUN ਤੇ ਮੁਫ਼ਤ TURN relay (IP ਪਤਾ ਵੇਖ ਸਕਦੇ ਹਨ); Google login ਜਾਂ EmailJS, ਜੇ ਉਹ ਚਾਲੂ ਕੀਤੇ ਹੋਣ।</li>
 <li><b>ਸੁਰੱਖਿਆ:</b> Chats ਤੇ calls ਸਿੱਧੇ ਫ਼ੋਨ ਤੋਂ ਫ਼ੋਨ ਜਾਂਦੇ ਹਨ ਤੇ ਰਸਤੇ ਵਿੱਚ encrypted ਹੁੰਦੇ ਹਨ, ਪਰ ਇਹ ਪੂਰੀ ਤਰ੍ਹਾਂ audit ਕੀਤੀ ਸੇਵਾ ਨਹੀਂ। ਬਹੁਤ ਨਿੱਜੀ ਗੱਲਾਂ ਲਈ ਨਾ ਵਰਤੋ। ਦੋਸਤ screenshot ਲੈ ਸਕਦਾ ਹੈ, ਇਸ ਲਈ “view-once” ਫੋਟੋ ਪੂਰੀ ਸੁਰੱਖਿਆ ਨਹੀਂ।</li>
 <li><b>ਡਾਟਾ ਮਿਟਾਉਣਾ:</b> Settings ਵਿੱਚ “Clear all chats”, “Delete my stories” ਜਾਂ “Reset app”। ਆਪਣੀ post 🗑 ਨਾਲ ਮਿਟਾਈ ਜਾ ਸਕਦੀ ਹੈ। ਦੋਸਤਾਂ ਦੇ ਫ਼ੋਨ ਵਿੱਚ ਪਹਿਲਾਂ ਸੇਵ ਹੋਈ ਕਾਪੀ ਅਸੀਂ ਮਿਟਾ ਨਹੀਂ ਸਕਦੇ।</li>
-<li><b>ਖਾਤਾ ਮਿਟਾਉਣਾ:</b> Settings ਵਿੱਚ “Delete my account” ਦਬਾ ਕੇ ਤੁਸੀਂ ਆਪਣਾ account ਤੇ ਉਸ ਨਾਲ ਜੁੜਿਆ ਡਾਟਾ (profile, coins, gems) ਸਦਾ ਲਈ ਮਿਟਾ ਸਕਦੇ ਹੋ।</li>
-<li><b>Firebase (Google):</b> account, public posts, public videos, push-notification token ਅਤੇ reports Google Firebase ਉੱਤੇ ਸੇਵ ਹੁੰਦੇ ਹਨ।</li>
+<li><b>ਖਾਤਾ ਮਿਟਾਉਣਾ:</b> Settings ਵਿੱਚ “Delete my account” ਦਬਾ ਕੇ ਤੁਸੀਂ ਆਪਣਾ account ਤੇ ਉਸ ਨਾਲ ਜੁੜਿਆ ਡਾਟਾ (profile, coins, gems, KYC) ਸਦਾ ਲਈ ਮਿਟਾ ਸਕਦੇ ਹੋ।</li>
+<li><b>Wallet ਤੇ KYC:</b> ਜੇ ਤੁਸੀਂ gems ਤੋਂ ਪੈਸੇ ਕਢਵਾਉਣ ਲਈ KYC ਕਰੋ, ਤਾਂ ਪੂਰਾ ਨਾਂ, PAN ਅਤੇ UPI / bank ਵੇਰਵੇ ਮੰਗੇ ਜਾਂਦੇ ਹਨ। ਇਹ ਸਿਰਫ਼ ਭੁਗਤਾਨ ਲਈ ਵਰਤੇ ਜਾਂਦੇ ਹਨ।</li>
 <li><b>Report / Block:</b> ਕਿਸੇ ਵੀ ਯੂਜ਼ਰ, room ਜਾਂ post ਨੂੰ Report ਜਾਂ Block ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ।</li>
 <li><b>ਉਮਰ:</b> 13 ਸਾਲ ਤੋਂ ਘੱਟ ਬੱਚੇ ਇਹ app ਨਾ ਵਰਤਣ।</li>
 <li><b>ਬਦਲਾਅ:</b> ਇਹ ਨਿਯਮ ਬਦਲ ਸਕਦੇ ਹਨ; ਬਦਲਣ ਤੇ ਤੁਹਾਨੂੰ ਦੁਬਾਰਾ ਮੰਨਣੇ ਪੈ ਸਕਦੇ ਹਨ।</li>
@@ -1381,9 +1400,12 @@ const iceCfg=()=>{
  const s=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302','stun:stun.cloudflare.com:3478','stun:global.stun.twilio.com:3478']}];
  if(S.turnUrl)s.push({urls:S.turnUrl,username:S.turnUser,credential:S.turnPass});
  else{
+  const _mu='4a44e9a19da27c68755c22ff',_mp='+5EIgrgFVPSaLwJO';
+  ['global.relay.metered.ca','standard.relay.metered.ca'].forEach(h=>s.push({urls:['turn:'+h+':80','turn:'+h+':80?transport=tcp','turn:'+h+':443','turns:'+h+':443?transport=tcp'],username:_mu,credential:_mp}));
   s.push({urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'});
   s.push({urls:['turn:freestun.net:3478','turns:freestun.net:5349'],username:'free',credential:'free'});
  }
+ if(window.akTurn)window.akTurn.forEach(function(x){s.unshift(x)});try{window.akIceArrs.push(s)}catch(e){}
  return{iceServers:s,iceCandidatePoolSize:10,bundlePolicy:'max-bundle',rtcpMuxPolicy:'require',sdpSemantics:'unified-plan'};
 };
 // one shared AudioContext, unlocked by the first tap (needed for music + speaking rings)
@@ -2661,7 +2683,10 @@ function akBuySheet(k){
  const a=document.createElement('div');a.className='akpa';
  const n=document.createElement('div');n.className='n';n.append(akCoin(44),el('span',k.c.toLocaleString()));
  a.append(n,el('div','Amount: ₹'+k.p.toLocaleString(),'a'));c.append(a);
- c.append(el('div','Coin purchase is not available in this version. It will be added through Google Play Billing.','akpn'));
+ [['UPI / Google Pay',1],['Debit / Credit card',0],['Net banking',0]].forEach(([t,on_])=>{const m=document.createElement('div');m.className='akpm'+(on_?' on':'');m.append(document.createElement('i'),el('span',t));m.onclick=()=>{c.querySelectorAll('.akpm').forEach(x=>x.classList.remove('on'));m.classList.add('on')};c.append(m)});
+ const pay=el('button','Pay Now','akpb');
+ pay.onclick=()=>{toast('🪙 Payment jald chalu hovegi — hune coins nahi judde')}; /* later: call the payment server here */
+ c.append(pay,el('div','Coins sirf payment pakki hon ton baad hi judde jaange.','akpn'));
  o.append(c);o.onclick=e=>{if(e.target===o)o.remove()};document.body.append(o)}
 let akWT='c',akWTok=0,akWAdm=false;
 function akGem(sz){const w=document.createElement('span');w.style.cssText='display:inline-flex;flex:none';
@@ -2683,7 +2708,6 @@ function walCoins(b){
  const h=akHistGet();h.forEach(x=>b.append(row('🎁',x.x,new Date(x.ts).toLocaleString(),()=>{})));if(!h.length)b.append(el('p','ਹਾਲੇ ਕੋਈ gift ਨਹੀਂ ਭੇਜਿਆ','mut'));
 }
 const akIn=(ph,type,val,mx)=>{const i=document.createElement('input');i.type=type||'text';i.className='akwin';i.placeholder=ph;if(val!=null)i.value=val;if(mx)i.maxLength=mx;return i};
-const AK_PLAY_SAFE=true; /* true = no KYC/PAN collection and no cash-out in the app. Set false only after Google Play approves the payout feature */
 async function walGems(b,tok){
  const card=document.createElement('div');card.className='akwc';const cr=document.createElement('div');cr.className='akwb';
  const gv=el('span','…');cr.append(akGem(46),gv);card.append(el('div','💎 My Gems','akwt'),cr);b.append(card);
@@ -2698,7 +2722,6 @@ async function walGems(b,tok){
  if(c.recvPct)info.append(el('div','Gift ton tuhanu '+c.recvPct+'% milda hai'));
  if(c.gemsPerRupee)info.append(el('div',c.gemsPerRupee+' gems = ₹1'));
  b.append(info);
- if(AK_PLAY_SAFE){b.append(el('p','Gems are earned from gifts and shown on your profile. Cash withdrawal is not available in this version.','mut'));return}
  /* KYC + withdraw */
  const kc=document.createElement('div');kc.className='akwi';kc.append(el('b','🪪 KYC te Withdraw'));
  if(!k||k.status==='rejected'){

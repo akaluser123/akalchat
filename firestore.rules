@@ -56,28 +56,79 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
-    match /postCount/{key} {
-      allow read, write: if signedIn()
-        && key.matches(request.auth.uid + '_.*');
+    // today's key (UTC): uid_YYYY-M-D  -> used for the 10-posts-per-day limit
+    function dayKey() {
+      return request.auth.uid + '_' + string(request.time.year()) + '-' + string(request.time.month()) + '-' + string(request.time.day());
+    }
+
+    // likes: a user can only add or remove THEIR OWN uid
+    function lkOk() {
+      let o = resource.data.lk;
+      let n = request.resource.data.lk;
+      return n == o
+        || (n.size() == o.size() + 1 && n.size() <= 3000 && n.hasAll(o) && request.auth.uid in n && !(request.auth.uid in o))
+        || (n.size() == o.size() - 1 && o.hasAll(n) && request.auth.uid in o && !(request.auth.uid in n));
+    }
+    // reports: only ADD own uid (nobody can erase reports)
+    function rpOk() {
+      let o = resource.data.rp;
+      let n = request.resource.data.rp;
+      return n == o
+        || (n.size() == o.size() + 1 && n.size() <= 3000 && n.hasAll(o) && request.auth.uid in n && !(request.auth.uid in o));
+    }
+    // comments: only ADD one new comment written by yourself (nobody can wipe others)
+    function cmOk() {
+      let o = resource.data.cm;
+      let n = request.resource.data.cm;
+      return n == o
+        || (n.size() == o.size() + 1 && n.size() <= 300 && n.hasAll(o)
+            && n[n.size() - 1].u == request.auth.uid
+            && n[n.size() - 1].x is string && n[n.size() - 1].x.size() <= 300
+            && n[n.size() - 1].n is string && n[n.size() - 1].n.size() <= 30);
+    }
+
+    match /postCount/{cid} {
+      allow read: if request.auth != null && cid == dayKey();
+      allow create: if request.auth != null && cid == dayKey()
+        && request.resource.data.keys().hasOnly(['n'])
+        && request.resource.data.n == 1;
+      allow update: if request.auth != null && cid == dayKey()
+        && request.resource.data.keys().hasOnly(['n'])
+        && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.n <= 10;      // <-- 10 posts per day, enforced on the server
+      allow delete: if false;
     }
 
     match /publicPosts/{id} {
-      allow read: if signedIn();
-      allow create: if signedIn()
-        && request.resource.data.uid == request.auth.uid;
-      // owner may edit; anyone signed in may only change likes / comments / reports.
-      // Reports (rp) may only grow, so nobody can erase reports to dodge auto-hide.
-      allow update: if signedIn() && (
-        (resource.data.uid == request.auth.uid
-          && request.resource.data.uid == resource.data.uid)
-        ||
-        (request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['lk', 'cm', 'rp'])
-          && request.resource.data.get('rp', []).size()
-              >= resource.data.get('rp', []).size())
-      );
-      allow delete: if signedIn()
-        && (resource.data.uid == request.auth.uid || isAdmin());
+      allow get: if signedIn();
+      allow list: if signedIn() && request.query.limit <= 20;
+      allow create: if request.auth != null
+        && request.resource.data.id == id
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.type in ['image','video']
+        && request.resource.data.keys().hasOnly(['id','uid','owner','name','type','cap','cat','ts','lk','cm','rp','img','expAt'])
+        && request.resource.data.keys().hasAll(['id','uid','owner','name','type','cap','cat','ts','lk','cm','rp','expAt'])
+        && request.resource.data.cap.size() <= 500
+        && request.resource.data.cat.size() <= 40
+        && request.resource.data.name.size() <= 40
+        && (!('img' in request.resource.data) || request.resource.data.img.size() < 950000)
+        && request.resource.data.ts is int
+        && request.resource.data.ts > request.time.toMillis() - 7200000
+        && request.resource.data.ts < request.time.toMillis() + 7200000
+        && request.resource.data.expAt.toMillis() == request.resource.data.ts + 2592000000
+        && request.resource.data.lk.size() == 0
+        && request.resource.data.cm.size() == 0
+        && request.resource.data.rp.size() == 0
+        // the daily counter must be raised by exactly 1 in the SAME batch, and be <= 10
+        && existsAfter(/databases/$(database)/documents/postCount/$(dayKey()))
+        && getAfter(/databases/$(database)/documents/postCount/$(dayKey())).data.n
+             == (exists(/databases/$(database)/documents/postCount/$(dayKey()))
+                  ? get(/databases/$(database)/documents/postCount/$(dayKey())).data.n : 0) + 1
+        && getAfter(/databases/$(database)/documents/postCount/$(dayKey())).data.n <= 10;
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lk','cm','rp'])
+        && lkOk() && rpOk() && cmOk();
+      allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || isAdmin());
     }
 
     match /admins/{uid} {

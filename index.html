@@ -1744,7 +1744,7 @@ function coSync(){if(!R||!host||!R.coc)return;const f=Object.entries(R.m).revers
 function push(){if(host)try{seatSave()}catch(e){}dedupe();coSync();rqClean();const r=view();Object.entries(R.m).forEach(([id,m])=>{if(m.conn&&m.conn.open)m.conn.send({t:'state',r:r.iv&&!isAdm(id)?{...r,iv:''}:r})});draw();mesh()}
 const act=o=>{if(!R)return;if(!host){if(hc&&hc.open)hc.send(o);return}if(o.t==='seat')sit(myId,o.n);else gift(myId,o.to,o.g,o.bal);push()};
 let micP=null,micTry=false;
-function takeMic(){if(mic)return Promise.resolve(true);if(micP)return micP;const p=P;micP=(async()=>{try{if(window.akPerm&&!(await akPerm.ensure('mic')))return false;const s=await navigator.mediaDevices.getUserMedia(MICC);if(P!==p){s.getTracks().forEach(t=>t.stop());return false}mic=s;s.getAudioTracks().forEach(t=>{t.onended=()=>{if(mic===s){mic=null;micTry=false;setTimeout(()=>{try{mesh()}catch(e){}},800)}}});watch(myId,s);mesh();return true}catch(e){alert('Mic ਦੀ permission ਦਿਓ');return false}finally{micP=null}})();return micP}
+function takeMic(){if(mic)return Promise.resolve(true);if(micP)return micP;const p=P;micP=(async()=>{try{if(window.akPerm&&!(await akPerm.ensure('mic')))return false;const s=await navigator.mediaDevices.getUserMedia(MICC);if(P!==p){s.getTracks().forEach(t=>t.stop());return false}mic=s;window.akHostMuted=null;s.getAudioTracks().forEach(t=>{t.enabled=true;t.onended=()=>{if(mic===s){mic=null;micTry=false;setTimeout(()=>{try{mesh()}catch(e){}},800)}}});watch(myId,s);mesh();return true}catch(e){alert('Mic ਦੀ permission ਦਿਓ');return false}finally{micP=null}})();return micP}
 // music from the phone gallery, mixed with the mic
 let mix=null,mctx=null,song=null,pl=[],pi=0,lkMus=null;
 const swap=tr=>Object.values(calls).forEach(c=>{try{const x=c.peerConnection&&c.peerConnection.getSenders().find(z=>z.track&&z.track.kind==='audio'||!z.track);if(x)x.replaceTrack(tr).catch(()=>{})}catch(e){}});
@@ -2032,7 +2032,7 @@ function rqMenu(){if(!R||!isAdm(myId))return;const L=rqList();if(!L.length)retur
  sheet(el('b','Seat requests ('+L.length+')'),L.map(([k,n])=>['🙋',R.m[k].name+' · Seat '+(n+1),()=>sheet(el('b',R.m[k]?R.m[k].name:'User'),[['➕','Add to seat',()=>seatAdd(k,n)],['❌','Reject',()=>adm({a:'rqno',to:k})],['👤','View Profile',()=>memberMenu(k)]])]))}
 function seatAdd(k,want){if(!R||!R.m[k])return toast('User chala gaya');const free=want>1&&!(R.lk||[]).includes(want)&&!Object.values(R.m).some(x=>x.seat===want),n=free?want:freeSeat();if(n<0)return toast('No free seat');adm({a:'seat',to:k,n})}
 const akSeatLv=n=>{const u=el('u','','akslv');u.innerHTML=akLvEmblem(n,48);return akLvTap(u,n)};
-function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').textContent+=(R.ev?' · 📅 '+R.ev:'')+(R.bt?' · ⚔ Battle till '+new Date(R.bt.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');$('rmore').style.display='';chestDraw();$('rm').style.background=(TH[R.th||0]||TH[0])[1];akTint(R.th||0);$('rm').classList.toggle('hd',!!(TH[R.th||0]||TH[0])[3]);$('rm').classList.toggle('akanim',!!(TH[R.th||0]||TH[0])[4]);$('rm').classList.toggle('akanim2',(TH[R.th||0]||TH[0])[4]===2);$('rm').classList.toggle('akanim3',(TH[R.th||0]||TH[0])[4]===3);$('rm').classList.toggle('akanim4',(TH[R.th||0]||TH[0])[4]===4);if(R.mu&&R.mu[myId]&&mic)mic.getAudioTracks()[0].enabled=false;if(lkRoom)lkSyncMic();
+function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').textContent+=(R.ev?' · 📅 '+R.ev:'')+(R.bt?' · ⚔ Battle till '+new Date(R.bt.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');$('rmore').style.display='';chestDraw();$('rm').style.background=(TH[R.th||0]||TH[0])[1];akTint(R.th||0);$('rm').classList.toggle('hd',!!(TH[R.th||0]||TH[0])[3]);$('rm').classList.toggle('akanim',!!(TH[R.th||0]||TH[0])[4]);$('rm').classList.toggle('akanim2',(TH[R.th||0]||TH[0])[4]===2);$('rm').classList.toggle('akanim3',(TH[R.th||0]||TH[0])[4]===3);$('rm').classList.toggle('akanim4',(TH[R.th||0]||TH[0])[4]===4);if(mic&&mic.getAudioTracks()[0]){const _t=mic.getAudioTracks()[0];if(R.mu&&R.mu[myId]){if(_t.enabled){_t.enabled=false;window.akHostMuted=_t}}else if(window.akHostMuted===_t){_t.enabled=true;window.akHostMuted=null}}if(lkRoom)lkSyncMic();
  const amA=isAdm(myId);
  for(let i=0;i<SEATS;i++){const ent=Object.entries(R.m).find(([k,x])=>x.seat===i),e=ent&&ent[1],id=ent&&ent[0],lk=(R.lk||[]).includes(i);
   const b=el('button','','seat'+(e?' full':'')),tag='';
@@ -4563,5 +4563,43 @@ window.AK_GCLIENT=''; /* Firebase > Authentication > Google > Web SDK configurat
 document.addEventListener('visibilitychange',function(){if(!document.hidden)kick()});
 window.addEventListener('online',kick);window.addEventListener('pageshow',kick);
 setInterval(function(){try{if(typeof peer!=='undefined'&&peer&&peer.disconnected&&!peer.destroyed)peer.reconnect()}catch(e){}},3000)})();
-</script></body>
+</script><script id="ak-callfix">
+/* CALL FIX: End / Mute / Camera buttons — hamesha kamm karan (overlay ton vi bachaa, mute state har nawi call vich reset) */
+(function(){
+ var last=0,G=function(i){return document.getElementById(i)};
+ ['end','mu','cm'].forEach(function(i){var b=G(i);if(b)b.onclick=null});
+ function callOn(){var c=G('callscr');return !!c&&/\bon\b/.test(c.className)&&!/\bmin\b/.test(c.className)}
+ function hit(x,y,id){var b=G(id);if(!b)return false;var r=b.getBoundingClientRect();return r.width>0&&x>=r.left-6&&x<=r.right+6&&y>=r.top-6&&y<=r.bottom+6}
+ function aud(){var a=[];
+  try{if(lstream){a=a.concat(lstream.getAudioTracks());if(lstream.raw)a=a.concat(lstream.raw.getAudioTracks())}}catch(e){}
+  try{if(call&&call.peerConnection)call.peerConnection.getSenders().forEach(function(s){if(s.track&&s.track.kind==='audio')a.push(s.track)})}catch(e){}
+  return a}
+ function vid(){var a=[];
+  try{if(lstream){a=a.concat(lstream.getVideoTracks());if(lstream.raw)a=a.concat(lstream.raw.getVideoTracks())}}catch(e){}
+  return a}
+ function doMute(){var t=aud();if(!t.length)return;var en=!t[0].enabled;t.forEach(function(x){x.enabled=en});G('mu').classList.toggle('off',!en)}
+ function doCam(){var t=vid();if(!t.length)return;var en=!t[0].enabled;t.forEach(function(x){x.enabled=en});G('cm').classList.toggle('off',!en)}
+ function doEnd(){
+  try{endCall()}catch(e){console.warn('endCall',e)}
+  setTimeout(function(){try{
+   var c=G('callscr');if(c&&/\bon\b/.test(c.className))c.className='ov';
+   if(call){try{call.close()}catch(e){}call=null}
+   if(lstream){try{lstream.getTracks().forEach(function(t){t.stop()})}catch(e){}}
+  }catch(e){}},300)}
+ function h(e){
+  if(!callOn())return;
+  var p=(e.changedTouches&&e.changedTouches[0])||e,x=p.clientX,y=p.clientY;
+  var id=hit(x,y,'end')?'end':hit(x,y,'mu')?'mu':hit(x,y,'cm')?'cm':null;
+  if(!id)return;
+  e.stopPropagation();if(e.cancelable)e.preventDefault();
+  var n=Date.now();if(n-last<400)return;last=n;
+  if(id==='end')doEnd();else if(id==='mu')doMute();else doCam()}
+ document.addEventListener('pointerup',h,true);
+ document.addEventListener('click',h,true);
+ /* nawi call shuru hove tan mute/camera button reset */
+ try{var was=false;new MutationObserver(function(){var c=G('callscr'),on=!!c&&/\bon\b/.test(c.className);
+  if(on&&!was){G('mu').classList.remove('off');G('cm').classList.remove('off')}was=on}).observe(G('callscr'),{attributes:true,attributeFilter:['class']})}catch(e){}
+})();
+</script>
+</body>
 </html>

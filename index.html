@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-13-room-v144-callkeepalive";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-13-room-v147-metered";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -77,7 +77,7 @@ window.AK_PEER=/YOUR-/.test(window.AK_PEER_HOST)?{}:{host:window.AK_PEER_HOST,po
  window.addEventListener('online',ping)})();
 
 /* === ICE / TURN list === */
-window.akIceArrs=[];window.akTurn=null;
+window.akIceArrs=[];window.akTurn=[{urls:'stun:stun.relay.metered.ca:80'},{urls:'turn:global.relay.metered.ca:80',username:'4a44e9a19da27c68755c22ff',credential:'+5EIgrgFVPSaLwJO'},{urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'4a44e9a19da27c68755c22ff',credential:'+5EIgrgFVPSaLwJO'},{urls:'turn:global.relay.metered.ca:443',username:'4a44e9a19da27c68755c22ff',credential:'+5EIgrgFVPSaLwJO'},{urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'4a44e9a19da27c68755c22ff',credential:'+5EIgrgFVPSaLwJO'}];
 /* === Cloudflare TURN (free 1000GB/mahina) — Worker ton short-lived keys === */
 window.AK_TURN_API='https://akalturn.peerghospak.workers.dev';
 (function(){var U=window.AK_TURN_API;if(!U)return;
@@ -93,7 +93,7 @@ window.AK_TURN_API='https://akalturn.peerghospak.workers.dev';
  function load(){
   var ac=window.AbortController?new AbortController():null,tm=ac&&setTimeout(function(){ac.abort()},8000);
   fetch(U,{cache:'no-store',signal:ac?ac.signal:undefined}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(l){
-   tries=0;l=clean(l);if(l.length){merge(l);try{localStorage.setItem('ak_cf_turn',JSON.stringify({t:Date.now(),l:l}))}catch(e){}}
+   tries=0;if(l&&!Array.isArray(l)){l=l.iceServers||l}if(l&&!Array.isArray(l))l=[l];l=clean(l);if(l.length){merge(l);try{localStorage.setItem('ak_cf_turn',JSON.stringify({t:Date.now(),l:l}))}catch(e){}}
   }).catch(function(){if(tries++<6)setTimeout(load,3000*tries)}).then(function(){if(tm)clearTimeout(tm)})}
  load();setInterval(load,4*3600e3);
  /* app wapas khulle te (mobile) fer ton nawan keys */
@@ -1183,7 +1183,7 @@ const play=(el,s)=>{el.srcObject=s;el.play().catch(()=>{})};
 const kindOf=c=>(c.metadata||{}).type==='video'?'video':'voice',nameOf=c=>(c.metadata||{}).name||'Friend';
 const cinfo=(c,k,name,out)=>{cinf={id:c.peer,k,name,out,t0:0}};
 function wire(c,k,name,out){
- call=c;if(!callLiveOn){callLiveOn=true;liveOn((k==='video'?'📹 ':'📞 ')+name,'ak-call',k==='video'?'Video call active':'Voice call active')}cinfo(c,k,name,out);$('cn').textContent=name;$('cs').textContent=out?'Calling…':'Connecting…';$('callscr').className='ov on '+k;play($('lv'),lstream);
+ call=c;if(!window.callLiveOn){window.callLiveOn=true;liveOn((k==='video'?'📹 ':'📞 ')+name,'ak-call',k==='video'?'Video call active':'Voice call active')}cinfo(c,k,name,out);$('cn').textContent=name;$('cs').textContent=out?'Calling…':'Connecting…';$('callscr').className='ov on '+k;play($('lv'),lstream);
  setTimeout(()=>{if(call===c&&cinf&&!cinf.t0)endCall()},35000);
  c.on('stream',s=>{if(cinf&&!cinf.t0)cinf.t0=Date.now();play($('rv'),s);$('cs').textContent=k==='video'?'Video call':'Voice call'});
  c.on('close',()=>{if(call===c)endCall()});c.on('error',()=>{if(call===c)endCall()});
@@ -1198,7 +1198,7 @@ function logCall(){
  add(i.id,{id:uid(),m:i.out?'me':'them',t:'call',x:(i.k==='video'?'📹 Video':'📞 Voice')+' call · '+(sec?(sec<60?sec+' sec':Math.round(sec/60)+' min'):(i.out?'No answer':'Missed')),ts:Date.now()});
 }
 function endCall(){
- if(callLiveOn){callLiveOn=false;liveOff('ak-call')}
+ if(window.callLiveOn){window.callLiveOn=false;liveOff('ak-call')}
  try{clearInterval(window.akCallWd)}catch(e){}
  try{$('callscr').className='ov'}catch(e){}
  try{if(window.akRetryStop)akRetryStop()}catch(e){}
@@ -2170,7 +2170,7 @@ let cvK=-1;setInterval(()=>{const k=me.cover?me.cover.length:0;if(k===cvK)return
 let thK=-1;setInterval(()=>{const k=me.pic?me.pic.length:0;if(k===thK)return;thK=k;ensureThumb().then(syncMe)},2000);
 // keep voice alive when screen is off: silent looping audio + media session
 const SIL=(()=>{const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)b[44+i]=128;let t='';for(let i=0;i<b.length;i++)t+=String.fromCharCode(b[i]);return'data:audio/wav;base64,'+btoa(t)})();
-let keep=null,wl=null,fgOn=false,akLive=0,callLiveOn=false,roomLiveOn=false;
+let keep=null,wl=null,fgOn=false,akLive=0,roomLiveOn=false;
 function akFg(on,title){try{const N=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AkVoice;if(!N)return;if(on){if(fgOn)return;fgOn=true;N.start({title:title||'Voice Room'}).catch(()=>{fgOn=false});if(!localStorage.getItem('ak_bat')){localStorage.setItem('ak_bat','1');N.batteryOpt().catch(()=>{})}}else{fgOn=false;N.stop().catch(()=>{})}}catch(e){fgOn=false}}
 /* Shared live-call keeper: wake-lock + silent audio + media session + Capacitor foreground service + lock-screen notification. Used by Voice Room AND by 1:1 calls, with a refcount so one ending early doesn't kill the other. */
 function liveOn(label,tag,body){try{
@@ -2193,7 +2193,7 @@ async function wlOn(){try{if('wakeLock' in navigator&&!wl&&P){wl=await navigator
 function wlOff(){try{wl&&wl.release()}catch(e){}wl=null}
 function akNotif(on,o){try{if(!('serviceWorker' in navigator)||!window.Notification)return;
  o=o||{};var tag=o.tag||'ak-room';
- if(on){if(Notification.permission==='default'){Notification.requestPermission().then(()=>{if(Notification.permission==='granted'&&(P||callLiveOn))akNotif(true,o)}).catch(()=>{});return}
+ if(on){if(Notification.permission==='default'){Notification.requestPermission().then(()=>{if(Notification.permission==='granted'&&(P||window.callLiveOn))akNotif(true,o)}).catch(()=>{});return}
   if(Notification.permission!=='granted')return;
   navigator.serviceWorker.ready.then(reg=>reg.showNotification(o.title||('🎙️ '+(R&&R.name?R.name:'Voice Room')),{body:o.body||'Audio Chat is active',tag:tag,requireInteraction:true,silent:true,icon:'icon-192.png',badge:'icon-192.png',actions:tag==='ak-room'?[{action:'exit',title:'Exit'}]:[]})).catch(()=>{})}
  else navigator.serviceWorker.ready.then(reg=>reg.getNotifications({tag:tag}).then(l=>l.forEach(n=>n.close()))).catch(()=>{})}catch(e){}}
@@ -2593,6 +2593,7 @@ $('rsend').onclick=()=>{const to=$('rto').value,g=+$('rgift').value;if(!to)retur
 $('rmute').onclick=()=>{if(R&&R.mu&&R.mu[myId]&&!isAdm(myId))return toast('Host ne mute kita hai');if(lkRoom){if(!R||!R.m[myId]||R.m[myId].seat<0)return toast('Pehlan seat lao (v2)');akSelfMute=akMicOn();lkRoom.localParticipant.setMicrophoneEnabled(!akSelfMute).then(()=>draw()).catch(()=>toast('Mic permission check ਕਰੋ'));return}if(mic){const t=mic.getAudioTracks()[0];t.enabled=!t.enabled;draw()}};
 $('rdown').onclick=()=>act({t:'seat',n:-1});
 $('rcopy').onclick=()=>!canShare()?0:navigator.clipboard.writeText(R&&R.pv?roomLink().u:code).then(()=>toast('Copied ✓')).catch(()=>prompt('Code:',code));
+window.liveOn=liveOn;window.liveOff=liveOff;window.callLiveOn=window.callLiveOn||false;
 })();
 </script>
 <style>

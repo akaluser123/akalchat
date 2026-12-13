@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-11-room-v141-peerretry";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-13-room-v142-themeadmin";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -1146,9 +1146,12 @@ function akBeauty(raw){
   const out=c.captureStream(30);raw.getAudioTracks().forEach(t=>out.addTrack(t));
   out.raw=raw;let tm=setInterval(draw,50);
   out.stopFx=()=>{clearInterval(tm);v.srcObject=null};
-  out.swapCam=async()=>{const cur=(out.raw.getVideoTracks()[0]||{}).getSettings?out.raw.getVideoTracks()[0].getSettings().facingMode:'user';const want=cur==='environment'?'user':'environment';
-   const ns=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:want}},audio:false});
-   const nv=ns.getVideoTracks()[0];out.raw.getVideoTracks().forEach(t=>{t.stop();out.raw.removeTrack(t)});out.raw.addTrack(nv);v.srcObject=out.raw;v.play().catch(()=>{});return want};
+  out.swapCam=async()=>{const vt=out.raw.getVideoTracks()[0];if(!vt)throw new Error('no video');
+   const prev=out._fm||((vt.getSettings&&vt.getSettings().facingMode)||'user'),want=prev==='environment'?'user':'environment';
+   vt.stop();out.raw.removeTrack(vt);
+   const get=async fm=>{try{return await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:fm}},audio:false})}catch(e){return await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:fm}},audio:false})}};
+   let ns,got=want;try{ns=await get(want)}catch(e){try{ns=await get(prev);got=prev}catch(e2){throw e}}
+   out.raw.addTrack(ns.getVideoTracks()[0]);out._fm=got;v.srcObject=out.raw;v.play().catch(()=>{});if(got===prev)throw new Error('same camera');return got};
   function draw(){
    const W0=v.videoWidth,H0=v.videoHeight;if(!W0||!H0)return;const kk=Math.min(1,640/Math.max(W0,H0)),W=Math.round(W0*kk),H=Math.round(H0*kk);
    if(c.width!==W||c.height!==H){c.width=W;c.height=H;sm.width=Math.max(2,W>>2);sm.height=Math.max(2,H>>2)}
@@ -1212,7 +1215,7 @@ $('cm').onclick=()=>{const t=lstream&&lstream.getVideoTracks()[0];if(t){t.enable
  $('cmin').onclick=()=>{cs.classList.add('min');sync()};
  pl.onclick=()=>{cs.classList.remove('min');sync()};
  new MutationObserver(sync).observe(cs,{attributes:true,attributeFilter:['class']})})();
-$('flip').onclick=async()=>{try{if(lstream&&lstream.swapCam)await lstream.swapCam()}catch(e){toast('Camera badal nahi hoya')}};
+$('flip').onclick=async()=>{try{if(!lstream||!lstream.swapCam){toast('Camera sirf video call vich badalda hai');return}await lstream.swapCam()}catch(e){toast('Camera badal nahi hoya')}};
 
 const base=()=>location.protocol==='file:'?'':location.href.split('?')[0].split('#')[0];
 async function copyCode(btn){try{await navigator.clipboard.writeText(codeOf(me.id));btn.textContent='Copied ✓'}catch(e){prompt('Code:',codeOf(me.id))}}
@@ -1869,7 +1872,7 @@ function adminDo(from,d){if(!R)return;R.ad=R.ad||[];const fh=from===myId&&ownHos
  R.lk=R.lk||[];R.mu=R.mu||{};if(host&&d.to&&d.to===myId&&from!==myId)return;
  const t=d.to,m=R.m[t],prot=t===myId||(!hl&&(t===R.co||R.ad.includes(t))&&['mute','down','kick','block'].includes(d.a))||(!own&&!!R.co&&t===R.co&&['kick','block'].includes(d.a))||(!own&&!!m&&!!R.own&&m.cid===R.own);
  if(d.a==='mute'&&m&&!prot){R.mu[t]=!R.mu[t];if(!R.mu[t])delete R.mu[t];say(m.name+(R.mu[t]?' muted':' unmuted'))}
- else if(d.a==='muteall'){Object.keys(R.m).forEach(k=>{if(k!==myId&&k!==R.co&&!R.ad.includes(k)){if(d.v)R.mu[k]=true;else delete R.mu[k]}});say(d.v?'All muted':'All unmuted')}
+ else if(d.a==='muteall'){Object.keys(R.m).forEach(k=>{if(k!==myId&&k!==R.co&&!R.ad.includes(k)&&!(R.own&&R.m[k]&&R.m[k].cid===R.own)){if(d.v)R.mu[k]=true;else delete R.mu[k]}});say(d.v?'All muted':'All unmuted')}
  else if(d.a==='down'&&m&&!prot)sit(t,-1)
  else if(d.a==='rqno'&&R.rq)delete R.rq[t]
  else if(d.a==='seat'&&m&&!prot&&Number.isInteger(d.n)&&d.n>=1&&d.n<SEATS&&!Object.values(R.m).some(x=>x.seat===d.n)&&(d.n>1||t===R.co))m.seat=d.n
@@ -1879,7 +1882,7 @@ function adminDo(from,d){if(!R)return;R.ad=R.ad||[];const fh=from===myId&&ownHos
  else if(d.a==='admc'&&hl){const cc=String(d.c||'').toLowerCase().replace(/[^a-z0-9]/g,''),cid='akal-'+cc;if(!/^akal-[a-z0-9]{3,20}$/.test(cid)||cid===me.id){toast('ID code theek nahi');return}let C=get('ak_radc_'+code,[]);const has=C.includes(cid),on=Object.entries(R.m).find(([k,v])=>v.cid===cid),nm=on?on[1].name:'ID '+cc.toUpperCase();
   if(has){C=C.filter(x=>x!==cid);if(on)R.ad=R.ad.filter(k=>k!==on[0]);say(nm+' is no longer Admin')}else{if(C.length>=10||R.ad.length>=10){toast('Maximum 10 admins');return}C.push(cid);if(on&&!R.ad.includes(on[0]))R.ad.push(on[0]);say(nm+' is now Admin')}
   setLS('ak_radc_'+code,C)}
- else if(d.a==='theme'&&fh&&d.n>=0&&d.n<TH.length){R.th=+d.n;if(host)editR(code,{th:R.th})}
+ else if(d.a==='theme'&&ok&&d.n>=0&&d.n<TH.length){R.th=+d.n;if(host)editR(code,{th:R.th})}
  else if(d.a==='clr'){setLS('ak_rlog_'+code,[]);$('rlog').replaceChildren();Object.values(R.m).forEach(x=>{if(x.conn&&x.conn.open)x.conn.send({t:'clr'})})}
  else if(d.a==='pass'&&hl){pw=String(d.p||'').trim().slice(0,20);editR(code,{pass:pw});say(pw?'Room locked with password':'Room password removed')}
  else if(d.a==='tag'&&hl){R.tag=String(d.v||'').slice(0,20);editR(code,{tag:R.tag})}
@@ -2038,7 +2041,7 @@ function adminListMenu(){if(!R||!hh())return;
  const it=[['➕ Add admin by ID code',async()=>{const c=await prompt('User ID code (jiven J3ZD8B)');if(c&&c.trim())adm({a:'admc',c:c.trim()})}]];
  [...known.entries()].filter(([c])=>c!==me.id).slice(0,40).forEach(([c,x])=>it.push([(isA(c,x)?'🛡 ':'')+(x.name||'User')+' · ID '+codeOf(c)+' · Lv '+lv(x.xp)+(x.on?' 🟢':''),()=>adm({a:'admc',c:codeOf(c)})]));
  setTimeout(()=>pop(it),50)}
-function adminMenu(){const it=[...(isAdm(myId)?[['🙋 Seat Requests ('+rqList().length+')',()=>setTimeout(rqMenu,50)]]:[]),['🎨 Theme',()=>host?themeMenu():toast('Theme sirf Admin (room owner) badal sakda hai')],['👥 Members',()=>setTimeout(()=>pop(Object.entries(R.m).filter(([k])=>k!==myId).map(([k,v])=>[v.name+(R.co===k?' \u2B50':'')+((R.mu&&R.mu[k])?' 🔇':''),()=>setTimeout(()=>memberMenu(k),50)])),50)],
+function adminMenu(){const it=[...(isAdm(myId)?[['🙋 Seat Requests ('+rqList().length+')',()=>setTimeout(rqMenu,50)]]:[]),['🎨 Theme',()=>(host||isAdm(myId))?themeMenu():toast('Theme sirf Admin (room owner) badal sakda hai')],['👥 Members',()=>setTimeout(()=>pop(Object.entries(R.m).filter(([k])=>k!==myId).map(([k,v])=>[v.name+(R.co===k?' \u2B50':'')+((R.mu&&R.mu[k])?' 🔇':''),()=>setTimeout(()=>memberMenu(k),50)])),50)],
  ['🔇 Mute all',()=>adm({a:'muteall',v:1})],['🔊 Unmute all',()=>adm({a:'muteall',v:0})],['🧹 Clear chat',()=>adm({a:'clr'})]];
  if(isOwn()&&(R.coc||R.co))it.push(['👑 Remove Co-host',()=>adm({a:'coclr'})]);
  if(hh()){it.push(['🛡 Admins (add by ID code)',adminListMenu]);it.push(['🚫 Blocked users',blockedMenu]);it.push(['🔒 Room password',async()=>{const p=await prompt('Password (empty = no lock)',pw||'');if(p!==null)adm({a:'pass',p})}]);}if(host){it.push(['🗑 Delete room',async()=>{if(await ask('Delete this room permanently?'))adm({a:'delete'})},1]);it.push(['\u274C Close room',async()=>{if(await ask('Close room for everyone?'))adm({a:'close'})},1])}
@@ -2054,7 +2057,7 @@ function rqMenu(){if(!R||!isAdm(myId))return;const L=rqList();if(!L.length)retur
  sheet(el('b','Seat requests ('+L.length+')'),L.map(([k,n])=>['🙋',R.m[k].name+' · Seat '+(n+1),()=>sheet(el('b',R.m[k]?R.m[k].name:'User'),[['➕','Add to seat',()=>seatAdd(k,n)],['❌','Reject',()=>adm({a:'rqno',to:k})],['👤','View Profile',()=>memberMenu(k)]])]))}
 function seatAdd(k,want){if(!R||!R.m[k])return toast('User chala gaya');const free=want>1&&!(R.lk||[]).includes(want)&&!Object.values(R.m).some(x=>x.seat===want),n=free?want:freeSeat();if(n<0)return toast('No free seat');adm({a:'seat',to:k,n})}
 const akSeatLv=n=>{const u=el('u','','akslv');u.innerHTML=akLvEmblem(n,48);return akLvTap(u,n)};
-function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').textContent+=(R.ev?' · 📅 '+R.ev:'')+(R.bt?' · ⚔ Battle till '+new Date(R.bt.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');$('rmore').style.display='';chestDraw();$('rm').style.background=(TH[R.th||0]||TH[0])[1];akTint(R.th||0);$('rm').classList.toggle('hd',!!(TH[R.th||0]||TH[0])[3]);$('rm').classList.toggle('akanim',!!(TH[R.th||0]||TH[0])[4]);$('rm').classList.toggle('akanim2',(TH[R.th||0]||TH[0])[4]===2);$('rm').classList.toggle('akanim3',(TH[R.th||0]||TH[0])[4]===3);$('rm').classList.toggle('akanim4',(TH[R.th||0]||TH[0])[4]===4);if(mic&&mic.getAudioTracks()[0]){const _t=mic.getAudioTracks()[0];if(R.mu&&R.mu[myId]){if(_t.enabled){_t.enabled=false;window.akHostMuted=_t}}else if(window.akHostMuted===_t){_t.enabled=true;window.akHostMuted=null}}if(lkRoom)lkSyncMic();
+function drawSeats(g){$('rtitle').textContent+=R.tag?' #'+R.tag:'';$('rinfo').textContent+=(R.ev?' · 📅 '+R.ev:'')+(R.bt?' · ⚔ Battle till '+new Date(R.bt.end).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');$('rmore').style.display='';chestDraw();$('rm').style.background=(TH[R.th||0]||TH[0])[1];akTint(R.th||0);$('rm').classList.toggle('hd',!!(TH[R.th||0]||TH[0])[3]);$('rm').classList.toggle('akanim',!!(TH[R.th||0]||TH[0])[4]);$('rm').classList.toggle('akanim2',(TH[R.th||0]||TH[0])[4]===2);$('rm').classList.toggle('akanim3',(TH[R.th||0]||TH[0])[4]===3);$('rm').classList.toggle('akanim4',(TH[R.th||0]||TH[0])[4]===4);if(mic&&mic.getAudioTracks()[0]){const _t=mic.getAudioTracks()[0];if(R.mu&&R.mu[myId]&&!isAdm(myId)){if(_t.enabled){_t.enabled=false;window.akHostMuted=_t}}else if(window.akHostMuted===_t){_t.enabled=true;window.akHostMuted=null}}if(lkRoom)lkSyncMic();
  const amA=isAdm(myId);
  for(let i=0;i<SEATS;i++){const ent=Object.entries(R.m).find(([k,x])=>x.seat===i),e=ent&&ent[1],id=ent&&ent[0],lk=(R.lk||[]).includes(i);
   const b=el('button','','seat'+(e?' full':'')),tag='';
@@ -2556,7 +2559,7 @@ const b=el('button','🎙️','ic');b.id='roomb';$('profb').before(b);b.onclick=
  $('rx').onclick=()=>{$('rm').classList.remove('on');if(P)toast('Room minimize hoya — chalda rahega. Bubble te tap karo.')};
 $('rmk').onclick=create;$('rjn').onclick=join;
 $('rsend').onclick=()=>{const to=$('rto').value,g=+$('rgift').value;if(!to)return alert('ਕੋਈ ਹੋਰ user ਨਹੀਂ');if(W.c<GIFTS[g][1])return alert('Coins ਘੱਟ ਹਨ');act({t:'gift',to,g,bal:W.c})};
-$('rmute').onclick=()=>{if(R&&R.mu&&R.mu[myId])return toast('Host ne mute kita hai');if(lkRoom){if(!R||!R.m[myId]||R.m[myId].seat<0)return toast('Pehlan seat lao (v2)');akSelfMute=akMicOn();lkRoom.localParticipant.setMicrophoneEnabled(!akSelfMute).then(()=>draw()).catch(()=>toast('Mic permission check ਕਰੋ'));return}if(mic){const t=mic.getAudioTracks()[0];t.enabled=!t.enabled;draw()}};
+$('rmute').onclick=()=>{if(R&&R.mu&&R.mu[myId]&&!isAdm(myId))return toast('Host ne mute kita hai');if(lkRoom){if(!R||!R.m[myId]||R.m[myId].seat<0)return toast('Pehlan seat lao (v2)');akSelfMute=akMicOn();lkRoom.localParticipant.setMicrophoneEnabled(!akSelfMute).then(()=>draw()).catch(()=>toast('Mic permission check ਕਰੋ'));return}if(mic){const t=mic.getAudioTracks()[0];t.enabled=!t.enabled;draw()}};
 $('rdown').onclick=()=>act({t:'seat',n:-1});
 $('rcopy').onclick=()=>!canShare()?0:navigator.clipboard.writeText(R&&R.pv?roomLink().u:code).then(()=>toast('Copied ✓')).catch(()=>prompt('Code:',code));
 })();
@@ -2658,9 +2661,10 @@ async function rExp(){
  const seenRows=()=>{const out=new Map();try{for(let i=0;i<LS.length;i++){const k=LS.key(i);if(k&&k.startsWith('ak_rseen_')){const S=J(k,{});Object.values(S).forEach(o=>{if(o&&o.cid&&o.cid!==me.id&&!(contacts[o.cid]&&contacts[o.cid].blocked)&&(o.name+' '+(o.h||'')).toLowerCase().includes(q)&&!(contacts[o.cid]&&(contacts[o.cid].name+' '+(contacts[o.cid].handle||'')).toLowerCase().includes(q)))out.set(o.cid,o)})}}}catch(e){}
   out.forEach(o=>box.append(row('👥',o.name,(o.h?'@'+o.h+' · ':'')+'Room member',()=>{window.akFound({id:o.cid,name:o.name,handle:o.h||''});show('');openProf(o.cid)})))};
  const hRow=()=>{const h=q.replace(/^@/,'');if(!/^[a-z0-9_]{3,20}$/.test(h))return;box.append(row('🔎','@'+h,'Internet te labho (oh online hona chahida)',async()=>{toast('Labh reha…');const r=await window.akLookup(h);if(!r)return toast('@'+h+' nahi labhea — oh hun online nahi hovega');if(r.id===me.id)return toast('Eh tera apna handle hai');window.akFound(r);show('');openProf(r.id)}))};
+ const idRow=()=>{const raw=q.replace(/^@/,''),pre=/^akal-/.test(raw),c=raw.replace(/^akal-/,'').replace(/[^a-z0-9]/g,'');if(!(pre?/^[a-z0-9]{3,20}$/.test(c):/^[a-z0-9]{6}$/.test(c)))return;const id='akal-'+c;if(id===me.id)return;const k=contacts[id];box.append(row('ID',k?k.name:'ID '+c.toUpperCase(),k?('ID '+c.toUpperCase()):'Eh ID di profile kholo (Follow / Message)',()=>{if(!k)window.akFound({id,name:'Friend',handle:''});show('');openProf(id)}))};
  const posts=f=>all.filter(p=>f(p)&&text(p).includes(q)).forEach(p=>box.append(postRow(p)));
  if(pcat)posts(p=>p.cat===pcat);
- else if(cat==='people'){people();if(q){seenRows();hRow()}}
+ else if(cat==='people'){people();if(q){seenRows();idRow();hRow()}}
  else if(cat==='rooms')rooms();
  else if(cat==='image')posts(p=>p.type!=='video');
  else if(cat==='video')posts(p=>p.type==='video');

@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-13-room-v147-metered";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-13-room-v148-ludoprofile";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -3236,7 +3236,23 @@ var x=document.createElement('button');x.type='button';x.id='ak-ludox';x.textCon
 ov.append(fr,x);document.body.appendChild(ov);
 var url=null;
 function html(){var bin=atob(SRC),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder('utf-8').decode(u)}
-btn.onclick=function(){try{if(!url)url=URL.createObjectURL(new Blob([html()],{type:'text/html'}));fr.src=url;ov.classList.add('on')}catch(e){alert('Ludo open ਨਹੀਂ ਹੋਈ')}};
+function akLudoProf(){return new Promise(function(res){try{
+ var m=(typeof me!=='undefined'&&me)?me:null;if(!m){res();return}
+ var L=window.localStorage,nm=Array.from(String(m.name||'').trim()).slice(0,12).join('');
+ var pn=L.getItem('lr-nm')||'',au=L.getItem('ak_ludo_nm')||'';
+ if(nm&&(!pn||pn==='Player'||pn===au)){L.setItem('lr-nm',nm);L.setItem('ak_ludo_nm',nm)}
+ var pic=m.pic;if(!pic||typeof pic!=='string'){res();return}
+ var cur=L.getItem('lr-av0')||'',aa=L.getItem('ak_ludo_av')||'';
+ if(cur&&cur!==aa){res();return}
+ var im=new Image();im.crossOrigin='anonymous';
+ im.onload=function(){try{
+  var mk=function(n,q){var c=document.createElement('canvas');c.width=c.height=n;var x=c.getContext('2d'),z=Math.min(im.width,im.height);x.drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,n,n);return c.toDataURL('image/jpeg',q)};
+  var big=mk(96,.8),tiny=mk(44,.5);
+  if(tiny.length<=5900)L.setItem('lr-avs',tiny);
+  L.setItem('lr-av0',big);L.setItem('ak_ludo_av',big)}catch(e){}res()};
+ im.onerror=function(){res()};im.src=pic;setTimeout(res,1200)
+}catch(e){res()}})}
+btn.onclick=function(){try{if(!url)url=URL.createObjectURL(new Blob([html()],{type:'text/html'}));var go=function(){fr.src=url;ov.classList.add('on')};akLudoProf().then(go,go)}catch(e){alert('Ludo open ਨਹੀਂ ਹੋਈ')}};
 x.onclick=function(){ov.classList.remove('on');fr.src='about:blank'};
 })();
 </script>

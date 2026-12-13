@@ -68,6 +68,14 @@ window.AK_PEER_ALLOW=['akal-peer.onrender.com'];/* sirf eh hosts mannj: hor host
 try{var _ok=function(h){h=String(h||'').replace(/^https?:\/\//,'').replace(/\/.*$/,'').toLowerCase();return window.AK_PEER_ALLOW.indexOf(h)>=0?h:''};var _q=_ok(new URLSearchParams(location.search).get('peer'));if(_q)localStorage.setItem('ak_peerhost',_q);var _h=_ok(localStorage.getItem('ak_peerhost'));if(_h)window.AK_PEER_HOST=_h;else localStorage.removeItem('ak_peerhost')}catch(e){}
 window.AK_PEER=/YOUR-/.test(window.AK_PEER_HOST)?{}:{host:window.AK_PEER_HOST,port:443,path:'/',secure:true,key:'peerjs'};
 
+
+/* === Keep-warm: Render server nu sulan ton bachaao === */
+(function(){var H=window.AK_PEER_HOST;if(!H||/YOUR-/.test(H))return;
+ function ping(){try{fetch('https://'+H+'/',{mode:'no-cors',cache:'no-store'}).catch(function(){})}catch(e){}}
+ ping();setInterval(function(){if(!document.hidden)ping()},4*60*1000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)ping()});
+ window.addEventListener('online',ping)})();
+
 /* === ICE / TURN list === */
 window.akIceArrs=[];window.akTurn=null;
 /* === Cloudflare TURN (free 1000GB/mahina) — Worker ton short-lived keys === */
@@ -86,7 +94,7 @@ window.AK_TURN_API='https://akalturn.peerghospak.workers.dev';
   var ac=window.AbortController?new AbortController():null,tm=ac&&setTimeout(function(){ac.abort()},8000);
   fetch(U,{cache:'no-store',signal:ac?ac.signal:undefined}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(l){
    tries=0;l=clean(l);if(l.length){merge(l);try{localStorage.setItem('ak_cf_turn',JSON.stringify({t:Date.now(),l:l}))}catch(e){}}
-  }).catch(function(){if(tries++<3)setTimeout(load,5000*tries)}).then(function(){if(tm)clearTimeout(tm)})}
+  }).catch(function(){if(tries++<6)setTimeout(load,3000*tries)}).then(function(){if(tm)clearTimeout(tm)})}
  load();setInterval(load,4*3600e3);
  /* app wapas khulle te (mobile) fer ton nawan keys */
  document.addEventListener('visibilitychange',function(){if(!document.hidden){try{var c=JSON.parse(localStorage.getItem('ak_cf_turn')||'null');if(!c||Date.now()-c.t>3*3600e3)load()}catch(e){load()}}});
@@ -1413,8 +1421,6 @@ const iceCfg=()=>{
  else{
   
   
-  s.push({urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'});
-  s.push({urls:['turn:freestun.net:3478','turns:freestun.net:5349'],username:'free',credential:'free'});
  }
  if(window.akTurn)window.akTurn.forEach(function(x){s.unshift(x)});try{window.akIceArrs.push(s)}catch(e){}
  return{iceServers:s,iceCandidatePoolSize:10,bundlePolicy:'max-bundle',rtcpMuxPolicy:'require',sdpSemantics:'unified-plan'};
@@ -1710,7 +1716,7 @@ function autoHost(p0,c){(async()=>{
  if(meta.hp)return fail('Eh room password wala hai — admin online hon te hi khulega');
  if(meta.pv){const h=window.akJiv?await akSha(window.akJiv):'';if(P!==p0)return;if(!h||!meta.ivh||h!==meta.ivh)return fail('Eh private room hai. Sirf admin da bheja invite link hi chalda hai.')}
  host=true;pw='';hc=null;calls={};
- const np=P=new Peer('akroom-'+c,{...(window.AK_PEER||{}),config:iceCfg()});setTimeout(()=>{if(P===np&&!R)fail('Room start nahi hoya (PeerJS connect nahi hoya) [peer-timeout]')},8000);
+ const np=P=new Peer('akroom-'+c,{...(window.AK_PEER||{}),config:iceCfg()});setTimeout(()=>{if(P===np&&!R)fail('Room start nahi hoya (PeerJS connect nahi hoya) [peer-timeout]')},45000);
  try{p0.destroy()}catch(e){}
  np.on('open',id=>{if(P!==np)return;myId=id;
   const mineR=!!meta.own&&meta.own===me.id;

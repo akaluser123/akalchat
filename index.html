@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-13-room-v155-meteredturn";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-14-room-v160-expressturn";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -77,27 +77,24 @@ window.AK_PEER=/YOUR-/.test(window.AK_PEER_HOST)?{}:{host:window.AK_PEER_HOST,po
  window.addEventListener('online',ping)})();
 
 /* === ICE / TURN list === */
-window.akIceArrs=[];window.akTurn=[{urls:'stun:stun.relay.metered.ca:80'},{urls:'turn:global.relay.metered.ca:80',username:'4a44e9a19da27c68755c22ff',credential:'+5EIgrgFVPSaLwJO'},{urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'4a44e9a19da27c68755c22ff',credential:'+5EIgrgFVPSaLwJO'},{urls:'turn:global.relay.metered.ca:443',username:'4a44e9a19da27c68755c22ff',credential:'+5EIgrgFVPSaLwJO'},{urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'4a44e9a19da27c68755c22ff',credential:'+5EIgrgFVPSaLwJO'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
-/* === Cloudflare TURN (free 1000GB/mahina) — Worker ton short-lived keys === */
-window.AK_TURN_API='https://akalturn.peerghospak.workers.dev';
-(function(){var U=window.AK_TURN_API;if(!U)return;
- function clean(l){return(Array.isArray(l)?l:[]).filter(function(x){return x&&x.urls})}
- function merge(list){
-  list=clean(list);if(!list.length)return;
-  var cur=clean(window.akTurn);
+window.akIceArrs=[];window.akTurn=[{urls:'stun:stun.relay.metered.ca:80'},{urls:'turn:global.relay.metered.ca:80',username:'4a44e9a19da27c68755c22ff',credential:'+5EIgrgFVPSaLwJO'},{urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'4a44e9a19da27c68755c22ff',credential:'+5EIgrgFVPSaLwJO'},{urls:'turn:global.relay.metered.ca:443',username:'4a44e9a19da27c68755c22ff',credential:'+5EIgrgFVPSaLwJO'},{urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'4a44e9a19da27c68755c22ff',credential:'+5EIgrgFVPSaLwJO'},{urls:'turn:free.expressturn.com:3478',username:'000000002112660594',credential:'topHYqvnp5WyDNTEzOpuNKg992k='},{urls:'turn:free.expressturn.com:3478?transport=tcp',username:'000000002112660594',credential:'topHYqvnp5WyDNTEzOpuNKg992k='},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
+/* === Metered Open Relay (20 GB/mahina free) — credentials API ton === */
+window.AK_OR_URL='';/* ethe URL paao: https://openrelayproject.metered.ca/api/v1/turn/credentials?apiKey=TUHADI_KEY */
+(function(){var U=window.AK_OR_URL;if(!U)return;
+ function ok(l){return(Array.isArray(l)?l:[]).filter(function(x){return x&&x.urls})}
+ function add(list){list=ok(list);if(!list.length)return;
+  var cur=ok(window.akTurn);
   window.akTurn=list.concat(cur.filter(function(c){return !list.some(function(l){return JSON.stringify(l.urls)===JSON.stringify(c.urls)})}));
   window.akIceArrs.forEach(function(a){list.forEach(function(x){if(a.indexOf(x)<0)a.unshift(x)})})}
- /* purani cache (5 ghante tak) */
- try{var c=JSON.parse(localStorage.getItem('ak_cf_turn')||'null');if(c&&Date.now()-c.t<5*3600e3)merge(c.l)}catch(e){}
+ try{var c=JSON.parse(localStorage.getItem('ak_or_turn')||'null');if(c&&Date.now()-c.t<12*3600e3)add(c.l)}catch(e){}
  var tries=0;
  function load(){
   var ac=window.AbortController?new AbortController():null,tm=ac&&setTimeout(function(){ac.abort()},8000);
   fetch(U,{cache:'no-store',signal:ac?ac.signal:undefined}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(l){
-   tries=0;if(l&&!Array.isArray(l)){l=l.iceServers||l}if(l&&!Array.isArray(l))l=[l];l=clean(l);if(l.length){merge(l);try{localStorage.setItem('ak_cf_turn',JSON.stringify({t:Date.now(),l:l}))}catch(e){}}
-  }).catch(function(){if(tries++<6)setTimeout(load,3000*tries)}).then(function(){if(tm)clearTimeout(tm)})}
- load();setInterval(load,4*3600e3);
- /* app wapas khulle te (mobile) fer ton nawan keys */
- document.addEventListener('visibilitychange',function(){if(!document.hidden){try{var c=JSON.parse(localStorage.getItem('ak_cf_turn')||'null');if(!c||Date.now()-c.t>3*3600e3)load()}catch(e){load()}}});
+   tries=0;if(l&&!Array.isArray(l))l=l.iceServers||[l];l=ok(l);
+   if(l.length){add(l);try{localStorage.setItem('ak_or_turn',JSON.stringify({t:Date.now(),l:l}))}catch(e){}}
+  }).catch(function(){if(tries++<4)setTimeout(load,3000*tries)}).then(function(){if(tm)clearTimeout(tm)})}
+ load();setInterval(load,6*3600e3);
 })();
 
 </script>

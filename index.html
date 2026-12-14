@@ -1237,6 +1237,7 @@ let akPend=null;
 function akSig(id,o){if(!id)return;send(id,o,true).then(ok=>{if(!ok)setTimeout(()=>{send(id,o,true).catch(()=>{})},1200)}).catch(()=>{})}
 function akCallSig(id,d){
  const same=(a,b)=>!a||!b||a===b;
+ if(d&&d.t==='cend'&&d.cid){window.akDead=window.akDead||{};window.akDead[d.cid]=Date.now()}
  if(d.t==='cring'){if(call&&cinf&&cinf.out&&cinf.id===id&&!cinf.t0&&same(cinf.cid,d.cid)){cinf.rang=1;$('cs').textContent='Ringing…'}return}
  /* caller ne ringing dauran hi kat ditti */
  if(incoming&&incoming.peer===id&&same((incoming.metadata||{}).cid,d.cid)){
@@ -1276,6 +1277,7 @@ function endCall(remote){
  try{clearInterval(window.akRB)}catch(e){}
  try{clearInterval(window.akCT)}catch(e){}window.akCT=0;window.akWeak=0;
  const sg=cinf&&remote!==true?{id:cinf.id,cid:cinf.cid}:null;
+ try{if(cinf&&cinf.cid){window.akDead=window.akDead||{};window.akDead[cinf.cid]=Date.now()}}catch(e){}
  if(window.callLiveOn){window.callLiveOn=false;liveOff('ak-call')}
  try{clearInterval(window.akCallWd)}catch(e){}
  try{$('callscr').className='ov'}catch(e){}
@@ -1286,7 +1288,7 @@ function endCall(remote){
  lstream=null;
  try{$('rv').srcObject=null;$('lv').srcObject=null}catch(e){}
  try{ring(false)}catch(e){}
- if(sg)akSig(sg.id,{t:'cend',cid:sg.cid,r:'end'});
+ if(sg){const sig=()=>{try{akSig(sg.id,{t:'cend',cid:sg.cid,r:'end'})}catch(e){}};sig();setTimeout(sig,1500);setTimeout(sig,4500)}
 }
 async function startCall(k,id=cur){
  if(call||!id)return;if(!peer||!peer.open)return alert('Server ਨਾਲ connect ਨਹੀਂ');
@@ -1561,6 +1563,7 @@ function initPeer(){
  P.on('connection',setup);
  P.on('call',c=>{
   const m=c.metadata||{};
+  if(m.cid&&window.akDead&&window.akDead[m.cid]&&Date.now()-window.akDead[m.cid]<180000){try{c.close()}catch(e){}return}
   if(m.cid&&incoming&&incoming.peer===c.peer&&(incoming.metadata||{}).cid===m.cid){
    const old=incoming;incoming=c;try{old.close()}catch(e){}
    akSig(c.peer,{t:'cring',cid:m.cid});c.on('close',()=>{if(incoming===c){incoming=null;ring(false);$('incoming').classList.remove('on')}});return}
@@ -4759,6 +4762,7 @@ setInterval(function(){try{if(typeof peer!=='undefined'&&peer&&peer.disconnected
  function doMute(){var t=aud();if(!t.length)return;var en=!t[0].enabled;t.forEach(function(x){x.enabled=en});G('mu').classList.toggle('off',!en)}
  function doCam(){var t=vid();if(!t.length)return;var en=!t[0].enabled;t.forEach(function(x){x.enabled=en});G('cm').classList.toggle('off',!en)}
  function doEnd(){
+  try{var c0=G('callscr');if(c0)c0.className='ov'}catch(e){}
   try{endCall()}catch(e){console.warn('endCall',e)}
   setTimeout(function(){try{
    var c=G('callscr');if(c&&/\bon\b/.test(c.className))c.className='ov';
@@ -4774,6 +4778,7 @@ setInterval(function(){try{if(typeof peer!=='undefined'&&peer&&peer.disconnected
   var n=Date.now();if(n-last<400)return;last=n;
   if(id==='end')doEnd();else if(id==='mu')doMute();else doCam()}
  document.addEventListener('pointerup',h,true);
+ document.addEventListener('touchend',h,true);
  document.addEventListener('click',h,true);
  /* nawi call shuru hove tan mute/camera button reset */
  try{var was=false;new MutationObserver(function(){var c=G('callscr'),on=!!c&&/\bon\b/.test(c.className);

@@ -1,14 +1,13 @@
-
 {
   "name": "akalchat-server",
   "version": "1.0.0",
   "private": true,
-  "main": "server/server.js",
+  "main": "server.js",
   "scripts": {
-    "start": "node server/server.js"
+    "start": "node server.js"
   },
   "engines": {
-    "node": "20.x"
+    "node": ">=20"
   },
   "dependencies": {
     "express": "^4.21.2",

@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.akalchat.app",
+    "sha256_cert_fingerprints": ["AE:B4:65:3C:A7:FD:3C:88:D8:B7:1D:AD:86:B0:56:73:D0:C0:67:04:3F:56:6E:B4:D8:63:85:99:92:9F:C1:D5"]
+  }
+}]

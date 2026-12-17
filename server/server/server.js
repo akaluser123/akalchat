@@ -1,4 +1,3 @@
-
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
@@ -8,47 +7,92 @@ const { AccessToken } = require("livekit-server-sdk");
 dotenv.config();
 
 const app = express();
-app.use(cors());
-app.use(express.json());
+
+// Sirf tuhadi site nu allow karo. Render > Environment ch ALLOWED_ORIGINS paa ke badal sakde ho
+// (comma naal alag karo), jivein: https://akaluser123.github.io,https://tuhada-domain.com
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "https://akaluser123.github.io")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: function (origin, cb) {
+      // origin nahi hunda jad request browser ton nahi aundi (curl, health check). Token bina login kamm nahi karda.
+      if (!origin || ALLOWED_ORIGINS.includes(origin)) return cb(null, true);
+      return cb(null, false);
+    },
+  })
+);
+app.use(express.json({ limit: "10kb" }));
 
 const PORT = process.env.PORT || 3000;
 
 // Firebase Admin connection
+if (!process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+  console.error("FIREBASE_SERVICE_ACCOUNT_JSON missing in environment");
+  process.exit(1);
+}
 if (!admin.apps.length) {
-  const serviceAccount = JSON.parse(
-    process.env.FIREBASE_SERVICE_ACCOUNT_JSON
-  );
-
+  let serviceAccount;
+  try {
+    serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+  } catch (e) {
+    console.error("FIREBASE_SERVICE_ACCOUNT_JSON is not valid JSON");
+    process.exit(1);
+  }
   admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount)
+    credential: admin.credential.cert(serviceAccount),
   });
 }
 
 async function verifyUser(req, res, next) {
   try {
     const header = req.headers.authorization || "";
-    const token = header.startsWith("Bearer ")
-      ? header.substring(7)
-      : "";
+    const token = header.startsWith("Bearer ") ? header.substring(7) : "";
 
     if (!token) {
       return res.status(401).json({ error: "Login required" });
     }
 
-    req.user = await admin.auth().verifyIdToken(token);
+    // true = deleted / disabled / revoked accounts da token vi reject hunda hai
+    req.user = await admin.auth().verifyIdToken(token, true);
     next();
   } catch (error) {
     return res.status(401).json({ error: "Invalid login" });
   }
 }
 
+// Chhota rate limit (har user lai): 30 token / 10 minute. Kharcha te misuse rokda hai.
+const hits = new Map();
+function rateLimit(req, res, next) {
+  const now = Date.now();
+  const windowMs = 10 * 60 * 1000;
+  const max = 30;
+  const key = req.user.uid;
+  let h = hits.get(key);
+  if (!h || now > h.reset) {
+    h = { count: 0, reset: now + windowMs };
+    hits.set(key, h);
+  }
+  h.count += 1;
+  if (h.count > max) {
+    return res.status(429).json({ error: "Too many requests, try later" });
+  }
+  next();
+}
+setInterval(function () {
+  const now = Date.now();
+  for (const [k, v] of hits) if (now > v.reset) hits.delete(k);
+}, 10 * 60 * 1000).unref();
+
 app.get("/", (req, res) => {
   res.json({ status: "AKAL CHAT server running" });
 });
 
-app.post("/api/livekit/token", verifyUser, async (req, res) => {
+app.post("/api/livekit/token", verifyUser, rateLimit, async (req, res) => {
   try {
-    const { roomName } = req.body;
+    const { roomName } = req.body || {};
 
     if (
       typeof roomName !== "string" ||
@@ -66,7 +110,7 @@ app.post("/api/livekit/token", verifyUser, async (req, res) => {
 
     const accessToken = new AccessToken(apiKey, apiSecret, {
       identity: req.user.uid,
-      ttl: "1h"
+      ttl: "1h",
     });
 
     accessToken.addGrant({
@@ -74,7 +118,7 @@ app.post("/api/livekit/token", verifyUser, async (req, res) => {
       room: roomName,
       canPublish: true,
       canSubscribe: true,
-      canPublishData: true
+      canPublishData: true,
     });
 
     const jwt = await accessToken.toJwt();
@@ -83,7 +127,7 @@ app.post("/api/livekit/token", verifyUser, async (req, res) => {
       token: jwt,
       serverUrl: process.env.LIVEKIT_URL,
       roomName,
-      identity: req.user.uid
+      identity: req.user.uid,
     });
   } catch (error) {
     console.error("Token error:", error.message);

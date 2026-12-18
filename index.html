@@ -4622,12 +4622,26 @@ window.AK_GCLIENT=''; /* Firebase > Authentication > Google > Web SDK configurat
  }
  $('akgoogle').onclick=async function(){
   if(!akAuth)return say('Firebase load nahi hoya. Internet check karo.');
+  var CAP=window.Capacitor,isNative=false;
+  try{isNative=!!(CAP&&((CAP.isNativePlatform&&CAP.isNativePlatform())||(CAP.getPlatform&&CAP.getPlatform()!=='web')))}catch(x){}
   try{
-   var p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-   var r=await akAuth.signInWithPopup(p),u=r.user;
+   var u;
+   if(isNative){
+    /* APK (WebView): Google web login block karda hai, isliye native Google Sign-In */
+    var FA=CAP.Plugins&&CAP.Plugins.AkGoogle;
+    if(!FA)return say('Native Google login app vich nahi hai. Nava APK install karo.');
+    var res=await FA.signInWithGoogle();
+    var idt=res&&res.credential&&res.credential.idToken;
+    if(!idt)return say('Google ton token nahi mili');
+    u=(await akAuth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(idt))).user;
+   }else{
+    var p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+    u=(await akAuth.signInWithPopup(p)).user;
+   }
    if(!u.email)return say('Google ton email nahi mili');
    await finish(u,u.email.toLowerCase(),u.email.split('@')[0])
   }catch(e){
+   if(isNative){var m=String((e&&(e.message||e.code))||'');if(/cancel/i.test(m))return say('Login band kar ditta');return say('Google login fail: '+m)}
    if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){try{await akAuth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());return}catch(x){e=x}}
    say(errTxt(e))
   }

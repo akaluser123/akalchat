@@ -4641,7 +4641,7 @@ window.AK_GCLIENT=''; /* Firebase > Authentication > Google > Web SDK configurat
    if(!u.email)return say('Google ton email nahi mili');
    await finish(u,u.email.toLowerCase(),u.email.split('@')[0])
   }catch(e){
-   if(isNative){var m=String((e&&(e.message||e.code))||'');if(/cancel/i.test(m))return say('Login band kar ditta');return say('Google login fail: '+m)}
+   if(isNative){var m=String((e&&(e.message||e.code))||'');return say(/^cancelled$/i.test(m)?'Login band kar ditta':'Google login fail: '+m)}
    if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){try{await akAuth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());return}catch(x){e=x}}
    say(errTxt(e))
   }

@@ -41,7 +41,26 @@ jobs:
           test -f app/google-services.json || { echo "ERROR: google-services.json missing (add secret GOOGLE_SERVICES_JSON)"; exit 1; }
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
+      - name: Build signed release AAB for Play Store (only if release secrets exist)
+        env:
+          RKS: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -n "$RKS" ]; then
+            printf '%s' "$RKS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            export RELEASE_KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
+            gradle bundleRelease --no-daemon
+          else
+            echo "Release secrets not set: skipping AAB"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: akalchat-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: akalchat-release-aab
+          path: app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: ignore

@@ -22,6 +22,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
+      - name: Use fixed debug keystore (same SHA-1 every build)
+        run: |
+          KS=$(ls debug.keystore 2>/dev/null || find . -maxdepth 2 -name debug.keystore | head -1)
+          [ -n "$KS" ] || { echo "ERROR: debug.keystore missing in repo"; exit 1; }
+          mkdir -p ~/.android
+          cp "$KS" ~/.android/debug.keystore
+          echo "=== SHA-1 to add in Firebase ==="
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA1|SHA256"
       - name: Put google-services.json in place
         env:
           GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}

@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "865182252758-fbomj20vu2c0lvr06664e8hojn4r7cg8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.akalchat.app",
+            "certificate_hash": "a5d3494e457938ca2959e8f75e6ca7db28a2f768"
+          }
+        },
+        {
           "client_id": "865182252758-s9vftvqgn1cg5ht0jcksv8f9gisu2dls.apps.googleusercontent.com",
           "client_type": 3
         }

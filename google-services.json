@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "865182252758",
+    "project_id": "akalchat",
+    "storage_bucket": "akalchat.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:865182252758:android:89fed52c339ff0fe915377",
+        "android_client_info": {
+          "package_name": "com.akalchat.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "865182252758-s9vftvqgn1cg5ht0jcksv8f9gisu2dls.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD4YlNUEzsE5iZsS1KufI0WZ80cMgVy1t0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "865182252758-s9vftvqgn1cg5ht0jcksv8f9gisu2dls.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

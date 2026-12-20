@@ -540,9 +540,28 @@ window.akGTxt=function(g){return g==='m'?' ♂':g==='f'?' ♀':''};
 <div id="incoming" class="ov"><div id="in" style="font-size:22px"></div><div style="display:flex;gap:16px"><button id="acc" aria-label="Answer"><svg viewBox="0 0 24 24" width="34" height="34" fill="#fff" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.6 21 3 13.4 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button><button id="dec" aria-label="Decline"><svg viewBox="0 0 24 24" width="34" height="34" fill="#fff" aria-hidden="true" style="transform:rotate(135deg)"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.6 21 3 13.4 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button></div></div>
 <button id="akpill" type="button" style="display:none"></button><div id="callscr" class="ov"><video id="rv" autoplay playsinline></video><video id="lv" autoplay muted playsinline></video>
  <button id="akfs" type="button" aria-label="Video vadi karo">⤢</button><div id="cinfo"><b id="cn"></b><br><small id="cs"></small></div>
- <div id="flt"></div>
- <div id="cbar"><button id="cmin" aria-label="Chat"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-4 3.5V17H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="currentColor"/></svg></button><button id="mu" aria-label="Mute"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/><line class="sl" x1="4" y1="4" x2="20" y2="20"/></svg></button><button id="cm" aria-label="Camera on/off"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="12" height="10" rx="2.5" fill="currentColor"/><path d="M16 11l5-3v8l-5-3z" fill="currentColor"/><line class="sl" x1="4" y1="4" x2="20" y2="20"/></svg></button><button id="flip" aria-label="Flip camera"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8a8 8 0 0 0-14-2M4 3.5V8h4.5M4 16a8 8 0 0 0 14 2M20 20.5V16h-4.5"/></svg></button><button id="end" aria-label="End call"><svg viewBox="0 0 24 24" width="28" height="28" fill="#fff" aria-hidden="true" style="transform:rotate(135deg)"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.6 21 3 13.4 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button></div></div>
+ <div id="akdock"><div id="aksc"><div id="flt"></div>
+ <div id="cbar"><button id="cmin" aria-label="Chat"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-4 3.5V17H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="currentColor"/></svg></button><button id="mu" aria-label="Mute"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/><line class="sl" x1="4" y1="4" x2="20" y2="20"/></svg></button><button id="cm" aria-label="Camera on/off"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="12" height="10" rx="2.5" fill="currentColor"/><path d="M16 11l5-3v8l-5-3z" fill="currentColor"/><line class="sl" x1="4" y1="4" x2="20" y2="20"/></svg></button><button id="flip" aria-label="Flip camera"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8a8 8 0 0 0-14-2M4 3.5V8h4.5M4 16a8 8 0 0 0 14 2M20 20.5V16h-4.5"/></svg></button><button id="end" aria-label="End call"><svg viewBox="0 0 24 24" width="28" height="28" fill="#fff" aria-hidden="true" style="transform:rotate(135deg)"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.6 21 3 13.4 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button></div></div></div></div>
 
+<style id="ak-dock">
+/* video call: sab buttons + filters ikko line ch, sarka ke (swipe) vekho; End button hamesha labe kinare fix */
+#akdock,#aksc{display:contents}
+#callscr.video #akdock{display:flex;align-items:center;gap:8px;width:100%;margin-top:auto;position:relative;z-index:2;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px)) 0;background:linear-gradient(transparent,rgba(0,0,0,.55));box-sizing:border-box}
+#callscr.video #aksc{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 6px 0 14px;touch-action:pan-x;overscroll-behavior-x:contain}
+#callscr.video #aksc::-webkit-scrollbar{display:none}
+#callscr.video #cbar,#callscr.video #flt{display:contents!important;background:none!important}
+#callscr.video #cbar button{flex:none;width:56px;height:56px;margin:0}
+#callscr.video #flt button{margin:0!important}
+#callscr.video #cbar button{order:1}#callscr.video #flt button{order:2}
+#callscr.video #cbar::after{content:"";flex:0 0 3px;height:40px;border-radius:2px;background:#ffffff40;order:1}
+#callscr.video #flt::after{content:"";flex:0 0 12px;order:3}
+#callscr.video #akdock>#end{border-radius:50%;flex:none;width:56px;height:56px;margin:0;box-shadow:0 0 0 6px rgba(0,0,0,.35),inset 0 -4px 8px rgba(0,0,0,.22)}
+</style>
+<script id="ak-dock-js">
+(function(){var c=document.getElementById('callscr'),d=document.getElementById('akdock'),bar=document.getElementById('cbar'),e=document.getElementById('end');if(!c||!d||!bar||!e)return;
+ function fit(){var v=c.classList.contains('video');if(v&&e.parentNode!==d)d.appendChild(e);else if(!v&&e.parentNode!==bar)bar.appendChild(e)}
+ new MutationObserver(fit).observe(c,{attributes:true,attributeFilter:['class']});fit()})();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -1144,8 +1163,10 @@ function onData(id,d,n){
  else if(d.t==='like'&&typeof d.id==='string'&&d.id.startsWith(me.id+'-')){const m=likes();(m[d.id]=m[d.id]||{})[id]=d.on?1:0;setLS('ak_likes',m);bcast(d.id);if(on('feed')||on('prof'))rFeed()}
 }
 
-const media0=k=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:k==='video'?{facingMode:'user'}:false});
-const AUD0={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+window.akHD=true; /* HD hamesha ON (off da option nahi) */
+const akVC=fm=>{const o={width:{ideal:window.akHD?1920:1280},height:{ideal:window.akHD?1080:720},frameRate:{ideal:30}};if(fm)o.facingMode=fm;return o};
+const media0=k=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,sampleRate:{ideal:48000},channelCount:{ideal:1},sampleSize:{ideal:16}},video:k==='video'?akVC('user'):false});
+const AUD0={echoCancellation:true,noiseSuppression:true,autoGainControl:true,sampleRate:{ideal:48000},channelCount:{ideal:1}};
 const media=async k=>{if(window.akPerm&&!(await akPerm.ensure(k))){const e=new Error('perm');e.akperm=1;throw e}
  let s;
  try{s=await media0(k)}catch(e){
@@ -1156,9 +1177,9 @@ const media=async k=>{if(window.akPerm&&!(await akPerm.ensure(k))){const e=new E
  }
  return k==='video'?akBeauty(s):s};
 /* ===== Snapchat-style beauty filters for video call (smooth skin + glow, applied to what the friend sees too) ===== */
-const AKF=[{n:'Off',e:'⭕',s:0,b:0,p:0},{n:'Soft',e:'🌸',s:.45,b:.12,p:0},{n:'Glow',e:'✨',s:.6,b:.32,p:.04},{n:'Gora',e:'🤍',s:.7,b:.5,p:.03},{n:'Cute',e:'🍑',s:.65,b:.34,p:.14},{n:'B&W',e:'⚫',s:.25,b:0,p:0,k:'bw'},{n:'Sepia',e:'🟤',s:.25,b:.05,p:0,k:'sepia'},{n:'Warm',e:'🌅',s:.35,b:.12,p:0,k:'warm'},{n:'Cool',e:'🧊',s:.35,b:.1,p:0,k:'cool'},{n:'Vivid',e:'🌈',s:.3,b:.08,p:0,k:'vivid'},{n:'Vintage',e:'📼',s:.3,b:0,p:0,k:'vintage'},{n:'Dream',e:'☁️',s:.55,b:.25,p:.06,k:'dream'},{n:'Neon',e:'💜',s:.2,b:0,p:0,k:'neon'},{n:'Night',e:'🌙',s:.25,b:0,p:0,k:'night'},{n:'Cinema',e:'🎬',s:.25,b:0,p:0,k:'cine'},{n:'Rose',e:'🌹',s:.5,b:.2,p:.08,k:'rose'},{n:'Gold',e:'🌇',s:.4,b:.18,p:0,k:'gold'},{n:'Noir',e:'🖤',s:.2,b:0,p:0,k:'noir'},{n:'Sunset',e:'🌆',s:.35,b:.1,p:0,k:'sunset'},{n:'Focus',e:'🎯',s:.45,b:.2,p:0,k:'focus'}];
+const AKF=[{n:'Off',e:'⭕',s:0,b:0,p:0},{n:'Soft',e:'🌸',s:.45,b:.12,p:0,sk:.6},{n:'Glow',e:'✨',s:.6,b:.32,p:.04,sk:.7},{n:'Gora',e:'🤍',s:.7,b:.5,p:.03,sk:.8},{n:'Cute',e:'🍑',s:.65,b:.34,p:.14,sk:.8},{n:'Baby',e:'🍼',s:.8,b:.5,p:.2,sk:.9},{n:'Bunny',e:'🐰',s:.7,b:.42,p:.26,sk:.85,k:'pastel'},{n:'Doll',e:'🎀',s:.75,b:.45,p:.18,sk:.9,k:'rose'},{n:'HD Clear',e:'🔷',s:.2,b:.05,p:0,hd:1,k:'hdclear'},{n:'HD Pro',e:'💎',s:.2,b:.05,p:0,hd:1,k:'hdpro'},{n:'HD Face',e:'🧑',s:.5,b:.2,p:.06,sk:.55,hd:1,k:'hdclear'},{n:'Bright',e:'🔆',s:.2,b:.1,p:0,k:'bright'},{n:'B&W',e:'⚫',s:.25,b:0,p:0,k:'bw'},{n:'Sepia',e:'🟤',s:.25,b:.05,p:0,k:'sepia'},{n:'Warm',e:'🌅',s:.35,b:.12,p:0,k:'warm'},{n:'Cool',e:'🧊',s:.35,b:.1,p:0,k:'cool'},{n:'Vivid',e:'🌈',s:.3,b:.08,p:0,k:'vivid'},{n:'Vintage',e:'📼',s:.3,b:0,p:0,k:'vintage'},{n:'Dream',e:'☁️',s:.55,b:.25,p:.06,k:'dream'},{n:'Neon',e:'💜',s:.2,b:0,p:0,k:'neon'},{n:'Night',e:'🌙',s:.25,b:0,p:0,k:'night'},{n:'Cinema',e:'🎬',s:.25,b:0,p:0,k:'cine'},{n:'Rose',e:'🌹',s:.5,b:.2,p:.08,k:'rose'},{n:'Gold',e:'🌇',s:.4,b:.18,p:0,k:'gold'},{n:'Noir',e:'🖤',s:.2,b:0,p:0,k:'noir'},{n:'Sunset',e:'🌆',s:.35,b:.1,p:0,k:'sunset'},{n:'Focus',e:'🎯',s:.45,b:.2,p:0,k:'focus'},{n:'Pastel',e:'🧁',s:.4,b:.15,p:.05,sk:.5,k:'pastel'},{n:'Mint',e:'🍃',s:.3,b:.08,p:0,k:'mint'},{n:'Lavender',e:'🪻',s:.4,b:.12,p:.03,sk:.5,k:'lavender'},{n:'Cherry',e:'🍒',s:.35,b:.1,p:.08,sk:.5,k:'cherry'},{n:'Anime',e:'🎌',s:.4,b:.2,p:.06,sk:.6,k:'anime'},{n:'VHS',e:'📺',s:.2,b:0,p:0,k:'vhs'}];
 let akFi=(()=>{try{const v=+localStorage.getItem('ak_flt');return v>=0&&v<AKF.length?v:2}catch(e){return 2}})();
-function akFltUi(){const w=$('flt');if(!w)return;w.innerHTML='';AKF.forEach((f,i)=>{const b=document.createElement('button');b.className=i===akFi?'on':'';b.innerHTML='<span>'+f.e+'</span><small>'+f.n+'</small>';b.onclick=()=>{akFi=i;try{localStorage.setItem('ak_flt',i)}catch(e){}akFltUi()};w.append(b)});try{const on=w.querySelector('.on');if(on){const r=on.getBoundingClientRect(),wr=w.getBoundingClientRect();w.scrollLeft+=(r.left+r.width/2)-(wr.left+wr.width/2)}}catch(e){}}
+function akFltUi(){const w=$('flt');if(!w)return;w.innerHTML='';AKF.forEach((f,i)=>{const b=document.createElement('button');b.className=i===akFi?'on':'';b.innerHTML='<span>'+f.e+'</span><small>'+f.n+'</small>';b.onclick=()=>{akFi=i;try{localStorage.setItem('ak_flt',i)}catch(e){}akFltUi()};w.append(b)});try{const dk=$('aksc')||w,on=w.querySelector('.on');if(on){const r=on.getBoundingClientRect(),wr=dk.getBoundingClientRect();dk.scrollLeft+=(r.left+r.width/2)-(wr.left+wr.width/2)}}catch(e){}}
 
 /* ===== extra video-call looks (canvas blend modes: Chrome + Safari) ===== */
 function akLook(k,x,sm,v,W,H){
@@ -1178,6 +1199,15 @@ function akLook(k,x,sm,v,W,H){
   case 'gold':fill('soft-light','rgb(255,185,60)',.6);fill('overlay','rgb(255,205,130)',.14);vig(.2);break;
   case 'noir':fill('saturation','#808080');x.globalCompositeOperation='overlay';x.globalAlpha=.6;x.drawImage(x.canvas,0,0);x.globalAlpha=1;vig(.5);break;
   case 'sunset':{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgb(255,110,50)');g.addColorStop(1,'rgb(170,60,210)');x.globalCompositeOperation='soft-light';x.globalAlpha=.75;x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=1;break}
+  case 'hdclear':x.globalCompositeOperation='overlay';x.globalAlpha=.5;x.drawImage(v,0,0,W,H);x.globalAlpha=1;fill('soft-light','#ffffff',.1);break;
+  case 'hdpro':x.globalCompositeOperation='overlay';x.globalAlpha=.8;x.drawImage(v,0,0,W,H);x.globalAlpha=1;fill('saturation','rgb(255,0,60)',.14);fill('soft-light','rgb(255,200,150)',.12);vig(.18);break;
+  case 'bright':fill('screen','rgb(62,62,62)');fill('soft-light','#ffffff',.3);break;
+  case 'pastel':fill('screen','rgb(50,42,62)');fill('soft-light','rgb(255,190,230)',.4);fill('saturation','#808080',.2);break;
+  case 'mint':fill('soft-light','rgb(80,255,200)',.45);fill('screen','rgb(20,38,34)');break;
+  case 'lavender':fill('soft-light','rgb(180,140,255)',.5);fill('screen','rgb(40,30,55)');break;
+  case 'cherry':fill('soft-light','rgb(255,60,100)',.5);fill('overlay','rgb(255,150,170)',.12);break;
+  case 'anime':x.globalCompositeOperation='overlay';x.globalAlpha=.6;x.drawImage(v,0,0,W,H);x.globalAlpha=1;fill('saturation','rgb(255,0,60)',.35);fill('soft-light','#ffffff',.2);break;
+  case 'vhs':fill('multiply','rgb(255,238,238)',.6);x.globalCompositeOperation='screen';x.globalAlpha=.22;x.drawImage(v,Math.max(2,W/180),0,W,H);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.fillStyle='rgba(0,0,0,.13)';for(let y=0;y<H;y+=4)x.fillRect(0,y,W,2);break;
   case 'focus':vig(.6);fill('soft-light','rgb(255,255,255)',.18);break;
   case 'cine':fill('soft-light','rgb(0,140,160)',.35);fill('soft-light','rgb(255,140,60)',.25);vig(.3);x.globalCompositeOperation='source-over';x.fillStyle='#000';x.fillRect(0,0,W,Math.round(H*.1));x.fillRect(0,H-Math.round(H*.1),W,Math.round(H*.1));break;
  }
@@ -1193,7 +1223,30 @@ function akBeauty(raw){
   const vis=()=>{if(!document.hidden)v.play().catch(()=>{})};document.addEventListener('visibilitychange',vis);
   const c=document.createElement('canvas'),x=c.getContext('2d'),sm=document.createElement('canvas'),sx=sm.getContext('2d');
   const out=c.captureStream(30);raw.getAudioTracks().forEach(t=>out.addTrack(t));
-  let cap=800,ema=0,nf=0;
+  let cap=800,ema=0,nf=0,lastHd=0,mkOK=false;
+  const mk=document.createElement('canvas'),mx=mk.getContext('2d',{willReadFrequently:true}),mb=document.createElement('canvas'),mbx=mb.getContext('2d'),lay=document.createElement('canvas'),lx=lay.getContext('2d'),CF=('filter' in mx);
+  /* sirf chamdi (skin) wale hisse di mask: Cb/Cr colour range. Background te kapde sharp rehande ne */
+  function skinMask(){try{const w=sm.width,h=sm.height;if(mk.width!==w||mk.height!==h){mk.width=w;mk.height=h}
+   const d=sx.getImageData(0,0,w,h).data,o=mx.createImageData(w,h),q=o.data;let n=0;
+   for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(r<60||r<=g||g<=b*.85)continue;
+    const Cb=128-.168736*r-.331264*g+.5*b,Cr=128+.5*r-.418688*g-.081312*b;
+    if(Cb>=77&&Cb<=127&&Cr>=135&&Cr<=173){q[i+3]=255;n++}}
+   mx.putImageData(o,0,0);return n>w*h*.012}catch(e){return false}}
+  function skinFx(f,W,H){
+   if(lay.width!==W||lay.height!==H){lay.width=W;lay.height=H;mb.width=W;mb.height=H}
+   mbx.globalCompositeOperation='source-over';mbx.clearRect(0,0,W,H);mbx.imageSmoothingEnabled=true;
+   if(CF)mbx.filter='blur('+Math.max(2,Math.round(W/80))+'px)';mbx.drawImage(mk,0,0,W,H);if(CF)mbx.filter='none';
+   /* 1) smooth: blurred frame, sirf skin te */
+   lx.globalCompositeOperation='source-over';lx.clearRect(0,0,W,H);lx.imageSmoothingEnabled=true;lx.drawImage(sm,0,0,W,H);
+   lx.globalCompositeOperation='destination-in';lx.drawImage(mb,0,0);
+   x.globalCompositeOperation='source-over';x.globalAlpha=f.sk;x.drawImage(lay,0,0);x.globalAlpha=1;
+   /* 2) gora / glow: skin te halka chitta */
+   if(f.b){lx.globalCompositeOperation='source-over';lx.clearRect(0,0,W,H);lx.fillStyle='rgb(255,238,230)';lx.fillRect(0,0,W,H);lx.globalCompositeOperation='destination-in';lx.drawImage(mb,0,0);
+    x.globalCompositeOperation='soft-light';x.globalAlpha=Math.min(1,f.b*1.5);x.drawImage(lay,0,0);x.globalAlpha=1}
+   /* 3) cute: gallan te gulabi ragat */
+   if(f.p){lx.globalCompositeOperation='source-over';lx.clearRect(0,0,W,H);lx.fillStyle='rgb(255,110,150)';lx.fillRect(0,0,W,H);lx.globalCompositeOperation='destination-in';lx.drawImage(mb,0,0);
+    x.globalCompositeOperation='soft-light';x.globalAlpha=Math.min(1,f.p*3);x.drawImage(lay,0,0);x.globalAlpha=1}
+   x.globalCompositeOperation='source-over'}
   try{const vt0=out.getVideoTracks()[0];if(vt0)vt0.contentHint='motion'}catch(e){}
   out.raw=raw;let tm=setInterval(draw,40);
   out.stopFx=()=>{clearInterval(tm);document.removeEventListener('visibilitychange',vis);v.srcObject=null;try{v.remove()}catch(e){}};
@@ -1201,7 +1254,7 @@ function akBeauty(raw){
    const prev=out._fm||((vt.getSettings&&vt.getSettings().facingMode)||'user'),want=prev==='environment'?'user':'environment';
    vt.stop();out.raw.removeTrack(vt);
    const gu=o=>navigator.mediaDevices.getUserMedia(o);
-   const get=async fm=>{try{return await gu({video:{facingMode:{exact:fm}},audio:false})}catch(e){return await gu({video:{facingMode:{ideal:fm}},audio:false})}};
+   const get=async fm=>{try{return await gu({video:akVC({exact:fm}),audio:false})}catch(e){return await gu({video:akVC({ideal:fm}),audio:false})}};
    let ns,got=want;try{ns=await get(want)}catch(e){try{ns=await get(prev);got=prev}catch(e2){
     /* dowein fail: purani camera kisse tarah wapas lao, nahi tan video kaali reh jaandi si */
     try{ns=await gu({video:true,audio:false});got=prev}catch(e3){throw e}}}
@@ -1212,11 +1265,15 @@ function akBeauty(raw){
    const W0=v.videoWidth,H0=v.videoHeight;if(!W0||!H0)return;const T0=performance.now(),kk=Math.min(1,cap/Math.max(W0,H0)),W=Math.round(W0*kk),H=Math.round(H0*kk);
    if(c.width!==W||c.height!==H){c.width=W;c.height=H;sm.width=Math.max(2,W>>2);sm.height=Math.max(2,H>>2)}
    const f=AKF[akFi];
+   const wantCap=(window.akHD||f.hd)?1280:800;if(wantCap!==lastHd){lastHd=wantCap;cap=wantCap}
    x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(v,0,0,W,H);
-   if(f.s){sx.drawImage(v,0,0,sm.width,sm.height);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.globalAlpha=f.s;x.drawImage(sm,0,0,W,H);x.globalAlpha=1}
-   if(f.b){x.globalCompositeOperation='soft-light';x.fillStyle='rgba(255,255,255,'+f.b+')';x.fillRect(0,0,W,H);
+   let skin=false;
+   if(f.s){sx.drawImage(v,0,0,sm.width,sm.height)}
+   if(f.sk){if(!(nf&1)||!mkOK)mkOK=skinMask();skin=mkOK;if(skin)skinFx(f,W,H)}
+   if(f.s&&!skin){x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.globalAlpha=f.sk?f.s*.7:f.s;x.drawImage(sm,0,0,W,H);x.globalAlpha=1}
+   if(f.b&&!skin){x.globalCompositeOperation='soft-light';x.fillStyle='rgba(255,255,255,'+f.b+')';x.fillRect(0,0,W,H);
     x.globalCompositeOperation='screen';x.fillStyle='rgba(255,236,228,'+(f.b*.22)+')';x.fillRect(0,0,W,H)}
-   if(f.p){x.globalCompositeOperation='soft-light';x.fillStyle='rgba(255,120,150,'+f.p*2+')';x.fillRect(0,0,W,H)}
+   if(f.p&&!skin){x.globalCompositeOperation='soft-light';x.fillStyle='rgba(255,120,150,'+f.p*2+')';x.fillRect(0,0,W,H)}
    if(f.k)akLook(f.k,x,sm,v,W,H);
    x.globalCompositeOperation='source-over';
    const dm=performance.now()-T0;ema=ema?ema*.9+dm*.1:dm;if(++nf%45===0&&ema>24&&cap>480)cap-=160}
@@ -1231,7 +1288,7 @@ function akCallTimer(){
  window.akCT=setInterval(()=>{if(!cinf||!cinf.t0){clearInterval(window.akCT);window.akCT=0;return}
   const sec=Math.floor((Date.now()-cinf.t0)/1000),mm=String(Math.floor(sec/60)).padStart(2,'0'),ss=String(sec%60).padStart(2,'0');
   $('cs').textContent=(window.akWeak?'⚠ Network weak · ':'')+(cinf.k==='video'?'Video call':'Voice call')+' · '+mm+':'+ss},1000)}
-function akBoost(c){try{const pc=c.peerConnection;if(!pc)return;pc.getSenders().forEach(sn=>{if(sn.track&&sn.track.kind==='video'){const pr=sn.getParameters();if(!pr.encodings||!pr.encodings.length)pr.encodings=[{}];pr.encodings[0].maxBitrate=1500000;pr.encodings[0].maxFramerate=30;sn.setParameters(pr).catch(()=>{})}})}catch(e){}}
+function akBoost(c){try{const pc=c.peerConnection;if(!pc)return;try{pc.getSenders().forEach(sn=>{if(sn.track&&sn.track.kind==='audio'){const pr=sn.getParameters();if(!pr.encodings||!pr.encodings.length)pr.encodings=[{}];pr.encodings[0].maxBitrate=128000;sn.setParameters(pr).catch(()=>{})}})}catch(e){}pc.getSenders().forEach(sn=>{if(sn.track&&sn.track.kind==='video'){const pr=sn.getParameters();if(!pr.encodings||!pr.encodings.length)pr.encodings=[{}];pr.encodings[0].maxBitrate=window.akHD?3500000:1500000;pr.encodings[0].maxFramerate=30;try{pr.degradationPreference='maintain-resolution'}catch(e){}sn.setParameters(pr).catch(()=>{})}})}catch(e){}}
 /* ===== Snapchat-style call signals: end / decline / busy / ringing — data channel raahin, turant dooje phone te pahunchde ne ===== */
 let akPend=null;
 function akSig(id,o){if(!id)return;send(id,o,true).then(ok=>{if(!ok)setTimeout(()=>{send(id,o,true).catch(()=>{})},1200)}).catch(()=>{})}
@@ -1319,7 +1376,7 @@ $('flip').onclick=async()=>{try{if(!lstream||!lstream.swapCam){toast('Camera sir
 /* Snapchat gestures: swipe left/right = filter badlo, double-tap = camera flip */
 (function(){
  const cs=$('callscr');let sx=0,sy=0,st=0,lt=0,lab=null,lt2=0;
- const skip=e=>{const t=e.target;return !!(t&&((t.closest&&t.closest('#flt,#cbar,#akfs'))||t.id===(cs.classList.contains('swap')?'rv':'lv')))};
+ const skip=e=>{const t=e.target;return !!(t&&((t.closest&&t.closest('#flt,#cbar,#akdock,#akfs'))||t.id===(cs.classList.contains('swap')?'rv':'lv')))};
  function setF(i){akFi=i;try{localStorage.setItem('ak_flt',i)}catch(e){}akFltUi();
   if(!lab){lab=document.createElement('div');lab.style.cssText='position:absolute;left:50%;top:38%;transform:translateX(-50%);background:#0009;color:#fff;padding:10px 18px;border-radius:24px;font-size:20px;z-index:5;pointer-events:none;transition:opacity .25s;opacity:0';cs.appendChild(lab)}
   lab.textContent=AKF[i].e+'  '+AKF[i].n;lab.style.opacity='1';clearTimeout(lt2);lt2=setTimeout(()=>{lab.style.opacity='0'},900);try{if(navigator.vibrate&&S.vibrate)navigator.vibrate(12)}catch(e){}}

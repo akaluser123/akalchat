@@ -1060,7 +1060,7 @@ $('f').onsubmit=e=>{
  e.preventDefault();const t=$('txt').value.trim();if(!t||!cur)return;const id=uid(),to=cur,c=conns[to];
  let sent=false;if(c&&c.open){try{c.send({t:'msg',id,x:t});sent=true}catch(x){}}
  add(to,{id,m:'me',t:'text',x:t,ts:Date.now(),q:sent?0:1});
- if(!sent)getConn(to).catch(()=>{});
+ if(!sent){getConn(to).catch(()=>{});try{if(window.akMsgPush)akMsgPush(to)}catch(e){}}
  $('txt').value='';$('f').classList.remove('has');
 };
 function flushQ(id,n){
@@ -4301,6 +4301,13 @@ button{-webkit-appearance:none;appearance:none;color:inherit;touch-action:manipu
    var cc=call;stop();
    setTimeout(function(){if(call===cc&&cinf&&!cinf.t0)endCall()},45000);
   }}
+ /* band app wale dost nu 'Nawan message' notification (text push nahi jaanda: privacy) */
+ window.akMsgPush=function(to){
+  try{
+   if(!ENABLED||typeof akCloudReady!=='function'||!akCloudReady()||!akUser||!akUser.getIdToken||!me||!me.id||!to)return;
+   var body=JSON.stringify({type:'msg',to:String(to),from:String(me.id),name:String(me.name||'').slice(0,40)});
+   akUser.getIdToken().then(function(t){return fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:body})}).catch(function(){});
+  }catch(e){}};
  window.akPushRetry=function(soft){
   if(!ENABLED)return false;
   if(R){if(!soft)R.hard=true;return true}

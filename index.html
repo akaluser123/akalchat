@@ -544,6 +544,7 @@ window.akGTxt=function(g){return g==='m'?' ♂':g==='f'?' ♀':''};
  <div id="cbar"><button id="cmin" aria-label="Chat"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-4 3.5V17H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="currentColor"/></svg></button><button id="mu" aria-label="Mute"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/><line class="sl" x1="4" y1="4" x2="20" y2="20"/></svg></button><button id="cm" aria-label="Camera on/off"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="12" height="10" rx="2.5" fill="currentColor"/><path d="M16 11l5-3v8l-5-3z" fill="currentColor"/><line class="sl" x1="4" y1="4" x2="20" y2="20"/></svg></button><button id="flip" aria-label="Flip camera"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8a8 8 0 0 0-14-2M4 3.5V8h4.5M4 16a8 8 0 0 0 14 2M20 20.5V16h-4.5"/></svg></button><button id="end" aria-label="End call"><svg viewBox="0 0 24 24" width="28" height="28" fill="#fff" aria-hidden="true" style="transform:rotate(135deg)"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.6 21 3 13.4 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button></div></div></div></div>
 
 <style id="ak-dock">
+#callscr.voice #cbar{margin-top:auto;margin-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
 /* video call: sab buttons + filters ikko line ch, sarka ke (swipe) vekho; End button hamesha labe kinare fix */
 #akdock,#aksc{display:contents}
 #callscr.video #akdock{display:flex;align-items:center;gap:8px;width:100%;margin-top:auto;position:relative;z-index:2;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px)) 0;background:linear-gradient(transparent,rgba(0,0,0,.55));box-sizing:border-box}
@@ -1311,7 +1312,7 @@ function akCallSig(id,d){
 const kindOf=c=>(c.metadata||{}).type==='video'?'video':'voice',nameOf=c=>(c.metadata||{}).name||'Friend';
 const cinfo=(c,k,name,out)=>{cinf={id:c.peer,k,name,out,t0:0,cid:(c.metadata||{}).cid}};
 function wire(c,k,name,out){
- call=c;if(!window.callLiveOn){window.callLiveOn=true;liveOn((k==='video'?'📹 ':'📞 ')+name,'ak-call',k==='video'?'Video call active':'Voice call active')}cinfo(c,k,name,out);akWake(true);
+ call=c;if(!window.callLiveOn){window.callLiveOn=true;try{liveOn((k==='video'?'📹 ':'📞 ')+name,'ak-call',k==='video'?'Video call active':'Voice call active')}catch(e){}}cinfo(c,k,name,out);akWake(true);
  try{clearInterval(window.akRB)}catch(e){}
  if(out)window.akRB=setInterval(()=>{if(cinf&&!cinf.t0&&call===c){if(S.sound)beep(440,.35)}else clearInterval(window.akRB)},2500);
  $('cn').textContent=name;$('cs').textContent=out?'Calling…':'Connecting…';$('callscr').className='ov on '+k;play($('lv'),lstream);$('lv').style.transform=k==='video'?'scaleX(-1)':'';
@@ -1361,7 +1362,7 @@ $('acc').onclick=async()=>{
  c.answer(lstream);wire(c,kindOf(c),nameOf(c),false);akFltUi();
 };
 $('dec').onclick=()=>{ring(false);const c=incoming;incoming=null;$('incoming').classList.remove('on');if(c){akSig(c.peer,{t:'cend',cid:(c.metadata||{}).cid,r:'dec'});c.close()}};
-$('end').onclick=()=>endCall();
+$('end').onclick=()=>{try{endCall()}catch(e){try{$('callscr').className='ov'}catch(x){}try{if(window.akRetryStop)akRetryStop()}catch(x){}}};
 $('mu').onclick=()=>{const a=lstream&&lstream.getAudioTracks();if(a&&a.length){const en=!a[0].enabled;a.forEach(t=>t.enabled=en);$('mu').classList.toggle('off',!en)}};
 $('cm').onclick=()=>{const t=lstream&&lstream.getVideoTracks()[0];if(t){t.enabled=!t.enabled;$('cm').classList.toggle('off',!t.enabled)}};
 /* chat button: call chalde rehan, chat dikhao; pill naal call te wapas */
@@ -1677,6 +1678,8 @@ if(!sess){
 </div>
 <script>
 (()=>{
+/* liveOn/liveOff function-declarations hoist ho jande ne: pehlan hi window te rakho, taan IIFE de kise vi error naal call na tute */
+try{window.liveOn=liveOn;window.liveOff=liveOff}catch(e){}
 const mkG=(e,p,n,c)=>{const st=(x,y,r,d)=>`<path d="M${x} ${y-r}L${x+r*.28} ${y-r*.28} ${x+r} ${y} ${x+r*.28} ${y+r*.28} ${x} ${y+r} ${x-r*.28} ${y+r*.28} ${x-r} ${y} ${x-r*.28} ${y-r*.28}Z" fill="#fff"><animate attributeName="opacity" values="0;1;0" dur="1.6s" begin="${d}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="scale" additive="sum" values="1;1.25;1" dur="1.6s" begin="${d}s" repeatCount="indefinite"/></path>`;
 const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g"><stop offset="0" stop-color="${c}" stop-opacity=".75"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#g)"/><text x="50" y="50" font-size="62" text-anchor="middle" dominant-baseline="central">${e}</text>${st(18,22,9,0)}${st(84,30,7,.5)}${st(78,82,8,1)}${st(14,76,6,.25)}</svg>`;
 return[e,p,'data:image/svg+xml,'+encodeURIComponent(svg),n]};
@@ -4281,6 +4284,7 @@ button{-webkit-appearance:none;appearance:none;color:inherit;touch-action:manipu
  function stop(){if(R){clearTimeout(R.timer);R=null}}
  function dial(){
   if(!R)return;
+  if(!document.getElementById('callscr').classList.contains('on')){stop();return}
   if(!call||!cinf||cinf.t0){stop();return}
   if(Date.now()-R.t0>MAXMS){stop();endCall();try{toast('No answer')}catch(e){}return}
   if(!cinf.rang){

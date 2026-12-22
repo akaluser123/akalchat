@@ -1387,7 +1387,7 @@ $('cm').onclick=()=>{const t=lstream&&lstream.getVideoTracks()[0];if(t){t.enable
 /* chat button: call chalde rehan, chat dikhao; pill naal call te wapas */
 (function(){const cs=$('callscr'),pl=$('akpill');
  const sync=()=>{const on=cs.classList.contains('on'),mn=cs.classList.contains('min');
-  if(!on){cs.classList.remove('min');$('mu').classList.remove('off');$('cm').classList.remove('off')}
+  if(!on){if(cs.classList.contains('min'))cs.classList.remove('min');$('mu').classList.remove('off');$('cm').classList.remove('off')}
   pl.style.display=(on&&mn)?'block':'none';if(on&&mn)pl.textContent='● '+($('cn').textContent||'Call')+' · call te wapas jao'};
  $('cmin').onclick=()=>{cs.classList.add('min');sync()};
  pl.onclick=()=>{cs.classList.remove('min');sync()};
@@ -4294,10 +4294,11 @@ button{-webkit-appearance:none;appearance:none;color:inherit;touch-action:manipu
    akUser.getIdToken().then(function(t){
     return fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:body});
    }).then(function(r){return r.json()}).then(function(j){
+    try{var cs=$('cs');if(cs&&cinf&&!cinf.t0)cs.textContent=(j&&j.sent!==false&&!j.error)?'🔔 Notification gayi ✓':'⚠ Notification nahi gayi: '+((j&&(j.reason||j.error))||'?')}catch(e){}
     /* samne wale ne push on hi nahi kita / token nahi: faida nahi, turant offline dasso */
     if(j&&j.sent===false&&j.reason!=='rate')offlineEnd();
     else if(j&&j.error)offlineEnd();
-   }).catch(offlineEnd);
+   }).catch(function(e){try{var cs=$('cs');if(cs&&cinf&&!cinf.t0)cs.textContent='⚠ Push server nal rabta nahi'}catch(x){}offlineEnd()});
    return true;
   }catch(e){return false}}
  function stop(){if(R){clearTimeout(R.timer);R=null}}

@@ -4272,7 +4272,8 @@ button{-webkit-appearance:none;appearance:none;color:inherit;touch-action:manipu
  var WORKER='https://akalpush.peerghospak.workers.dev';
  var ok=0,busy=0,R=null,MAXMS=75000,pushed=null;
  function can(){
-  try{return VAPID.indexOf('PASTE')!==0&&window.firebase&&firebase.messaging&&window.Notification&&Notification.permission==='granted'&&
+  try{if(window.AkNative&&window.AkNative.fcmToken)return false;
+   return VAPID.indexOf('PASTE')!==0&&window.firebase&&firebase.messaging&&window.Notification&&Notification.permission==='granted'&&
    'serviceWorker' in navigator&&typeof akCloudReady==='function'&&akCloudReady()&&me&&me.id}catch(e){return false}}
  async function reg(){
   if(busy||ok||!can())return;busy=1;
@@ -4285,7 +4286,7 @@ button{-webkit-appearance:none;appearance:none;color:inherit;touch-action:manipu
    ok=1;
   }catch(e){console.warn('push register:',e)}finally{busy=0}}
  setTimeout(reg,3000);setInterval(reg,15000);
- function offlineEnd(){if(R&&!R.hard){stop();return}if(R){stop();endCall();try{alert('ਦੂਜਾ ਬੰਦਾ offline ਹੈ')}catch(e){}}}
+ function offlineEnd(why){why=(why&&why.message)||why||'';if(R&&!R.hard){stop();return}if(R){stop();endCall();try{alert('ਦੂਜਾ ਬੰਦਾ offline ਹੈ'+(why?' ['+why+']':''))}catch(e){}}}
  function send(id){
   try{
    if(typeof akCloudReady!=='function'||!akCloudReady()||!akUser||!akUser.getIdToken)return false;
@@ -4295,8 +4296,8 @@ button{-webkit-appearance:none;appearance:none;color:inherit;touch-action:manipu
     return fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:body});
    }).then(function(r){return r.json()}).then(function(j){
     /* samne wale ne push on hi nahi kita / token nahi: faida nahi, turant offline dasso */
-    if(j&&j.sent===false&&j.reason!=='rate')offlineEnd();
-    else if(j&&j.error)offlineEnd();
+    if(j&&j.sent===false&&j.reason!=='rate')offlineEnd(j.reason);
+    else if(j&&j.error)offlineEnd(j.error);
    }).catch(offlineEnd);
    return true;
   }catch(e){return false}}

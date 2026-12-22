@@ -4959,7 +4959,15 @@ async function start(){
   zoom.style.display=cap.zoom?'':'none';if(cap.zoom){zoom.min=cap.zoom.min;zoom.max=Math.min(cap.zoom.max,8);zoom.step=cap.zoom.step||.1;zoom.value=tr.getSettings().zoom||cap.zoom.min}
  }catch(e){close();alert('Camera permission ਚਾਹੀਦੀ ਹੈ')}
 }
-$('cam').onclick=()=>{if(typeof call!=='undefined'&&call)return;box.style.display='flex';start()};
+const post=el('button',btn+';background:#09a23c','📤 Post'),story=el('button',btn,'⭕ Story');done.append(story,post);
+const open_=()=>{if(typeof call!=='undefined'&&call)return;const chat=!!cur;snd.style.display=one.style.display=chat?'':'none';post.style.display=chat?'none':'';story.style.display=!chat&&$('fst').onchange?'':'none';box.style.display='flex';start()};
+const give=id=>{const b=blob,h=$(id).onchange;if(!b||!h)return;close();h({target:{files:[new File([b],'akal_'+Date.now()+'.jpg',{type:'image/jpeg'})],value:''}})};
+post.onclick=()=>give('fpost');story.onclick=()=>give('fst');
+$('cam').onclick=open_;
+const nav=$('nav');
+if(nav){const n=el('div','position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:54px;height:54px;border-radius:50%;background:#09a23c;border:3px solid #fff;display:grid;place-items:center;font-size:24px;cursor:pointer;z-index:2','📷');
+ n.setAttribute('role','button');n.setAttribute('aria-label','Camera');n.onclick=e=>{e.stopPropagation();open_()};
+ if(getComputedStyle(nav).position==='static')nav.style.position='relative';nav.append(n)}
 x.onclick=close;re.onclick=start;flip.onclick=()=>{face=face==='user'?'environment':'user';start()};
 const torch=el('button',btn,'⚡'),tm=el('button',btn,'⏱ Off'),gr=el('button',btn,'#'),zoom=el('input','width:140px');
 zoom.type='range';zoom.setAttribute('aria-label','Zoom');fl.style.flexWrap='nowrap';fl.style.overflowX='auto';fl.style.justifyContent='flex-start';

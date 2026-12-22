@@ -1102,6 +1102,8 @@ async function sendMedia(kind,blob,once){
 const pickImg=once=>async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await sendMedia('img',await shrink(f,1080,.75),once)}catch(x){alert('Photo ਨਹੀਂ ਭੇਜ ਸਕੇ')}};
 $('fcam').onchange=pickImg(true);$('fgal').onchange=pickImg(false);
 let rec=null;
+/* AK-NOREC: call vele voice recording band te discard */
+setInterval(()=>{if(rec&&typeof call!=='undefined'&&call){const r=rec;rec=null;r.onstop=()=>{r.stream.getTracks().forEach(t=>t.stop());$('mic').classList.remove('rec')};try{r.stop()}catch(e){}}},300);
 $('mic').onclick=async()=>{
  if(rec){rec.stop();return}
  try{if(window.akPerm&&!(await akPerm.ensure('mic')))return;const s=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[],m='audio/mp4;codecs=mp4a.40.2',r=MediaRecorder.isTypeSupported(m)?new MediaRecorder(s,{mimeType:m}):new MediaRecorder(s);rec=r;
@@ -4339,6 +4341,12 @@ button{-webkit-appearance:none;appearance:none;color:inherit;touch-action:manipu
   /* jawab milan ton pehlan caller ne kat ditti: band app di ring vi band karo */
   if(pushed&&cinf&&!cinf.t0){var to=pushed,f=String(me.id);try{akUser.getIdToken().then(function(t){return fetch(WORKER,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({type:'callend',to:to,from:f})})}).catch(function(){})}catch(e){}}
   pushed=null;stop()};
+ /* AK-STOPRING: call jud gayi taan dost di push wali ring band karo */
+ setInterval(function(){
+  if(!pushed||!cinf||!cinf.out||!cinf.t0)return;
+  var to=pushed,f=String(me.id);pushed=null;stop();
+  function end(){try{akUser.getIdToken().then(function(t){return fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({type:'callend',to:to,from:f})})}).catch(function(){})}catch(e){}}
+  end();setTimeout(end,5000)},1000);
 })();
 </script>
 <style>

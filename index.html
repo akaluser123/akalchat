@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-23-spkicon";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-23-myserver";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -63,8 +63,8 @@
 <script>if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 <script>
 /* === APNA PEERJS SERVER === Render te deploy karke eh host badlo (bina https://) */
-window.AK_PEER_HOST='0.peerjs.com';
-window.AK_PEER_ALLOW=['0.peerjs.com'];/* sirf eh hosts mannj: hor host ?peer= ton nahi chalenge */
+window.AK_PEER_HOST='akal-peer.onrender.com';
+window.AK_PEER_ALLOW=['akal-peer.onrender.com'];/* sirf eh hosts mannj: hor host ?peer= ton nahi chalenge */
 try{var _ok=function(h){h=String(h||'').replace(/^https?:\/\//,'').replace(/\/.*$/,'').toLowerCase();return window.AK_PEER_ALLOW.indexOf(h)>=0?h:''};var _q=_ok(new URLSearchParams(location.search).get('peer'));if(_q)localStorage.setItem('ak_peerhost',_q);var _h=_ok(localStorage.getItem('ak_peerhost'));if(_h)window.AK_PEER_HOST=_h;else localStorage.removeItem('ak_peerhost')}catch(e){}
 window.AK_PEER=/YOUR-/.test(window.AK_PEER_HOST)?{}:{host:window.AK_PEER_HOST,port:443,path:'/',secure:true,key:'peerjs'};
 

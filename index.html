@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-23-fbtabs";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-23-shareicon";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -5359,7 +5359,7 @@ window.akCmt=function(d,me_,name,send){
 (function(){
  function svg(d,fill){return '<svg viewBox="0 0 24 24" fill="'+(fill?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'}
  var heart='<path d="M12 20s-8.5-5-8.5-11A4.6 4.6 0 0 1 12 6.5 4.6 4.6 0 0 1 20.5 9c0 6-8.5 11-8.5 11z"/>';
- var I={like:svg(heart),liked:svg(heart,1),cm:svg('<path d="M20.5 11.7a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1.3-4.6a8.5 8.5 0 1 1 15.7-4.2z"/>'),sh:svg('<path d="M21 3.5 10 14.5M21 3.5l-7 17-4-6-6-4z"/>'),dl:svg('<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>'),cp:svg('<rect x="8.500" y="8.500" width="11" height="11" rx="2"/><path d="M15.500 5.500H6a1.500 1.500 0 0 0-1.500 1.500v9"/>'),rp:svg('<path d="M5 21V4h12l-2 4 2 4H5"/>'),del:svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')};
+ var I={like:svg(heart),liked:svg(heart,1),cm:svg('<path d="M20.5 11.7a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1.3-4.6a8.5 8.5 0 1 1 15.7-4.2z"/>'),sh:svg('<path d="M13.500 4.500 21.500 11.500l-8 7v-4.200c-5.500-.2-8.800 1.700-11 5.200.3-6 3.800-10.300 11-10.800z"/>'),dl:svg('<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>'),cp:svg('<rect x="8.500" y="8.500" width="11" height="11" rx="2"/><path d="M15.500 5.500H6a1.500 1.500 0 0 0-1.500 1.500v9"/>'),rp:svg('<path d="M5 21V4h12l-2 4 2 4H5"/>'),del:svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')};
  function fix(b){
   var t=b.textContent,k=b.querySelector('.shico')?'sh':b.querySelector('.dlico')?'dl':b.querySelector('.cpico')?'cp':b.querySelector('.delico')?'del':t.indexOf('❤')>=0?'liked':t.indexOf('🤍')>=0?'like':t.indexOf('💬')>=0?'cm':t.indexOf('🚩')>=0?'rp':'';
   if(!k)return;var n=b.querySelector('span');n=n&&/^\d/.test(n.textContent)?n.textContent:'';

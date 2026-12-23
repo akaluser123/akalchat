@@ -5249,5 +5249,34 @@ put(document.getElementById('pmsg'),'chat');
 put(document.getElementById('profb'),'me');
 })();
 </script>
+<style id="ak-callpic">
+#akcp{position:absolute;inset:0;z-index:0;display:none;flex-direction:column;align-items:center;padding-top:calc(30vh - 160px);background:#0b141a;pointer-events:none}
+#akcp i{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 56px sans-serif;font-style:normal;box-shadow:0 0 0 6px #ffffff1f}
+#callscr.akwait #akcp,#callscr.voice #akcp{display:flex}
+#callscr.akwait #rv{visibility:hidden}
+#callscr #cinfo{z-index:2}
+#callscr.voice #akfs,#callscr.voice #cbar,#callscr.voice #akdock{position:relative;z-index:2}
+</style>
+<script id="ak-callpic-js">
+(function(){
+ var cs=document.getElementById('callscr'),rv=document.getElementById('rv');if(!cs||!rv)return;
+ /* WebView da vadda play-button wala default poster hatao */
+ rv.poster='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+ var box=document.createElement('div');box.id='akcp';var pic=document.createElement('i');box.appendChild(pic);
+ rv.parentNode.insertBefore(box,rv.nextSibling);
+ var last='';
+ function sync(){
+  var on=cs.classList.contains('on'),info=on&&typeof cinf!=='undefined'?cinf:null;
+  var wait=!!info&&!(info.t0&&rv.srcObject&&rv.readyState>=2);
+  if(cs.classList.contains('akwait')!==wait)cs.classList.toggle('akwait',wait);
+  if(!info){last='';return}
+  var k=(typeof contacts!=='undefined'&&contacts[info.id])||{},key=info.id+'|'+(k.pic||'').length+'|'+info.name;
+  if(key!==last){last=key;setAv(pic,info.name,k.pic)}
+ }
+ new MutationObserver(sync).observe(cs,{attributes:true,attributeFilter:['class']});
+ ['playing','loadeddata','emptied'].forEach(function(e){rv.addEventListener(e,sync)});
+ setInterval(function(){if(cs.classList.contains('on'))sync()},500);
+})();
+</script>
 </body>
 </html>

@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-23-callicons";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-23-infobottom";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -98,9 +98,9 @@ window.AK_OR_URL='';/* ethe URL paao: https://openrelayproject.metered.ca/api/v1
 })();
 
 </script>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script crossorigin="anonymous" src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if(!window.Peer)document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
-<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.5.7/dist/livekit-client.umd.min.js"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/livekit-client@2.5.7/dist/livekit-client.umd.min.js"></script>
 <style>
 :root{--bg:#fff;--fg:#000;--mut:#737373;--bub:#efefef;--line:#e6e6e6;--card:#f5f5f5;--ac:#16a145}
 [data-theme=dark]{--bg:#000;--fg:#fff;--mut:#a8a8a8;--bub:#262626;--line:#2a2a2a;--card:#161616}
@@ -603,7 +603,7 @@ function akShowGlobalRooms(){if(!akCloudReady()){alert('Global Rooms ਲਈ ਪ�
 const $=i=>document.getElementById(i);
 const showErr=m=>{const e=$('err');e.hidden=false;e.textContent='⚠ '+m+' (tap to hide)'};
 $('err').onclick=()=>$('err').hidden=true;
-addEventListener('error',e=>showErr(e.message));addEventListener('unhandledrejection',e=>showErr(String(e.reason&&e.reason.message||e.reason)));
+addEventListener('error',e=>showErr(e.message+(e.filename?' ['+e.filename.split('/').pop()+':'+e.lineno+']':'')));addEventListener('unhandledrejection',e=>showErr(String(e.reason&&e.reason.message||e.reason)));
 
 let LS,memOnly=false;
 try{LS=window.localStorage;LS.setItem('_t','1');LS.removeItem('_t')}catch(e){memOnly=true;const m={};LS={getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},key:i=>Object.keys(m)[i]||null,get length(){return Object.keys(m).length}}}
@@ -5278,5 +5278,6 @@ put(document.getElementById('profb'),'me');
  setInterval(function(){if(cs.classList.contains('on'))sync()},500);
 })();
 </script>
+<style id="ak-infobottom">#callscr #cinfo{top:auto!important;bottom:100px!important;left:0;right:0;text-align:center;pointer-events:none;text-shadow:0 1px 4px #000}#callscr.voice #cinfo{bottom:136px!important}</style>
 </body>
 </html>

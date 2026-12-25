@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-24-navmono";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-25-terms";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -79,7 +79,7 @@ window.AK_PEER=/YOUR-/.test(window.AK_PEER_HOST)?{}:{host:window.AK_PEER_HOST,po
 /* === ICE / TURN list === */
 window.akIceArrs=[];window.akTurn=[{urls:'stun:stun.relay.metered.ca:80'},{urls:'turn:global.relay.metered.ca:80',username:'4a44e9a19da27c68755c22ff',credential:'+5EIgrgFVPSaLwJO'},{urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'4a44e9a19da27c68755c22ff',credential:'+5EIgrgFVPSaLwJO'},{urls:'turn:global.relay.metered.ca:443',username:'4a44e9a19da27c68755c22ff',credential:'+5EIgrgFVPSaLwJO'},{urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'4a44e9a19da27c68755c22ff',credential:'+5EIgrgFVPSaLwJO'},{urls:'turn:free.expressturn.com:3478',username:'000000002112660594',credential:'topHYqvnp5WyDNTEzOpuNKg992k='},{urls:'turn:free.expressturn.com:3478?transport=tcp',username:'000000002112660594',credential:'topHYqvnp5WyDNTEzOpuNKg992k='},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
 /* === Metered Open Relay (20 GB/mahina free) — credentials API ton === */
-window.AK_OR_URL='';/* ethe URL paao: https://openrelayproject.metered.ca/api/v1/turn/credentials?apiKey=TUHADI_KEY */
+window.AK_OR_URL='https://akalturn.peerghospak.workers.dev';/* ethe URL paao: https://openrelayproject.metered.ca/api/v1/turn/credentials?apiKey=TUHADI_KEY */
 (function(){var U=window.AK_OR_URL;if(!U)return;
  function ok(l){return(Array.isArray(l)?l:[]).filter(function(x){return x&&x.urls})}
  function add(list){list=ok(list);if(!list.length)return;
@@ -5334,6 +5334,7 @@ window.akCmt=function(d,me_,name,send){
    var body=el('div','min-width:0'),top=el('div');top.append(el('b',null,n),el('span','color:#777;font-size:13px',' · '+ago(c.ts)));
    var rp=el('button','background:none;border:0;color:#666;padding:4px 0;font-size:14px','Reply');rp.onclick=function(){inp.value='@'+(c.n||'Friend')+' ';inp.focus()};
    body.append(top,el('div','overflow-wrap:anywhere;white-space:pre-wrap',c.x),rp);
+   if(c.u!==me_){var rc=el('a','color:#666;padding:4px 14px;font-size:14px;text-decoration:none','Report');rc.href='mailto:peerghospak@gmail.com?subject='+encodeURIComponent('Report comment')+'&body='+encodeURIComponent('User: '+c.u+'\nName: '+(c.n||'')+'\nTime: '+c.ts+'\nComment: '+c.x);body.append(rc)}
    if(d.del){var dl=el('button','background:none;border:0;color:#c62828;padding:4px 14px;font-size:14px','Delete');dl.onclick=function(){d.del(c);paint()};body.append(dl)}r.append(av,body);list.append(r)});
  }
  async function post(){var t=inp.value.trim();if(!t)return;inp.value='';var p=send(t.slice(0,300));paint();list.scrollTop=list.scrollHeight;await p;paint()}
@@ -5482,6 +5483,46 @@ var akOldRcm=rCm;rCm=function(){akOldRcm();if(window.akCmPaint)window.akCmPaint(
   if(b.querySelector('svg[aria-hidden]')&&b.dataset.mono)return;var k=b.getAttribute('role')==='button'?'cam':b.dataset.k;if(!k)return;
   b.dataset.mono='1';if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',b.textContent.trim()||k);b.innerHTML=I[k]||people})}
  new MutationObserver(fix).observe(nav,{childList:true,subtree:true});fix();
+})();
+</script>
+<script id="ak-delete-account">
+(function(){
+ var host=document.getElementById('sbody');if(!host)return;
+ var card=document.createElement('div');card.className='card';
+ var a=document.createElement('a');a.href='https://akalchat.web.app/privacy.html';a.target='_blank';a.textContent='Privacy Policy';a.style.cssText='display:block;padding:12px 0;color:inherit';
+ var b=document.createElement('button');b.type='button';b.textContent='Delete account';b.style.cssText='width:100%;padding:13px;border:0;border-radius:12px;background:#c62828;color:#fff;font-size:16px';
+ var t=a.cloneNode();t.href='https://akalchat.web.app/terms.html';t.textContent='Terms of Use';
+ var r=a.cloneNode();r.href='mailto:peerghospak@gmail.com?subject=Report%20user%20or%20content';r.removeAttribute('target');r.textContent='Report a user or content';
+ card.append(a,t,r,b);host.append(card);
+ b.onclick=async function(){
+  var u=akAuth&&akAuth.currentUser;
+  if(!u)return toast('Pehlan Email/Google naal login karo, fer Delete dabao');
+  if(Date.now()-new Date(u.metadata.lastSignInTime).getTime()>240000){await alert('Suraksha layi pehlan Logout karke dubara login karo, fer 4 minute de andar Delete dabao.');return}
+  if(!await confirm('Account hamesha layi delete karna hai? Eh wapas nahi aayega.'))return;
+  b.disabled=true;b.textContent='Deleting…';var left=0;
+  async function tryDo(f){try{await f()}catch(e){left++;console.warn('delete:',e)}}
+  await tryDo(async function(){var q=await akDb.collection('publicPosts').where('uid','==',u.uid).get();for(var d of q.docs){var x=d.data();if(x.type==='video'&&firebase.storage)await firebase.storage().ref('publicPosts/'+u.uid+'/'+d.id+'.mp4').delete().catch(function(){});await d.ref.delete()}});
+  await tryDo(async function(){var q=await akDb.collection('publicRooms').where('ownerUid','==',u.uid).get();for(var d of q.docs)await d.ref.delete()});
+  if(me&&me.id)await tryDo(function(){return akDb.collection('pushTokens').doc(String(me.id)).delete()});
+  if(left){b.disabled=false;b.textContent='Delete account';await alert('Kujh data delete nahi hoya. Internet check karke dubara try karo, ja peerghospak@gmail.com te email karo.');return}
+  await tryDo(function(){return akDb.collection('users').doc(u.uid).delete()});
+  if(left){b.disabled=false;b.textContent='Delete account';await alert('Account delete nahi hoya. peerghospak@gmail.com te email karo.');return}
+  try{await u.delete()}catch(e){b.disabled=false;b.textContent='Delete account';await alert('Login delete nahi hoya. Dubara login karke try karo.');return}
+  try{localStorage.clear()}catch(e){}
+  try{(await indexedDB.databases()).forEach(function(d){indexedDB.deleteDatabase(d.name)})}catch(e){}
+  await alert('Account delete ho gaya.');location.reload();
+ };
+})();
+</script>
+<script id="ak-terms">
+(function(){
+ try{if(localStorage.getItem('ak_terms')==='1')return}catch(e){}
+ var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#06150d;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:28px;font-size:16px;line-height:1.6';
+ o.innerHTML='<h2>AKAL CHAT</h2><p>No abuse, harassment, nudity or sexual content, violence, hate, spam or illegal content. Child sexual abuse and exploitation is strictly banned. Offending content and accounts are removed.</p><p><a style="color:#7ee2a0" href="https://akalchat.web.app/terms.html" target="_blank">Terms of Use</a> · <a style="color:#7ee2a0" href="https://akalchat.web.app/privacy.html" target="_blank">Privacy Policy</a></p><label style="display:flex;gap:10px;margin:14px 0"><input type="checkbox" style="width:22px;height:22px">I am 18 or older and I accept the Terms of Use and Privacy Policy.</label><button type="button" disabled style="padding:14px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-size:17px;opacity:.5">Accept</button>';
+ var c=o.querySelector('input'),b=o.querySelector('button');
+ c.onchange=function(){b.disabled=!c.checked;b.style.opacity=c.checked?1:.5};
+ b.onclick=function(){try{localStorage.setItem('ak_terms','1')}catch(e){}o.remove()};
+ document.body.appendChild(o);
 })();
 </script>
 </body>

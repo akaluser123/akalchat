@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-25-terms";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-26-seatmic";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -1902,7 +1902,7 @@ async function lkStart(roomCode){
  })();
  try{return await lkStarting}finally{lkStarting=null}
 }
-async function lkSyncMic(){if(!lkRoom||!R||!R.m[myId])return;if(R.m[myId].seat<0)akSelfMute=false;const enabled=R.m[myId].seat>=0&&!(R.mu&&R.mu[myId]&&!isAdm(myId))&&!akSelfMute;if(mix&&!enabled)stopMusic();try{await lkRoom.localParticipant.setMicrophoneEnabled(!!enabled)}catch(e){console.warn('LiveKit mic:',e);toast('LiveKit mic permission check ਕਰੋ')}}
+async function lkSyncMic(){if(!lkRoom||!R||!R.m[myId])return;if(R.m[myId].seat<0)akSelfMute=false;const enabled=R.m[myId].seat>=0&&!(R.mu&&R.mu[myId]&&!isAdm(myId))&&!akSelfMute;if(mix&&!enabled)stopMusic();const was=akMicOn();try{await lkRoom.localParticipant.setMicrophoneEnabled(!!enabled)}catch(e){console.warn('LiveKit mic:',e);toast('LiveKit mic permission check ਕਰੋ')}if(R&&akMicOn()!==was)draw()}
 const el=(t,txt,c)=>{const e=document.createElement(t);e.textContent=txt||'';if(c)e.className=c;return e};
 const DAY3=2592e5;
 /* sone di car gift (aakhir vich, taan ke purane gifts de number na badlan) */
@@ -2085,7 +2085,7 @@ function coSync(){if(!R||!host||!R.coc)return;const f=Object.entries(R.m).revers
 function push(){if(host)try{seatSave()}catch(e){}dedupe();coSync();rqClean();const r=view();Object.entries(R.m).forEach(([id,m])=>{if(m.conn&&m.conn.open)m.conn.send({t:'state',r:r.iv&&!isAdm(id)?{...r,iv:''}:r})});draw();mesh()}
 const act=o=>{if(!R)return;if(!host){if(hc&&hc.open)hc.send(o);return}if(o.t==='seat')sit(myId,o.n);else gift(myId,o.to,o.g,o.bal);push()};
 let micP=null,micTry=false;
-function takeMic(){if(mic)return Promise.resolve(true);if(micP)return micP;const p=P;micP=(async()=>{try{if(window.akPerm&&!(await akPerm.ensure('mic')))return false;const s=await navigator.mediaDevices.getUserMedia(MICC);if(P!==p){s.getTracks().forEach(t=>t.stop());return false}mic=s;window.akHostMuted=null;s.getAudioTracks().forEach(t=>{t.enabled=true;t.onended=()=>{if(mic===s){mic=null;micTry=false;setTimeout(()=>{try{mesh()}catch(e){}},800)}}});watch(myId,s);mesh();return true}catch(e){alert('Mic ਦੀ permission ਦਿਓ');return false}finally{micP=null}})();return micP}
+function takeMic(){if(mic)return Promise.resolve(true);if(micP)return micP;const p=P;micP=(async()=>{try{if(window.akPerm&&!(await akPerm.ensure('mic')))return false;const s=await navigator.mediaDevices.getUserMedia(MICC);if(P!==p){s.getTracks().forEach(t=>t.stop());return false}mic=s;window.akHostMuted=null;s.getAudioTracks().forEach(t=>{t.enabled=true;t.onended=()=>{if(mic===s){mic=null;micTry=false;setTimeout(()=>{try{mesh()}catch(e){}},800)}}});watch(myId,s);mesh();setTimeout(()=>{if(R)draw()},0);return true}catch(e){alert('Mic ਦੀ permission ਦਿਓ');return false}finally{micP=null}})();return micP}
 // music from the phone gallery, mixed with the mic
 let mix=null,mctx=null,song=null,pl=[],pi=0,lkMus=null;
 const swap=tr=>Object.values(calls).forEach(c=>{try{const x=c.peerConnection&&c.peerConnection.getSenders().find(z=>z.track&&z.track.kind==='audio'||!z.track);if(x)x.replaceTrack(tr).catch(()=>{})}catch(e){}});

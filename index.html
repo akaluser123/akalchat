@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#09a23c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>(function(){var B="2026-12-29-backfix1";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
+<script>(function(){var B="2026-12-29-exitsheet1";try{if(localStorage.getItem("ak_build")!==B){localStorage.setItem("ak_build",B);localStorage.setItem("ak_upd","1");var p=[];if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));Promise.all(p).then(function(){location.reload()},function(){})}}catch(e){}})()</script>
 <script>
 /* App dialogs: replaces the browser's alert / confirm / prompt (no site name shown) */
 (function(){
@@ -3892,6 +3892,7 @@ window.akShieldFancy=function(n,size){var id='asf'+Math.random().toString(36).sl
  var tap=function(id){el(id).click()};
  function closeOne(){
   var d=document.querySelector('.akd-o');if(d){d.click();return true}
+  if(el('akxs')){el('akxs').remove();return true}
   if(el('rpc')){el('rpc').remove();return true}
   if(el('akpay')){el('akpay').remove();return true}
   if(el('akperf')){var tq=document.querySelector('#akperf .akto');if(tq)tq.remove();else el('akperf').remove();return true}
@@ -5622,17 +5623,6 @@ var akOldRcm=rCm;rCm=function(){akOldRcm();if(window.akCmPaint)window.akCmPaint(
 #rm #rseats .seat.rqred i{background:#e53935!important;color:#fff!important;border:3px solid #ff1744!important;box-shadow:0 0 12px #ff1744!important}
 #rm #rseats .seat.full.rqred i>*{opacity:.55}
 </style>
-<script id="ak-2tap">
-/* room back arrow / phone Back: leave the room screen only on the 2nd tap */
-(function(){var last=0;
-window.addEventListener('click',function(e){
- var b=e.target&&e.target.closest&&e.target.closest('#rx');if(!b)return;
- if(Date.now()-last<2000){last=0;return}
- last=Date.now();e.preventDefault();e.stopImmediatePropagation();
- toast('Room ton bahar jaan layi ik vaari hor dabao');
-},true);
-})();
-</script>
 <script id="ak-portrait">
 /* keep the screen upright (works in installed app / fullscreen; APK also needs screenOrientation) */
 (function(){function lock(){try{var p=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('portrait');if(p&&p.catch)p.catch(function(){})}catch(e){}}

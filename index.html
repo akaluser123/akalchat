@@ -477,14 +477,8 @@ html.akfit body.nv .scr.on{height:calc(100% - 60px)!important}
     <div class="row"><span>🔔 Notifications (call, message)</span><span><b id="akp-notif">…</b><button data-akp="notif" style="padding:6px 12px;border:0;border-radius:10px;background:#09a23c;color:#fff;font-weight:700;margin-left:8px">Allow</button></span></div>
    </div>
    <h4>Privacy</h4>
-  <div class="card">
-   <label class="row">Private account (approve followers)<input type="checkbox" data-k="priv"></label>
-   <label class="row">Show Active status<input type="checkbox" data-k="showActive"></label>
-   <div class="row">Story stays for<select data-k="storyHrs" data-n="1"><option value="6">6 hours</option><option value="12">12 hours</option><option value="24">24 hours</option></select></div>
-   <div class="row">View-once photo timer<select data-k="snapSec" data-n="1"><option value="5">5 sec</option><option value="10">10 sec</option><option value="15">15 sec</option></select></div>
-   <div class="mut">Blocked accounts</div><div id="blk"></div>
-  </div>
-  <h4 style="display:none">Connection</h4>
+   <div class="card"><button class="btn" id="pvopen">🔏 Privacy</button></div>
+   <h4 style="display:none">Connection</h4>
   <div class="card" style="display:none">
    <div id="diag"></div>
    <input data-k="turnUrl" placeholder="TURN server, e.g. turn:host:3478 (optional)">
@@ -498,6 +492,26 @@ html.akfit body.nv .scr.on{height:calc(100% - 60px)!important}
    <button class="btn" id="clrchats">Clear all chats</button><button class="btn" id="clrst">Delete my stories</button><button class="btn red" id="reset">Reset app on this phone</button>
   </div>
   <div style="margin:16px 12px"><button class="btn red" id="logout">Log out</button></div>
+ </div>
+</section>
+
+<section id="akpriv" class="scr">
+ <header><button id="pvback">←</button><b>Privacy</b><span class="sp"></span><button class="ic" id="pvhelp">?</button></header>
+ <div id="pvbody">
+  <h4>Private Account</h4><div class="mut" data-pv="d1"></div>
+  <div class="card"><label class="row">Private account (approve followers)<input type="checkbox" data-k="priv"></label>
+   <label class="row">Show Active status<input type="checkbox" data-k="showActive"></label></div>
+  <h4 data-pv="h2"></h4><div class="mut" data-pv="d2"></div>
+  <div class="card"><div class="row"><span data-pv="fl"></span><select data-k="vFol" class="pvsel"><option value="all">Everyone</option><option value="followers">My followers</option><option value="none">No one</option></select></div>
+   <div class="row"><span data-pv="fg"></span><select data-k="vFng" class="pvsel"><option value="all">Everyone</option><option value="followers">My followers</option><option value="none">No one</option></select></div></div>
+  <h4 data-pv="h3"></h4>
+  <div class="card"><button class="row pvbtn" id="pvreq"><span data-pv="rq"></span><span><b id="pvreqn">0</b> ›</span></button>
+   <button class="row pvbtn" id="pvblk"><span data-pv="bl"></span><span><b id="pvblkn">0</b> ›</span></button></div>
+  <h4 data-pv="h4"></h4><div class="mut" data-pv="d4"></div>
+  <div class="card"><div class="row"><span data-pv="tg"></span><select data-k="vTag"><option value="all">Everyone</option><option value="followers">My followers</option><option value="following">People I follow</option><option value="none">No one</option></select></div></div>
+  <h4 data-pv="h5"></h4>
+  <div class="card"><div class="row">Story stays for<select data-k="storyHrs" data-n="1"><option value="6">6 hours</option><option value="12">12 hours</option><option value="24">24 hours</option></select></div>
+   <div class="row">View-once photo timer<select data-k="snapSec" data-n="1"><option value="5">5 sec</option><option value="10">10 sec</option><option value="15">15 sec</option></select></div></div>
  </div>
 </section>
 
@@ -627,7 +641,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const codeOf=id=>id.replace(/^akal-/,'').toUpperCase();
 const toId=c=>{c=String(c).toLowerCase().replace(/[^a-z0-9-]/g,'');return c?(c.startsWith('akal-')?c:'akal-'+c):''};
 
-const DEF={entryFx:true,theme:'auto',accent:'#16a145',sound:true,vibrate:true,notify:false,showActive:true,lang:'en',priv:false,storyHrs:24,snapSec:10,turnUrl:'',turnUser:'',turnPass:''};
+const DEF={entryFx:true,theme:'auto',accent:'#16a145',sound:true,vibrate:true,notify:false,showActive:true,lang:'en',priv:false,vFol:'none',vFng:'none',vTag:'followers',storyHrs:24,snapSec:10,turnUrl:'',turnUser:'',turnPass:''};
 let S=Object.assign({},DEF,J('ak_set',{}));const saveS=()=>setLS('ak_set',S);
 // new install: pick the language from the phone / country; the user's later choice is kept
 function akAutoLang(){const have=['pa','hi','ur','bn','mr','gu','ta','te','kn','ml','or','as','ne','ks','kok'];
@@ -714,7 +728,7 @@ function pop(items,anchor){
 }
 function popClose(){$('pm').className='';$('pmb').classList.remove('on')}$('pmb').onclick=popClose;
 
-function go(t){['inbox','chat','set','feed','prof'].forEach(x=>$(x).classList.toggle('on',x===t));if(t!=='chat')cur=null;if(t==='inbox')rInbox();if(t==='set')rSet();if(t==='feed'){rankOrder=null;rFeed()}if(t==='prof')rProf()}
+function go(t){['inbox','chat','set','feed','prof','akpriv'].forEach(x=>$(x).classList.toggle('on',x===t));if(t==='akpriv')rPriv();if(t!=='chat')cur=null;if(t==='inbox')rInbox();if(t==='set')rSet();if(t==='feed'){rankOrder=null;rFeed()}if(t==='prof')rProf()}
 const preview=l=>(l.m==='me'?'You: ':'')+(l.t==='img'?(l.once?'📷 Photo':'🖼️ Photo'):l.t==='aud'?'🎙️ Voice message':l.x);
 function rInbox(){
  $('myname').textContent=me.name||'Akal Chat';rStories();
@@ -779,7 +793,7 @@ async function gotPost(owner,d){
  if(typeof d.id!=='string'||!d.id.startsWith(owner+'-')||!d.data||!(d.exp>Date.now()))return;
  const akHad=await dbGet('stories',d.id).catch(()=>null);
  await dbPut('stories',{id:d.id,owner,ts:d.ts,exp:d.kind==='post'?Math.min(d.exp,Date.now()+3.2e11):Math.min(d.exp,Date.now()+864e5),kind:d.kind==='post'?'post':'',cap:String(d.cap||'').slice(0,500),cat:String(d.cat||'').slice(0,20),type:d.type==='video'?'video':'image',mime:d.mime||'',blob:new Blob([d.data],{type:d.mime||''})});
- try{const k=contacts[owner];if(!akHad&&k&&k.fol&&!k.blocked&&d.ts>Date.now()-864e5){const v=d.type==='video';akNotify(k.name||'Friend',(d.kind==='post'?(v?'🎬 New video post':'📷 New photo post'):(v?'🎬 New video story':'📷 New story'))+(d.cap?': '+String(d.cap).slice(0,60):''),'p-'+owner)}}catch(e){}
+ try{const k=contacts[owner];const akTg=!akHad&&pvTagged(d.cap)&&pvCanTag(owner);if(akTg){akNotify('🏷️ '+((k&&k.name)||'Friend'),'ne tuhanu post vich tag kita','t-'+d.id);toast('🏷️ '+((k&&k.name)||'Friend')+' ne tuhanu tag kita')}if(!akTg&&!akHad&&k&&k.fol&&!k.blocked&&d.ts>Date.now()-864e5){const v=d.type==='video';akNotify(k.name||'Friend',(d.kind==='post'?(v?'🎬 New video post':'📷 New photo post'):(v?'🎬 New video story':'📷 New story'))+(d.cap?': '+String(d.cap).slice(0,60):''),'p-'+owner)}}catch(e){}
  if(on('inbox'))rStories();
 }
 let stT,stL=[],stI=0;
@@ -803,7 +817,7 @@ let ffilter='you',rankOrder=null;
 // Facebook-style thumb like button: outline, blue when you liked
 function thumbBtn(b,on,n){b.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="'+(on?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7 11v9H3v-9zM7 11l4-8c1.700 0 2.700 1.200 2.400 3L13 9h6c1.300 0 2.200 1.200 1.900 2.400l-1.700 7c-.3 1-1.100 1.600-2.100 1.600H7"/></svg><span></span>';b.lastChild.textContent=n;b.setAttribute('aria-label','Like');b.setAttribute('aria-pressed',!!on);b.style.cssText='display:inline-flex;align-items:center;gap:6px'+(on?';color:#09a03b;font-weight:700':'')}
 const likes=()=>J('ak_likes',{}),mylikes=()=>J('ak_mylikes',{});
-async function postsAll(){const n=Date.now();return (await dbAll('stories')).filter(p=>p.kind==='post'&&p.exp>n&&(p.owner===me.id||(contacts[p.owner]&&!contacts[p.owner].blocked))).sort((a,b)=>b.ts-a.ts)}
+async function postsAll(){const n=Date.now();return (await dbAll('stories')).filter(p=>p.kind==='post'&&p.exp>n&&(p.owner===me.id||(contacts[p.owner]&&!contacts[p.owner].blocked&&!pvLocked(p.owner)))).sort((a,b)=>b.ts-a.ts)}
 function rank(l){
  if(!rankOrder){
   const ml=mylikes(),pl=J('ak_plays',{}),seen=J('ak_seen',{}),oa={},ta={},now=Date.now();
@@ -946,7 +960,7 @@ const nmOf=u=>u===me.id?me.name:(contacts[u]||{}).name||'Friend';
 function buildStats(id){const P=PST()[id]||{};return{t:'stats',id,lk:Object.entries(likes()[id]||{}).filter(([u,v])=>v).map(([u])=>({u,n:nmOf(u)})),vw:Object.keys(P.vw||{}).length,cm:(P.cm||[]).slice(-50)}}
 function pStat(p){if(p.owner===me.id){const x=buildStats(p.id);return{lk:x.lk,vw:x.vw,cm:x.cm}}return J('ak_stt',{})[p.id]||{lk:[],vw:0,cm:[]}}
 function bcast(id){const m=buildStats(id);Object.values(conns).forEach(n=>{try{if(n.open&&approved(n.peer))n.send(m)}catch(e){}})}
-function addCmOwner(pid,u,x){const o=PST(),P=o[pid]=o[pid]||{vw:{},cm:[]};P.cm=(P.cm||[]).concat({c:uid(),u,n:nmOf(u),x:String(x).trim().slice(0,300),ts:Date.now()}).slice(-200);sPST(o);bcast(pid);if(on('feed')||on('prof'))rFeed();refreshCm()}
+function addCmOwner(pid,u,x){x=pvComment(u,x);const o=PST(),P=o[pid]=o[pid]||{vw:{},cm:[]};P.cm=(P.cm||[]).concat({c:uid(),u,n:nmOf(u),x:String(x).trim().slice(0,300),ts:Date.now()}).slice(-200);sPST(o);bcast(pid);if(on('feed')||on('prof'))rFeed();refreshCm()}
 function gotStats(d){const S2=v=>String(v||''),o=J('ak_stt',{});
  o[d.id]={lk:(Array.isArray(d.lk)?d.lk:[]).slice(0,300).map(a=>({u:S2(a.u).slice(0,40),n:S2(a.n).slice(0,60)})),vw:+d.vw|0,cm:(Array.isArray(d.cm)?d.cm:[]).slice(-50).map(c=>({c:S2(c.c).slice(0,20),u:S2(c.u).slice(0,40),n:S2(c.n).slice(0,60),x:S2(c.x).slice(0,300),ts:+c.ts||0}))};
  setLS('ak_stt',o);if(on('feed')||on('prof'))rFeed();refreshCm()}
@@ -1156,6 +1170,8 @@ function onData(id,d,n){
  if(!d||typeof d!=='object')return;
  if(contacts[id]&&contacts[id].blocked)return;
  if(d.t==='cend'||d.t==='cring'){akCallSig(id,d);return}
+ if(d.t==='getlist'){pvSendList(id,d,n);return}
+ if(d.t==='list'){pvGotList(id,d);return}
  if(d.t==='hi'){
   const c=contacts[id]||(contacts[id]={id,name:'Friend',un:0});
   if(d.name&&!c.custom)c.name=Array.from(String(d.name)).slice(0,60).join('');c.g=d.g==='m'||d.g==='f'?d.g:'';c.handle=String(d.handle||'').slice(0,30);c.bio=String(d.bio||'').slice(0,80);c.pic=typeof d.pic==='string'&&d.pic.startsWith('data:image/')?d.pic:'';c.act=d.act!==false;c.fby=d.fol===true;c.pv=d.pv===true;c.cov=typeof d.cov==='string'&&d.cov.startsWith('data:image/')?d.cov:'';c.acc=d.ap===true;c.fc=Math.min(+d.fc||0,1e7);c.gc=Math.min(+d.gc||0,1e7);
@@ -1552,8 +1568,6 @@ function rSet(){
  $('pmail').textContent=me.email&&me.email!=='guest@local'?me.email:'Guest account';$('pcode').textContent=codeOf(me.id);
  document.querySelectorAll('[data-k]').forEach(e=>{const v=S[e.dataset.k];if(e.type==='checkbox')e.checked=!!v;else e.value=v});
  $('sw').innerHTML='';['#16a145','#02a237','#16a34a','#15a244','#f97316'].forEach(c=>{const b=document.createElement('button');b.className='swb'+(S.accent===c?' on':'');b.style.background=c;b.onclick=()=>{S.accent=c;saveS();applyTheme();rSet();swToast('accent')};$('sw').append(b)});
- const bl=Object.values(contacts).filter(k=>k.blocked);$('blk').innerHTML=bl.length?'':'<small>None</small>';
- bl.forEach(k=>{const r=document.createElement('div');r.className='row';r.textContent=k.name;const b=document.createElement('button');b.className='lnk';b.textContent='Unblock';b.onclick=()=>{k.blocked=false;sv();rSet()};r.append(b);$('blk').append(r)});
  $('diag').innerHTML='';[['Server',st],['Secure page',window.isSecureContext?'yes':'no'],['Camera / Mic',navigator.mediaDevices?'available':'blocked'],['Storage',memOnly?'temporary only':'saved'],['TURN',S.turnUrl?'custom':'free fallback']].forEach(([a,b])=>{const r=document.createElement('div');r.className='row';r.textContent=a;const s=document.createElement('small');s.textContent=b;r.append(s);$('diag').append(r)});
 }
 document.querySelectorAll('[data-k]').forEach(e=>e.onchange=async()=>{
@@ -3909,7 +3923,8 @@ window.akShieldFancy=function(n,size){var id='asf'+Math.random().toString(36).sl
   if(isOn('login'))return false;
   if(isOn('rules')){try{if(localStorage.getItem('ak_rules')){el('rules').classList.remove('on');return true}}catch(e){}return false}
   if(isOn('exp')||isOn('wal')){var b=document.querySelector('#nav [data-k=chat]');if(b){b.click();return true}}
-  var s={chat:'back',set:'sback',prof:'pbk',feed:'fback'};
+  var pv=document.getElementById('akpvs');if(pv){pv.remove();return true}
+   var s={akpriv:'pvback',chat:'back',set:'sback',prof:'pbk',feed:'fback'};
   for(var n in s)if(isOn(n)){tap(s[n]);return true}
   return false}
  function onBack(again){
@@ -5758,5 +5773,54 @@ html body #rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm #rseats.akmany .seat>i,h
 html body #rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm #rseats.akmany .seat>span:first-of-type:not(.mk){height:15px!important;line-height:15px!important;font-size:11px!important}
 html body #rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm #rseats.akmany .seat.full>i.fxh>.fxo,html body #rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm #rseats.akmany .seat.full>i.rhost::after,html body #rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm#rm #rseats.akmany .seat.full>i.rcoh::after{transform:translate(-50%,-50%) scale(.88)!important}
 </style>
+<style id="ak-privacy">
+#pvbody{flex:1;overflow-y:auto;padding-bottom:90px}#pvbody h4,#pvbody .mut{margin-left:16px;margin-right:16px}
+.pvbtn{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:16px;text-align:left}
+#akpvs{position:fixed;inset:0;z-index:95;background:#0009;display:flex;align-items:flex-end}
+#akpvs>div{background:var(--bg,#fff);color:var(--fg,#111);width:100%;max-height:70%;overflow-y:auto;border-radius:18px 18px 0 0;padding:14px}
+#akpvs .row{display:flex;gap:8px;align-items:center;padding:8px 0}#akpvs .row span{flex:1;overflow:hidden;text-overflow:ellipsis}
+#akpvs button{font-size:14px;background:var(--bub,#eee);border-radius:10px;padding:8px 12px}
+#aklock{display:none;text-align:center;padding:40px 24px;line-height:1.7}#aklock i{font-size:64px;display:block;font-style:normal}
+#prof.aklocked #pposts{display:none}#prof.aklocked #aklock{display:block}
+</style>
+<script id="ak-privacy-js">
+function pvLocked(id){const k=contacts[id];return !!(id!==me.id&&k&&k.pv&&!k.acc)}
+function pvTagged(x){const h=cleanH(me.handle||'');if(!h||!x)return false;return new RegExp('@'+h.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}_]|\\.[\\p{L}\\p{N}_])','iu').test(String(x))}
+function pvCanTag(id){const k=contacts[id]||{};return !k.blocked&&(S.vTag==='all'||(S.vTag==='followers'&&!!k.fby)||(S.vTag==='following'&&!!k.fol))}
+function pvComment(u,x){x=String(x);if(u===me.id||!pvTagged(x))return x;if(!pvCanTag(u))return x.split('@').join('');const n=nmOf(u);akNotify('🏷️ '+n,'ne tuhanu comment vich tag kita','tc-'+u);toast('🏷️ '+n+' ne tuhanu tag kita');return x}
+function pvNames(kind){return Object.values(contacts).filter(c=>!c.blocked&&(kind==='followers'?c.fby:c.fol)).map(c=>String(c.name||'Friend').slice(0,60)).slice(0,300)}
+function pvSendList(id,d,n){const kind=d.k==='following'?'following':'followers',v=kind==='followers'?S.vFol:S.vFng,k=contacts[id];
+ const ok=approved(id)&&(v==='all'||(v==='followers'&&!!(k&&k.fby)));try{n.send({t:'list',k:kind,ok:ok,names:ok?pvNames(kind):[]})}catch(e){}}
+let pvWait=null;
+function pvGotList(id,d){if(!pvWait||pvWait.id!==id||pvWait.k!==d.k)return;pvWait=null;if(!document.getElementById('akpvs'))return;
+ const names=Array.isArray(d.names)?d.names.slice(0,300).map(x=>String(x).slice(0,60)):[];
+ pvSheet(pt(d.k),names.map(x=>[x]),d.ok===true?tt(['ਹਾਲੇ ਕੋਈ ਨਹੀਂ','Nobody yet','अभी कोई नहीं','ابھی کوئی نہیں']):tt(['🔒 ਇਹ list ਲੁਕਾਈ ਹੋਈ ਹੈ','🔒 This list is hidden','🔒 यह सूची छिपी है','🔒 یہ فہرست چھپی ہے']),d.ok!==true)}
+/* rows: [name, [buttonText, fn]...] */
+function pvSheet(title,rows,empty,hide){let o=document.getElementById('akpvs');if(o)o.remove();o=document.createElement('div');o.id='akpvs';const c=document.createElement('div'),h=document.createElement('b');h.textContent=title;c.append(h);
+ if(hide||!rows.length){const e=document.createElement('p');e.textContent=empty;c.append(e)}else rows.forEach(r=>{const d=document.createElement('div');d.className='row';const s=document.createElement('span');s.textContent=r[0];d.append(s);r.slice(1).forEach(a=>{const b=document.createElement('button');b.textContent=a[0];b.onclick=a[1];d.append(b)});c.append(d)});
+ o.append(c);o.onclick=e=>{if(e.target===o)o.remove()};document.body.append(o)}
+function pvList(kind){const id=profOwner;
+ if(id===me.id){pvSheet(pt(kind),pvNames(kind).map(x=>[x]),tt(['ਹਾਲੇ ਕੋਈ ਨਹੀਂ','Nobody yet','अभी कोई नहीं','ابھی کوئی نہیں']));return}
+ if(pvLocked(id)){pvSheet(pt(kind),[],tt(['🔒 ਇਹ Private account ਹੈ','🔒 This is a private account','🔒 यह प्राइवेट खाता है','🔒 یہ نجی اکاؤنٹ ہے']),true);return}
+ pvSheet(pt(kind),[],'…',true);const w=pvWait={id:id,k:kind},fail=()=>{if(pvWait!==w)return;pvWait=null;if(document.getElementById('akpvs'))pvSheet(pt(kind),[],tt(['ਜਵਾਬ ਨਹੀਂ ਮਿਲਿਆ (ਦੋਸਤ offline ਹੋ ਸਕਦਾ ਹੈ)','No reply (your friend may be offline)','जवाब नहीं मिला (दोस्त offline हो सकता है)','جواب نہیں ملا']),true)};
+ setTimeout(fail,9000);getConn(id).then(c=>c.send({t:'getlist',k:kind})).catch(fail)}
+function pvReqs(){const l=Object.values(contacts).filter(k=>k.req&&!k.blocked),done=()=>{sv();rPriv();pvReqs()};
+ pvSheet('Follow Requests',l.map(k=>[k.name,['✅',()=>{k.ok=true;k.req=false;k.dec=false;done();getConn(k.id).then(c=>{sendHi(c);announce(c)}).catch(()=>{})}],['❌',()=>{k.req=false;k.dec=true;done()}],['🚫',()=>{k.blocked=true;k.req=false;const c=conns[k.id];if(c)c.close();done()}]]),tt(['ਕੋਈ request ਨਹੀਂ','No requests','कोई request नहीं','کوئی درخواست نہیں']))}
+function pvBlocked(){const l=Object.values(contacts).filter(k=>k.blocked);
+ pvSheet('Blocked accounts',l.map(k=>[k.name,['Unblock',()=>{k.blocked=false;sv();rPriv();pvBlocked()}]]),tt(['ਕੋਈ block ਨਹੀਂ','No blocked accounts','कोई block नहीं','کوئی بلاک نہیں']))}
+function rPriv(){rSet();const T={d1:['Follow ਕਰਨ ਤੇ ਤੁਹਾਡੀਆਂ posts ਦੇਖਣ ਲਈ request ਭੇਜਣੀ ਪਵੇਗੀ','People need your approval to follow you and see your posts','Follow और posts देखने के लिए आपकी मंज़ूरी चाहिए','فالو اور پوسٹس کے لیے آپ کی منظوری چاہیے'],
+ h2:['ਕੌਣ ਦੇਖ ਸਕਦਾ','Visibility','कौन देख सकता है','کون دیکھ سکتا ہے'],d2:['ਚੁਣੋ ਤੁਹਾਡੀਆਂ lists ਕੌਣ ਦੇਖੇ','Choose who can view your lists','चुनें आपकी lists कौन देखे','چنیں کہ آپ کی فہرستیں کون دیکھے'],
+ fl:['Followers list','Followers list','Followers list','Followers list'],fg:['Following list','Following list','Following list','Following list'],h3:['Accounts','Accounts','Accounts','Accounts'],rq:['👥 Follow Requests','👥 Follow Requests','👥 Follow Requests','👥 Follow Requests'],bl:['🚫 Blocked accounts','🚫 Blocked accounts','🚫 Blocked accounts','🚫 Blocked accounts'],
+ h4:['Interactions','Interactions','Interactions','Interactions'],d4:[me.handle?'@'+me.handle+' likh ke kaun tag kar sakda':'Tag ਲਈ ਪਹਿਲਾਂ Settings ਵਿੱਚ Handle ਨਾਮ ਪਾਓ',me.handle?'Who can tag you with @'+me.handle:'Set a handle in Settings so people can tag you',me.handle?'@'+me.handle+' से कौन tag कर सकता है':'पहले Settings में Handle डालें',me.handle?'@'+me.handle+' سے کون ٹیگ کر سکتا ہے':'پہلے Settings میں Handle ڈالیں'],
+ tg:['@ Who can tag me','@ Who can tag me','@ Who can tag me','@ Who can tag me'],h5:['Stories','Stories','Stories','Stories']};
+ document.querySelectorAll('[data-pv]').forEach(e=>e.textContent=tt(T[e.dataset.pv]));
+ const c=Object.values(contacts);$('pvreqn').textContent=c.filter(k=>k.req&&!k.blocked).length;$('pvblkn').textContent=c.filter(k=>k.blocked).length}
+$('pvopen').onclick=()=>go('akpriv');$('pvback').onclick=()=>go('set');$('pvreq').onclick=pvReqs;$('pvblk').onclick=pvBlocked;
+$('pvhelp').onclick=()=>pvSheet('Privacy',[],tt(['Private account: ਸਿਰਫ਼ ਮਨਜ਼ੂਰ ਕੀਤੇ ਲੋਕਾਂ ਨੂੰ ਨਵੀਆਂ posts ਜਾਂਦੀਆਂ ਹਨ। ਪਹਿਲਾਂ ਭੇਜੀਆਂ ਚੀਜ਼ਾਂ ਉਨ੍ਹਾਂ ਦੇ phone ਤੋਂ ਹਟਣ ਦੀ guarantee ਨਹੀਂ। Lists ਤਦ ਦਿਸਦੀਆਂ ਜਦੋਂ ਤੁਹਾਡੀ app online ਹੋਵੇ।','Private account: new posts go only to people you approve. Things already sent may stay on their phones. Lists can be viewed only while your app is online.','Private account: नई posts सिर्फ़ मंज़ूर लोगों को जाती हैं।','نجی اکاؤنٹ: نئی پوسٹس صرف منظور شدہ لوگوں کو جاتی ہیں۔']),true);
+{const l=document.createElement('div');l.id='aklock';l.innerHTML='<i>🔒</i><b></b><p></p>';$('pposts').before(l)}
+['followers','following'].forEach((k,i)=>{const d=$(i?'pn2':'pn1').parentNode;d.style.cursor='pointer';d.addEventListener('click',()=>pvList(k))});
+{const r=rProf;rProf=function(){r.apply(this,arguments);const on=pvLocked(profOwner),l=$('aklock');$('prof').classList.toggle('aklocked',on);
+ l.querySelector('b').textContent=tt(['ਇਹ Private Account ਹੈ','This is a Private Account','यह प्राइवेट खाता है','یہ نجی اکاؤنٹ ہے']);l.querySelector('p').textContent=tt(['Posts ਦੇਖਣ ਲਈ Follow ਕਰੋ','Follow this account to view its posts','Posts देखने के लिए Follow करें','پوسٹس دیکھنے کے لیے فالو کریں'])}}
+</script>
 </body>
 </html>

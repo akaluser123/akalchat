@@ -2611,6 +2611,15 @@ function inviteSend(id,btn){
  if(c&&c.open){try{c.send({t:'msg',id:mid,x:L});sent=true}catch(x){}}
  add(id,{id:mid,m:'me',t:'text',x:L,ts:Date.now(),q:sent?0:1});if(!sent)getConn(id).catch(()=>{});
  btn.textContent='✓';btn.disabled=true;toast('Link sent ✓')}
+/* AK-PARDA: Invite Friends - HD parda, profile pic te frame */
+function akIdLook(k){const L=[...Object.values((R&&R.m)||{}),...Object.values(seenAll())].filter(o=>o&&o.cid===k.id);
+ const pic=[k.pic,...L.map(o=>o.pic)].find(p=>p&&okPic(p,1e7))||'';const f=L.find(o=>o.fr!==undefined);return {pic:pic,fr:vf(f?f.fr:k.fr)}}
+function akParda(){const fold=[];for(let i=0;i<12;i++)fold.push('<rect x="'+i*30+'" y="0" width="30" height="60" fill="url(#akpv)"/>');
+ const swag=[0,120,240].map(x=>'<path d="M'+x+' 0h120v34Q'+(x+60)+' 112 '+x+' 34Z" fill="url(#akps)"/><path d="M'+x+' 34Q'+(x+60)+' 112 '+(x+120)+' 34" fill="none" stroke="url(#akpg)" stroke-width="4"/><path d="M'+x+' 40Q'+(x+60)+' 118 '+(x+120)+' 40" fill="none" stroke="url(#akpg)" stroke-width="5" stroke-dasharray="1.5 2.5"/><path d="M'+(x+14)+' 8Q'+(x+60)+' 72 '+(x+106)+' 8M'+(x+28)+' 4Q'+(x+60)+' 44 '+(x+92)+' 4" fill="none" stroke="#3d0008" stroke-opacity=".55" stroke-width="3"/>').join('');
+ const side='<path d="M0 0H44Q40 70 14 104Q30 130 34 170H0Z" fill="url(#akps)"/><path d="M4 0Q14 60 6 104M20 0Q28 55 12 100M8 112L14 170M22 122L27 170" stroke="#3d0008" stroke-opacity=".6" stroke-width="3" fill="none"/><path d="M0 100Q10 112 18 103" stroke="url(#akpg)" stroke-width="7" fill="none"/><circle cx="17" cy="104" r="6" fill="url(#akpg)"/><path d="M13 108h8l3 22h-14z" fill="url(#akpg)"/>';
+ const w=document.createElement('div');w.className='akparda';w.setAttribute('aria-hidden','true');
+ w.innerHTML='<svg viewBox="0 0 360 170" preserveAspectRatio="none"><defs><linearGradient id="akpv" x1="0" x2="1"><stop offset="0" stop-color="#4a000b"/><stop offset=".5" stop-color="#c4142f"/><stop offset="1" stop-color="#4a000b"/></linearGradient><linearGradient id="akps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d0618"/><stop offset=".55" stop-color="#d51a37"/><stop offset="1" stop-color="#6b0312"/></linearGradient><linearGradient id="akpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".5" stop-color="#e9ae2b"/><stop offset="1" stop-color="#8a5a05"/></linearGradient></defs>'+fold.join('')+swag+side+'<g transform="translate(360 0) scale(-1 1)">'+side+'</g><rect width="360" height="7" fill="url(#akpg)"/></svg><i></i>';
+ return w}
 function inviteScreen(){
  if(!R||!code)return toast('Join a room first');if(!canShare())return;
  let o=$('rinv');if(o)o.remove();
@@ -2618,7 +2627,7 @@ function inviteScreen(){
  o.style.cssText='position:fixed;inset:0;z-index:2147482000;background:var(--bg,#fff);color:var(--fg,#000);display:flex;flex-direction:column;font-family:system-ui,Arial,sans-serif';
  const hd=document.createElement('div');hd.style.cssText='display:flex;align-items:center;gap:14px;padding:calc(14px + 0px) 16px 14px;font-size:20px;box-shadow:0 2px 6px #0002';
  const bk=document.createElement('button');bk.textContent='←';bk.style.cssText='font-size:24px;background:none;border:0;color:inherit';bk.onclick=()=>o.remove();
- hd.append(bk,document.createTextNode('Invite Friends'));o.append(hd);
+ hd.append(bk,document.createTextNode('Invite Friends'));hd.className='akphd';o.append(akParda(),hd);
  const bd=document.createElement('div');bd.style.cssText='flex:1;overflow:auto;padding:14px 16px';o.append(bd);
  const opt=(ic,tx,fn)=>{const b=document.createElement('button');b.style.cssText='display:flex;align-items:center;gap:16px;width:100%;padding:16px;margin-bottom:12px;border:0;border-radius:10px;background:var(--card,#f1f1f1);color:inherit;font-size:18px;text-align:left';b.append(Object.assign(document.createElement('span'),{textContent:ic}),document.createTextNode(tx));b.onclick=fn;bd.append(b)};
  opt('🔗','Share Chatroom link',shareRoom);
@@ -2628,12 +2637,13 @@ function inviteScreen(){
  const L=Object.values(contacts).filter(k=>k&&k.id&&!k.blocked&&k.id!==me.id);
  if(!L.length){const n=document.createElement('div');n.textContent='No contacts yet';n.style.opacity='.6';bd.append(n)}
  L.forEach(k=>{
-  const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:14px;padding:10px 0';
-  const av=document.createElement('div');av.className='av';av.style.cssText='width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700';setAv(av,k.name,k.pic);
+  const r=document.createElement('div');r.className='akir';r.style.cssText='display:flex;align-items:center;gap:14px;padding:10px 8px';
+  const lk=akIdLook(k);if(lk.pic){const bg=document.createElement('i');bg.className='akibg';try{picApply(bg,lk.pic,1e7)}catch(e){}r.append(bg)}
+  const av=document.createElement('div');av.className='av';av.style.cssText='width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700';setAv(av,k.name,lk.pic);if(lk.fr&&window.frFx)frFx(av,lk.fr);
   const nb=document.createElement('div');nb.style.cssText='flex:1;min-width:0';
   const nm=document.createElement('div');nm.textContent=k.name;nm.style.cssText='font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
   const idl=document.createElement('div');idl.textContent=k.handle?'@'+k.handle:'';idl.style.cssText='font-size:15px;opacity:.9;font-weight:600';nb.append(nm,idl);
-  const b=document.createElement('button');b.textContent='👤➕';b.style.cssText='width:72px;height:52px;border:0;border-radius:10px;background:var(--ac,#16a145);color:#fff;font-size:18px';
+  const b=document.createElement('button');b.textContent='👤➕';b.style.cssText='width:48px;height:38px;flex:none;border:0;border-radius:9px;background:var(--ac,#16a145);color:#fff;font-size:14px;padding:0';
   b.onclick=()=>inviteSend(k.id,b);r.append(av,nb,b);bd.append(r)});
  document.body.append(o)}
 inv.onclick=inviteScreen;
@@ -5874,6 +5884,19 @@ html body #akperf .akpv .akav.fxh>.fxo{display:block;animation:akfrm 2.6s ease-i
 html body #akperf .akbn .akpd .akpc{background:linear-gradient(180deg,#ffffff2b,#ffffff0d)!important;border:1px solid #ffffff40;box-shadow:0 0 18px #7c4dff55,inset 0 1px 0 #fff5}
 #akperf .akbn .akpc .akpn{color:#fff!important;text-shadow:0 1px 4px #000c}
 @media (prefers-reduced-motion:reduce){#akperf .akroom *,#akperf .fxo{animation:none!important}}
+</style>
+<style id="ak-parda">
+#rinv .akparda{position:absolute;left:0;right:0;top:0;height:146px;pointer-events:none;z-index:1}
+#rinv .akparda svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 6px #0007)}
+#rinv .akparda i{position:absolute;inset:0 0 40% 0;background:linear-gradient(105deg,#fff0 40%,#fff3 50%,#fff0 60%) 200% 0/250% 100%;animation:akshine 4s linear infinite}
+@keyframes akshine{to{background-position:-100% 0}}
+#rinv .akphd{position:relative;z-index:2;color:#fff!important;text-shadow:0 2px 5px #000d;box-shadow:none!important;min-height:112px;align-items:flex-start!important}
+#rinv .akphd button{text-shadow:0 2px 5px #000d;padding:0;line-height:24px}
+#rinv .akphd+div{padding-top:48px!important}
+#rinv .akir{position:relative;isolation:isolate;border-radius:14px;margin-bottom:4px}
+#rinv .akir .av{overflow:visible}
+#rinv .akir>i.akibg{position:absolute;left:66px;right:60px;top:4px;bottom:4px;z-index:-1;border-radius:12px;background-size:cover!important;background-position:center!important;opacity:.28;-webkit-mask-image:linear-gradient(90deg,#000 30%,#0000);mask-image:linear-gradient(90deg,#000 30%,#0000)}
+@media (prefers-reduced-motion:reduce){#rinv .akparda i{animation:none}}
 </style>
 </body>
 </html>

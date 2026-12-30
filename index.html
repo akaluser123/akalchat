@@ -3940,6 +3940,17 @@ window.akShieldFancy=function(n,size){var id='asf'+Math.random().toString(36).sl
    if(window.akBack())return;
    if(Date.now()-last<2200){App.exitApp();return}
    last=Date.now();toast('Press back again to exit · ਬਾਹਰ ਜਾਣ ਲਈ ਦੁਬਾਰਾ Back ਦਬਾਓ')});return}
+ /* AK-BACK-APK: APK vich MainActivity sirf WebView history (canGoBack) dekhdi hai, is layi CloseWatcher nahi chalda */
+ if(window.AkNative){
+  addEventListener('popstate',function(e){
+   if(!armed||!e.state||e.state.akb!=='base')return;
+   var closed=false;try{closed=closeOne()}catch(err){}
+   if(closed){history.forward();return}
+   armed=false;
+   toast('Press back again to exit · ਬਾਹਰ ਜਾਣ ਲਈ ਦੁਬਾਰਾ Back ਦਬਾਓ');
+   timer=setTimeout(function(){armed=true;history.forward()},2200)});
+  ['pointerup','touchend','keydown'].forEach(function(t){addEventListener(t,arm,true)});
+  return}
  if(!nat&&'CloseWatcher' in window){
   var w=null;
   var watch=function(){
